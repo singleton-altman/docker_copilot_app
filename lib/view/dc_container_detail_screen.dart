@@ -92,14 +92,7 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                           TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   )
-                : TextButton(
-                    onPressed: _doUpdate,
-                    child: const Text(
-                      '更新容器',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                  ),
+                : Container(),
           )
         ],
         body: CustomScrollView(
