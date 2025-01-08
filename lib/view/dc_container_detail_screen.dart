@@ -54,26 +54,45 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
       return;
     }
     FocusScope.of(context).requestFocus(FocusNode());
-    try {
-      await controller.updateContainer(
-        container.id,
-        switchStatus,
-        nameController.text,
-        imageNameController.text,
-      );
-      Get.back();
-      Get.snackbar(
-        '${nameController.text}镜像更新任务创建成功',
-        '前往查看',
-        snackPosition: SnackPosition.BOTTOM,
-        mainButton: TextButton(
-          onPressed: () => Get.toNamed('/dc/update'),
-          child: const Text('查看进度'),
-        ),
-      );
-    } catch (e) {
-      //
-    }
+    showDialog(
+        context: context,
+        builder: (context) {
+          return CupertinoAlertDialog(
+            content: const Text('是否确定更新镜像？'),
+            actions: [
+              TextButton(
+                onPressed: () => Get.back(),
+                child: const Text('取消'),
+              ),
+              TextButton(
+                onPressed: () async {
+                  Get.back();
+                  try {
+                    await controller.updateContainer(
+                      container.id,
+                      switchStatus,
+                      nameController.text,
+                      imageNameController.text,
+                    );
+                    Get.back();
+                    Get.snackbar(
+                      '${nameController.text}镜像更新任务创建成功',
+                      '前往查看',
+                      snackPosition: SnackPosition.BOTTOM,
+                      mainButton: TextButton(
+                        onPressed: () => Get.toNamed('/dc/update'),
+                        child: const Text('查看进度'),
+                      ),
+                    );
+                  } catch (e) {
+                    //
+                  }
+                },
+                child: const Text('确定'),
+              ),
+            ],
+          );
+        });
   }
 
   @override
