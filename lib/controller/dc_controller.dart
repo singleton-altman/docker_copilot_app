@@ -35,6 +35,12 @@ class DcController extends GetxService {
 
   final msUpdateAlertSwitch = false.obs;
 
+  @override
+  onReady() {
+    super.onReady();
+    getTasksProgress();
+  }
+
   Future<void> start() async {
     final info = await getDcConfig();
     if (info == null) {
@@ -50,7 +56,6 @@ class DcController extends GetxService {
       'key_ms_update_alert',
       defaultValue: false,
     );
-    getTasksProgress();
     return;
   }
 

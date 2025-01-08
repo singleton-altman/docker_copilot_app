@@ -83,16 +83,13 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
             largeTitle: Text(container.name),
-            trailing: container.haveUpdate
-                ? TextButton(
-                    onPressed: _doUpdate,
-                    child: const Text(
-                      '更新容器',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                  )
-                : Container(),
+            trailing: TextButton(
+              onPressed: _doUpdate,
+              child: const Text(
+                '更新容器',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
           )
         ],
         body: CustomScrollView(
