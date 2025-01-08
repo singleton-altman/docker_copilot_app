@@ -219,6 +219,9 @@ class DcController extends GetxService {
         task.content = result.detailMsg;
         task.isDone = result.isDone;
         updateTasks.refresh();
+        if (task.isDone) {
+          getContainers();
+        }
       }
     });
   }
