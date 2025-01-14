@@ -33,8 +33,12 @@ mixin _$DcImgaeListModel {
   @JsonKey(name: "createTime")
   String get createTime => throw _privateConstructorUsedError;
 
+  /// Serializes this DcImgaeListModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DcImgaeListModel
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DcImgaeListModelCopyWith<DcImgaeListModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -64,6 +68,8 @@ class _$DcImgaeListModelCopyWithImpl<$Res, $Val extends DcImgaeListModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DcImgaeListModel
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -128,6 +134,8 @@ class __$$DcImgaeListModelImplCopyWithImpl<$Res>
       $Res Function(_$DcImgaeListModelImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DcImgaeListModel
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -219,12 +227,14 @@ class _$DcImgaeListModelImpl implements _DcImgaeListModel {
                 other.createTime == createTime));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, name, tag, size, inUsed, createTime);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DcImgaeListModel
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$DcImgaeListModelImplCopyWith<_$DcImgaeListModelImpl> get copyWith =>
@@ -270,8 +280,11 @@ abstract class _DcImgaeListModel implements DcImgaeListModel {
   @override
   @JsonKey(name: "createTime")
   String get createTime;
+
+  /// Create a copy of DcImgaeListModel
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DcImgaeListModelImplCopyWith<_$DcImgaeListModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

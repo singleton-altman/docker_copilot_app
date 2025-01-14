@@ -27,8 +27,12 @@ mixin _$DcResponse {
   @JsonKey(name: "data")
   dynamic get data => throw _privateConstructorUsedError;
 
+  /// Serializes this DcResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DcResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DcResponseCopyWith<DcResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -55,6 +59,8 @@ class _$DcResponseCopyWithImpl<$Res, $Val extends DcResponse>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DcResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -101,6 +107,8 @@ class __$$DcResponseImplCopyWithImpl<$Res>
       _$DcResponseImpl _value, $Res Function(_$DcResponseImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DcResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -161,12 +169,14 @@ class _$DcResponseImpl implements _DcResponse {
             const DeepCollectionEquality().equals(other.data, data));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType, code, msg, const DeepCollectionEquality().hash(data));
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DcResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$DcResponseImplCopyWith<_$DcResponseImpl> get copyWith =>
@@ -198,8 +208,11 @@ abstract class _DcResponse implements DcResponse {
   @override
   @JsonKey(name: "data")
   dynamic get data;
+
+  /// Create a copy of DcResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DcResponseImplCopyWith<_$DcResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -210,6 +223,7 @@ Data _$DataFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$Data {
+  /// Serializes this Data to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 }
 
@@ -228,6 +242,9 @@ class _$DataCopyWithImpl<$Res, $Val extends Data>
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
+
+  /// Create a copy of Data
+  /// with the given fields replaced by the non-null parameter values.
 }
 
 /// @nodoc
@@ -243,6 +260,9 @@ class __$$DataImplCopyWithImpl<$Res>
     implements _$$DataImplCopyWith<$Res> {
   __$$DataImplCopyWithImpl(_$DataImpl _value, $Res Function(_$DataImpl) _then)
       : super(_value, _then);
+
+  /// Create a copy of Data
+  /// with the given fields replaced by the non-null parameter values.
 }
 
 /// @nodoc
@@ -264,7 +284,7 @@ class _$DataImpl implements _Data {
         (other.runtimeType == runtimeType && other is _$DataImpl);
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 

@@ -37,8 +37,12 @@ mixin _$DcContainerListModel {
   @JsonKey(name: "haveUpdate")
   bool get haveUpdate => throw _privateConstructorUsedError;
 
+  /// Serializes this DcContainerListModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DcContainerListModel
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DcContainerListModelCopyWith<DcContainerListModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -71,6 +75,8 @@ class _$DcContainerListModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DcContainerListModel
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -147,6 +153,8 @@ class __$$DcContainerListModelImplCopyWithImpl<$Res>
       $Res Function(_$DcContainerListModelImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DcContainerListModel
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -262,12 +270,14 @@ class _$DcContainerListModelImpl implements _DcContainerListModel {
                 other.haveUpdate == haveUpdate));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, status, name, usingImage,
       createImage, createTime, runningTime, haveUpdate);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DcContainerListModel
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$DcContainerListModelImplCopyWith<_$DcContainerListModelImpl>
@@ -322,8 +332,11 @@ abstract class _DcContainerListModel implements DcContainerListModel {
   @override
   @JsonKey(name: "haveUpdate")
   bool get haveUpdate;
+
+  /// Create a copy of DcContainerListModel
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DcContainerListModelImplCopyWith<_$DcContainerListModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

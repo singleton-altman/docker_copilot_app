@@ -25,8 +25,12 @@ mixin _$DcVersionInfo {
   @JsonKey(name: "version")
   String get version => throw _privateConstructorUsedError;
 
+  /// Serializes this DcVersionInfo to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DcVersionInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DcVersionInfoCopyWith<DcVersionInfo> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -52,6 +56,8 @@ class _$DcVersionInfoCopyWithImpl<$Res, $Val extends DcVersionInfo>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DcVersionInfo
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -92,6 +98,8 @@ class __$$DcVersionInfoImplCopyWithImpl<$Res>
       _$DcVersionInfoImpl _value, $Res Function(_$DcVersionInfoImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DcVersionInfo
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -143,11 +151,13 @@ class _$DcVersionInfoImpl implements _DcVersionInfo {
             (identical(other.version, version) || other.version == version));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, buildDate, version);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DcVersionInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$DcVersionInfoImplCopyWith<_$DcVersionInfoImpl> get copyWith =>
@@ -176,8 +186,11 @@ abstract class _DcVersionInfo implements DcVersionInfo {
   @override
   @JsonKey(name: "version")
   String get version;
+
+  /// Create a copy of DcVersionInfo
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DcVersionInfoImplCopyWith<_$DcVersionInfoImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

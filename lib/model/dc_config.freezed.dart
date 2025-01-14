@@ -25,8 +25,12 @@ mixin _$DcConfig {
   @JsonKey(name: "securityKey")
   String get securityKey => throw _privateConstructorUsedError;
 
+  /// Serializes this DcConfig to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DcConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DcConfigCopyWith<DcConfig> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -51,6 +55,8 @@ class _$DcConfigCopyWithImpl<$Res, $Val extends DcConfig>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DcConfig
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -91,6 +97,8 @@ class __$$DcConfigImplCopyWithImpl<$Res>
       _$DcConfigImpl _value, $Res Function(_$DcConfigImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DcConfig
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -142,11 +150,13 @@ class _$DcConfigImpl implements _DcConfig {
                 other.securityKey == securityKey));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, host, securityKey);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DcConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$DcConfigImplCopyWith<_$DcConfigImpl> get copyWith =>
@@ -175,8 +185,11 @@ abstract class _DcConfig implements DcConfig {
   @override
   @JsonKey(name: "securityKey")
   String get securityKey;
+
+  /// Create a copy of DcConfig
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DcConfigImplCopyWith<_$DcConfigImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
