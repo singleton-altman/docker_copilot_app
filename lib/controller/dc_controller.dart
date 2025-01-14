@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:docker_copilot_app/controller/dc_service.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/model/dc_config.dart';
@@ -35,9 +36,18 @@ class DcController extends GetxService {
 
   final msUpdateAlertSwitch = false.obs;
 
+  final channel = const MethodChannel('com.mediasaber.dockerCopilot/native');
   @override
   onReady() {
     super.onReady();
+    channel.setMethodCallHandler((argument) {
+      if (argument.method == 'route') {
+        final data = argument.arguments as Map<dynamic, dynamic>;
+        final path = data['path']!;
+        Get.toNamed(path.split("//").last);
+      }
+      return Future.value(null);
+    });
     getTasksProgress();
   }
 
@@ -91,6 +101,11 @@ class DcController extends GetxService {
     }
     EasyLoading.showSuccess('登录成功');
     service.cookie = result.jwt!;
+    final nativeResult = await channel.invokeMethod("kReloadToken", {
+      "server": host,
+      "token": result.jwt,
+    });
+    print(nativeResult); //
     return result;
   }
 
@@ -219,6 +234,16 @@ class DcController extends GetxService {
         task.content = result.detailMsg;
         task.isDone = result.isDone;
         updateTasks.refresh();
+        channel.invokeMethod(
+          "kUpdateProgress",
+          {
+            "id": task.id,
+            "progress": task.progress,
+            "content": task.content,
+            "isDone": task.isDone,
+            "name": task.containerName,
+          },
+        );
         if (task.isDone) {
           getContainers();
         }
