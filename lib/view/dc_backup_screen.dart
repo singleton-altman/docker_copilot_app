@@ -1,3 +1,4 @@
+import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -55,12 +56,17 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                               ),
                               label: '删除',
                               onPressed: (context) {
-                                controller.deleteBackup(item);
+                                showDelDialog(context, () {
+                                  controller.deleteBackup(item);
+                                });
                               },
                             ),
                             SlidableAction(
-                                onPressed: (_) =>
-                                    controller.restoreBackup(item),
+                                onPressed: (_) {
+                                  showDelDialog(context, () {
+                                    controller.restoreBackup(item);
+                                  }, okText: '恢复', message: '确定要恢复此备份吗？');
+                                },
                                 icon: Icons.restore,
                                 label: '恢复',
                                 borderRadius: const BorderRadius.only(

@@ -37,6 +37,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupHiveBox();
   runApp(GetMaterialApp(
+    theme: ThemeData.light(useMaterial3: true),
+    darkTheme: ThemeData.dark(useMaterial3: true),
     title: 'Docker Copilot',
     getPages: routes,
     // theme: ThemeData.light(useMaterial3: true),

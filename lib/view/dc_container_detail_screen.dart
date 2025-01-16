@@ -169,7 +169,9 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                               const Text(
                                 '当前镜像',
                                 style: TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.bold),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               const SizedBox(
                                 width: 30,

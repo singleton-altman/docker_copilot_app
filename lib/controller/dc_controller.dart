@@ -132,6 +132,18 @@ class DcController extends GetxService {
     imageList.value = result;
   }
 
+  deleteImages(List<String> ids) async {
+    try {
+      final result = ids.map((id) => service.deleteImage(id, force: true));
+      await Future.wait(result);
+      EasyLoading.showSuccess('清理中...');
+      getImageList();
+      EasyLoading.showSuccess('清理完成');
+    } catch (e) {
+      EasyLoading.showError('删除失败: $e');
+    }
+  }
+
   getBackupList() async {
     final result = await service.getBackupList() ?? [];
     log.d(result.runtimeType);
@@ -162,9 +174,17 @@ class DcController extends GetxService {
 
   deleteImage(String id, {bool? forcus}) async {
     EasyLoading.show();
-    await service.deleteImage(id, force: forcus ?? false);
-    getImageList();
-    EasyLoading.showSuccess('删除成功');
+    try {
+      final result = await service.deleteImage(id, force: forcus ?? false);
+      if (result?.code == 200) {
+        EasyLoading.showSuccess('删除成功');
+        getImageList();
+      } else {
+        EasyLoading.showError('删除失败: ${result?.msg}');
+      }
+    } catch (e) {
+      EasyLoading.showError('删除失败: $e');
+    }
   }
 
   Future updateContainer(
