@@ -1,3 +1,4 @@
+import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -192,16 +193,32 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                       bottomLeft: Radius.circular(5),
                                     ),
                                     // label: '停止',
-                                    onPressed: (context) =>
-                                        controller.stopContainer(item.id),
+                                    onPressed: (context) {
+                                      showDelDialog(
+                                        context,
+                                        () {
+                                          controller.stopContainer(item.id);
+                                        },
+                                        okText: '停止',
+                                        message: '确定要停止容器吗？',
+                                      );
+                                    },
                                   ),
                                   SlidableAction(
                                     backgroundColor: Colors.green,
                                     foregroundColor: Colors.white,
                                     icon: Icons.play_arrow,
                                     // label: '启动',
-                                    onPressed: (context) =>
-                                        controller.startContainer(item.id),
+                                    onPressed: (context) {
+                                      showDelDialog(
+                                        context,
+                                        () {
+                                          controller.startContainer(item.id);
+                                        },
+                                        okText: '启动',
+                                        message: '确定要启动容器吗？',
+                                      );
+                                    },
                                   ),
                                   SlidableAction(
                                     backgroundColor: Colors.blue,
@@ -212,8 +229,16 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                       bottomRight: Radius.circular(5),
                                     ),
                                     // label: '重启',
-                                    onPressed: (context) =>
-                                        controller.restartContainer(item.id),
+                                    onPressed: (context) {
+                                      showDelDialog(
+                                        context,
+                                        () {
+                                          controller.restartContainer(item.id);
+                                        },
+                                        okText: '重启',
+                                        message: '确定要重启容器吗？',
+                                      );
+                                    },
                                   ),
                                 ],
                               ),

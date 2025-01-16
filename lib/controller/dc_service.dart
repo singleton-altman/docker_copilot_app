@@ -72,19 +72,9 @@ class DcService {
         throw const FormatException('Unexpected response format');
       }
     } catch (e) {
-      if (e is DioException) {
-        // Handle DioError here
-        if (e.response != null && e.response!.data is Map<String, dynamic>) {
-          EasyLoading.showError(e.response!.data['msg']);
-        } else {
-          EasyLoading.showError(e.toString());
-        }
-      } else {
-        // Handle other types of errors
-        EasyLoading.showError(e.toString());
-      }
+      final error = e as DioException;
+      throw Exception(error.response?.data['msg']);
     }
-    return null;
   }
 
   Future<DcAuth> login(String host, String secureKey) async {
@@ -192,15 +182,12 @@ class DcService {
     return response?.msg ?? '恢复成功';
   }
 
-  Future<String> deleteImage(String id, {bool force = false}) async {
-    final resp = await request(
-      DcAction.imageDelete,
-      info: id,
-      queryParameters: {'force': force ? 'true' : 'false'},
-      validateStatus: (status) => status == 200,
-    );
-    return resp?.msg ?? '删除成功';
-  }
+  Future<DcResponse?> deleteImage(String id, {bool force = false}) => request(
+        DcAction.imageDelete,
+        info: id,
+        queryParameters: {'force': force ? 'true' : 'false'},
+        validateStatus: (status) => status == 200,
+      );
 
   Future<String?> backupContainer() async {
     final resp = await request(

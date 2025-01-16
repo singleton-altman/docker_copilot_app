@@ -1,3 +1,4 @@
+import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -25,13 +26,26 @@ class _DcImageScreenState extends State<DcImageScreen> {
     return Scaffold(
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
-          const CupertinoSliverNavigationBar(
-            largeTitle: Text('镜像列表'),
+          CupertinoSliverNavigationBar(
+            largeTitle: const Text('镜像列表'),
+            trailing: TextButton(
+              child: const Text('一键清理'),
+              onPressed: () {
+                showDelDialog(context, () {
+                  final ids = controller.imageList
+                      .where((el) =>
+                          el.tag == null || el.tag!.toLowerCase() == 'none')
+                      .map((el) => el.id)
+                      .toList();
+                  controller.deleteImages(ids);
+                }, okText: '清理', message: '确定要清理所有无 tag 镜像吗？');
+              },
+            ),
           )
         ],
         body: Obx(
           () => RefreshIndicator(
-            onRefresh: () => controller.getContainers(),
+            onRefresh: () => controller.getImageList(),
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: CustomScrollView(
@@ -54,8 +68,11 @@ class _DcImageScreenState extends State<DcImageScreen> {
                                       bottomLeft: Radius.circular(5),
                                     ),
                                     label: '删除',
-                                    onPressed: (context) =>
-                                        controller.deleteImage(item.id),
+                                    onPressed: (context) {
+                                      showDelDialog(context, () {
+                                        controller.deleteImage(item.id);
+                                      });
+                                    },
                                   ),
                                   SlidableAction(
                                     backgroundColor: Colors.green,
@@ -66,8 +83,12 @@ class _DcImageScreenState extends State<DcImageScreen> {
                                       topRight: Radius.circular(5),
                                       bottomRight: Radius.circular(5),
                                     ),
-                                    onPressed: (context) => controller
-                                        .deleteImage(item.id, forcus: true),
+                                    onPressed: (context) {
+                                      showDelDialog(context, () {
+                                        controller.deleteImage(item.id,
+                                            forcus: true);
+                                      });
+                                    },
                                   ),
                                 ],
                               ),

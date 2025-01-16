@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
-import 'package:docker_copilot_app/utils/logger.dart';
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
