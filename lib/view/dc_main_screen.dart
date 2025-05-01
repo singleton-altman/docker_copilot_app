@@ -2,6 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:ui';
+import 'dart:async';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -10,31 +14,167 @@ class DcMainScreen extends StatefulWidget {
   State<DcMainScreen> createState() => _DcMainScreenState();
 }
 
+enum _InProgressViewType { containers, images, backups }
+
 class _DcMainScreenState extends State<DcMainScreen> {
   final controller = Get.put(DcController());
+  Timer? _refreshTimer;
+  _InProgressViewType _selectedViewType =
+      _InProgressViewType.containers; // 默认显示容器
+
   @override
   void initState() {
     super.initState();
-    controller.start();
+    controller.start().then((_) {
+      // 获取容器列表数据
+      controller.getContainers();
+      // 获取镜像列表数据
+      controller.getImageList();
+      // 获取备份列表数据
+      controller.getBackupList();
+
+      // 设置定时刷新数据（每30秒刷新一次）
+      _refreshTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+        if (controller.config.value != null) {
+          // 使用 addPostFrameCallback 确保更新在构建帧之后进行
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              // 检查 widget 是否仍然挂载
+              controller.getContainers();
+              controller.getImageList();
+              controller.getBackupList();
+            }
+          });
+        }
+      });
+    });
   }
 
-  _gotoConfig() {
-    Get.toNamed("/dc/config");
+  @override
+  void dispose() {
+    // 清理定时器
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  // 根据选择的视图类型获取标题
+  String _getViewTitle() {
+    switch (_selectedViewType) {
+      case _InProgressViewType.containers:
+        return '容器列表';
+      case _InProgressViewType.images:
+        return '镜像列表';
+      case _InProgressViewType.backups:
+        return '时间线备份';
+    }
+  }
+
+  _gotoLogin() {
+    Get.toNamed("/dc/login");
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
-            largeTitle: const Text('Docker Copilot'),
-            trailing: TextButton(
-              onPressed: _gotoConfig,
-              child: const Icon(
-                Icons.settings,
-                size: 30,
-              ),
+            backgroundColor: Colors.white.withOpacity(0.8),
+            largeTitle: GestureDetector(
+              onTap: () {
+                // 只有在登录成功的情况下才能跳转到登录页面
+                if (controller.config.value != null) {
+                  _gotoLogin();
+                }
+              },
+              child: const Text('Docker Copilot',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // 配置信息按钮
+                Container(
+                  margin: const EdgeInsets.only(right: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: TextButton(
+                    onPressed: () => Get.toNamed("/dc/config"),
+                    style: TextButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                      padding: const EdgeInsets.all(4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Icon(
+                      Icons.settings_outlined,
+                      size: 18,
+                      color: Colors.blue,
+                    ),
+                  ),
+                ),
+                // 退出登录按钮
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: TextButton(
+                    onPressed: () {
+                      // 显示退出登录确认对话框
+                      Get.dialog(
+                        AlertDialog(
+                          title: const Text('确认退出登录'),
+                          content: const Text('确定要退出当前登录吗？'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Get.back(),
+                              child: const Text('取消'),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                // 清除登录信息
+                                controller.config.value = null;
+                                controller.deleteDcConfig();
+                                Get.back();
+                                Get.snackbar(
+                                  '已退出登录',
+                                  '您已成功退出登录',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                  backgroundColor: Colors.blue.withOpacity(0.7),
+                                  colorText: Colors.white,
+                                  margin: const EdgeInsets.all(16),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                foregroundColor: Colors.white,
+                              ),
+                              child: const Text('确认退出'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                      padding: const EdgeInsets.all(4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Icon(
+                      Icons.logout_outlined,
+                      size: 18,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
             ),
           )
         ],
@@ -42,65 +182,855 @@ class _DcMainScreenState extends State<DcMainScreen> {
           () {
             return controller.config.value == null
                 ? Center(
-                    child: TextButton(
-                      onPressed: _gotoConfig,
-                      child: const Text('前往配置'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.settings_outlined,
+                              size: 48, color: Colors.blue),
+                          const SizedBox(height: 16),
+                          const Text('需要配置 DC 连接',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 8),
+                          Text('请先配置 DC 服务器连接信息',
+                              style: TextStyle(color: Colors.grey.shade600)),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () => Get.toNamed("/dc/config"),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: const Text('前往配置'),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : RefreshIndicator(
-                    onRefresh: () => controller.getVersion(),
-                    child: CustomScrollView(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: ListTile(
-                            leading: const Icon(Icons.document_scanner),
-                            title: const Text('容器'),
-                            trailing: const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 15,
-                            ),
-                            onTap: () => Get.toNamed('/dc/container'),
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: ListTile(
-                            leading: const Icon(Icons.broken_image_rounded),
-                            title: const Text('镜像'),
-                            onTap: () => Get.toNamed('/dc/image'),
-                            trailing: const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 15,
-                            ),
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: ListTile(
-                            leading: const Icon(Icons.backup_rounded),
-                            title: const Text('备份'),
-                            onTap: () => Get.toNamed('/dc/backup'),
-                            trailing: const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 15,
-                            ),
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: Obx(
-                            () => ListTile(
-                              leading: const Icon(
-                                Icons.tag_outlined,
+                    onRefresh: () async {
+                      await controller.getVersion();
+                      await controller.getContainers();
+                      await controller.getImageList();
+                      await controller.getBackupList();
+                    },
+                    color: Colors.blue,
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(
+                          left: 16.0, right: 16.0, top: 16.0, bottom: 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 容器、镜像和备份卡片行
+                          Column(
+                            children: [
+                              // 第一行：容器和镜像卡片
+                              Row(
+                                children: [
+                                  // 容器卡片
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      title: '容器',
+                                      icon: Icons.inventory_2_outlined,
+                                      stats: [
+                                        _buildStat('运行中',
+                                            '${controller.containers.where((container) => container.status == "running").length}'),
+                                        // 修改“异常”为“已停止”，统计状态不是 running 的容器
+                                        _buildStat('已停止',
+                                            '${controller.containers.where((container) => container.status != "running").length}'),
+                                        // 修改“未使用”为“待更新”，统计 haveUpdate 为 true 的容器数量
+                                        _buildStat('待更新',
+                                            '${controller.containers.where((container) => container.haveUpdate).length}'),
+                                      ],
+                                      onTap: () => Get.toNamed('/dc/container'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  // 镜像卡片
+                                  Expanded(
+                                    child: _buildStatCard(
+                                      title: '镜像',
+                                      icon: Icons.layers_outlined,
+                                      stats: [
+                                        _buildStat('运行中',
+                                            '${controller.imageList.where((image) => image.inUsed).length}'),
+                                        // 移除异常计数
+                                        _buildStat('未使用',
+                                            '${controller.imageList.where((image) => !image.inUsed).length}'),
+                                      ],
+                                      onTap: () => Get.toNamed('/dc/image'),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              title:
-                                  Text(controller.version.value?.version ?? ''),
+
+                              const SizedBox(height: 16),
+
+                              // 第二行：备份卡片
+                              _buildStatCard(
+                                title: '备份',
+                                icon: Icons.backup_outlined,
+                                stats: [
+                                  _buildStat(
+                                      '总数', '${controller.backupList.length}'),
+                                  _buildStat(
+                                      '最近',
+                                      controller.backupList.isNotEmpty
+                                          ? '有'
+                                          : '无'),
+                                  _buildStat(
+                                      '可用', '${controller.backupList.length}'),
+                                ],
+                                onTap: () => Get.toNamed('/dc/backup'),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // 进行中标题、切换按钮和刷新按钮
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                bottom: 8), // Adjusted padding
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // 标题栏 (保持原有样式)
+                                Container(
+                                  margin: EdgeInsets.zero,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 4,
+                                        height: 20,
+                                        decoration: BoxDecoration(
+                                          color: Colors.blue,
+                                          borderRadius:
+                                              BorderRadius.circular(2),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        _getViewTitle(), // 使用动态标题
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                //const Spacer(), // Removed Spacer to keep buttons together
+                                Row(
+                                  children: [
+                                    // 使用 CupertinoSlidingSegmentedControl 替代
+                                    CupertinoSlidingSegmentedControl<
+                                        _InProgressViewType>(
+                                      children: const {
+                                        _InProgressViewType.containers: Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4), // 调整内边距
+                                          child: Icon(
+                                              Icons.inventory_2_outlined,
+                                              size: 18),
+                                        ),
+                                        _InProgressViewType.images: Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 4),
+                                          child: Icon(Icons.layers_outlined,
+                                              size: 18),
+                                        ),
+                                        _InProgressViewType.backups: Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 4),
+                                          child: Icon(Icons.timeline, size: 18),
+                                        ),
+                                      },
+                                      groupValue: _selectedViewType,
+                                      onValueChanged: (newValue) {
+                                        if (newValue == null)
+                                          return; // 处理 null 情况
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          if (mounted) {
+                                            setState(() {
+                                              _selectedViewType = newValue;
+                                              _refreshData();
+                                            });
+                                          }
+                                        });
+                                      },
+                                      backgroundColor:
+                                          Colors.grey.shade200, // 调整背景色
+                                      thumbColor: Colors.blue, // 滑块颜色
+                                      padding:
+                                          const EdgeInsets.all(4), // 调整整体内边距
+                                    ),
+                                    const SizedBox(width: 8),
+                                    // 调整刷新按钮样式
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.blue.withOpacity(0.1),
+                                        borderRadius:
+                                            BorderRadius.circular(8), // 统一圆角
+                                      ),
+                                      child: CupertinoButton(
+                                        // 使用 CupertinoButton
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4), // 调整内边距
+                                        minSize: 0,
+                                        onPressed: _refreshData,
+                                        child: const Icon(
+                                          Icons.refresh,
+                                          size: 20,
+                                          color: Colors.blue,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                          // 根据选择的视图类型显示不同的列表
+                          Obx(() {
+                            switch (_selectedViewType) {
+                              case _InProgressViewType.containers:
+                                return _buildContainerListView(controller);
+                              case _InProgressViewType.images:
+                                return _buildImageListView(controller);
+                              case _InProgressViewType.backups:
+                                return _buildBackupListView(controller);
+                            }
+                          }),
+                          // 版本信息
+                          Padding(
+                            padding: EdgeInsets.zero,
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Text(
+                                  'Docker Copilot ${controller.version.value?.version ?? ''}',
+                                  style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                      fontSize: 12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
           },
         ),
       ),
     );
+  }
+
+  // 统计卡片构建方法
+  Widget _buildStatCard({
+    required String title,
+    required IconData icon,
+    required List<Widget> stats,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Stack(
+            children: [
+              // 装饰性背景元素
+              Positioned(
+                top: -15,
+                right: -15,
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.05),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              // 卡片内容
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(icon, color: Colors.blue, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const Spacer(),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 14,
+                          color: Colors.grey.shade400,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: stats,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // 单个统计项构建方法
+  Widget _buildStat(String label, String value) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+        ),
+      ],
+    );
+  }
+
+  // 构建容器列表视图
+  Widget _buildContainerListView(DcController controller) {
+    final runningContainers =
+        controller.containers.where((c) => c.status == "running").toList();
+
+    if (runningContainers.isEmpty) {
+      return _buildEmptyState('暂无运行中的容器', Icons.inventory_2_outlined);
+    }
+
+    final displayCount =
+        runningContainers.length > 3 ? 3 : runningContainers.length;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          ListView.separated(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: displayCount,
+            separatorBuilder: (context, index) => Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: Colors.grey.shade200),
+            itemBuilder: (context, index) {
+              final container = runningContainers[index];
+              return ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  top: index == 0 ? const Radius.circular(16) : Radius.zero,
+                  //bottom: index == displayCount - 1 ? const Radius.circular(16) : Radius.zero, // Round bottom only for the last visible item
+                ),
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  leading: Icon(Icons.inventory_2_outlined,
+                      color: Colors.blue.shade700),
+                  title: Text(container.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(Icons.update,
+                              size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Text('运行时长: ${container.runningTime}',
+                              style: TextStyle(
+                                  fontSize: 12, color: Colors.grey.shade600)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          const Icon(Icons.fingerprint,
+                              size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text('ID: ${container.id.substring(0, 12)}',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey.shade600)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Text('运行中',
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.green)),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_ios,
+                          size: 16, color: Colors.grey.shade400),
+                    ],
+                  ),
+                  onTap: () => Get.toNamed('/dc/container/detail',
+                      arguments: {'model': container}),
+                ),
+              );
+            },
+          ),
+          // 查看全部按钮
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+                border: Border(
+                    top: BorderSide(color: Colors.grey.shade200, width: 1))),
+            child: Center(
+              child: TextButton(
+                onPressed: () => Get.toNamed('/dc/container'),
+                child: Text(
+                  '共 ${runningContainers.length} 个运行中的容器 >',
+                  style: const TextStyle(
+                      color: Colors.blue, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  // 构建镜像列表视图
+  Widget _buildImageListView(DcController controller) {
+    final images = controller.imageList;
+
+    if (images.isEmpty) {
+      return _buildEmptyState('暂无镜像', Icons.layers_outlined);
+    }
+
+    final displayCount = images.length > 3 ? 3 : images.length;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          ListView.separated(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: displayCount,
+            separatorBuilder: (context, index) => Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: Colors.grey.shade200),
+            itemBuilder: (context, index) {
+              final image = images[index];
+              String imageName =
+                  '${image.name}${image.tag != null && image.tag!.isNotEmpty ? ':${image.tag}' : ''}';
+              String imageTag = 'latest';
+              if (imageName.contains(':')) {
+                imageTag = imageName.split(':')[1];
+                imageName = imageName.split(':')[0];
+              }
+
+              return ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  top: index == 0 ? const Radius.circular(16) : Radius.zero,
+                  //bottom: index == displayCount - 1 ? const Radius.circular(16) : Radius.zero,
+                ),
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  leading: Icon(Icons.layers_outlined,
+                      color: Colors.orange.shade700),
+                  title: Text(imageName,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('Tag: $imageTag | 大小: ${image.size}',
+                      style:
+                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (image.inUsed)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text('使用中',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.blue)),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text('未使用',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey.shade700)),
+                        ),
+                      const SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_ios,
+                          size: 16, color: Colors.grey.shade400),
+                    ],
+                  ),
+                  onTap: () => Get.toNamed('/dc/image'),
+                ),
+              );
+            },
+          ),
+          // 查看全部按钮
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+                border: Border(
+                    top: BorderSide(color: Colors.grey.shade200, width: 1))),
+            child: Center(
+              child: TextButton(
+                onPressed: () => Get.toNamed('/dc/image'),
+                child: Text(
+                  '共 ${images.length} 个镜像 >',
+                  style: const TextStyle(
+                      color: Colors.blue, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  // 构建备份列表视图 (时间线简化版)
+  Widget _buildBackupListView(DcController controller) {
+    // 创建备份列表的副本进行排序，避免在 build 方法中直接修改 RxList
+    final originalBackups = controller.backupList;
+    if (originalBackups.isEmpty) {
+      return _buildEmptyState('暂无备份记录', Icons.backup_outlined);
+    }
+
+    // 创建副本并排序
+    final backups = List<String>.from(originalBackups);
+    backups.sort((a, b) {
+      final dateA = _parseDateFromBackupName(a);
+      final dateB = _parseDateFromBackupName(b);
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateB.compareTo(dateA);
+    });
+
+    final displayCount = backups.length > 3 ? 3 : backups.length;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          ListView.separated(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: displayCount,
+            separatorBuilder: (context, index) => Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: Colors.grey.shade200),
+            itemBuilder: (context, index) {
+              final backupName = backups[index];
+              final backupDate = _parseDateFromBackupName(backupName);
+              final dateString = backupDate != null
+                  ? '${backupDate.year}-${backupDate.month.toString().padLeft(2, '0')}-${backupDate.day.toString().padLeft(2, '0')}'
+                  : '日期未知';
+
+              return ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  top: index == 0 ? const Radius.circular(16) : Radius.zero,
+                  //bottom: index == displayCount - 1 ? const Radius.circular(16) : Radius.zero,
+                ),
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  leading: Icon(Icons.archive_outlined,
+                      color: Colors.purple.shade700),
+                  title: Text(backupName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      overflow: TextOverflow.ellipsis),
+                  subtitle: Text('备份日期: $dateString',
+                      style:
+                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  trailing: Icon(Icons.arrow_forward_ios,
+                      size: 16, color: Colors.grey.shade400),
+                  onTap: () => Get.toNamed('/dc/backup'),
+                ),
+              );
+            },
+          ),
+          // 查看全部按钮
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+                border: Border(
+                    top: BorderSide(color: Colors.grey.shade200, width: 1))),
+            child: Center(
+              child: TextButton(
+                onPressed: () => Get.toNamed('/dc/backup'),
+                child: Text(
+                  '共 ${backups.length} 个备份 >',
+                  style: const TextStyle(
+                      color: Colors.blue, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  // 构建空状态视图
+  Widget _buildEmptyState(String message, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(40),
+              ),
+              child: Icon(icon, size: 36, color: Colors.blue.shade300),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade700),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '点击刷新按钮更新数据',
+              style: TextStyle(color: Colors.grey.shade500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 解析备份文件名中的日期 (需要与 dc_backup_screen.dart 中的逻辑保持一致或提取为公共方法)
+  DateTime? _parseDateFromBackupName(String backupName) {
+    // 尝试新格式 backup-YYYY-MM-DD.json
+    final regex = RegExp(r'backup-(\d{4})-(\d{2})-(\d{2}).json$');
+    final match = regex.firstMatch(backupName);
+
+    if (match != null && match.groupCount == 3) {
+      try {
+        final year = int.parse(match.group(1)!);
+        final month = int.parse(match.group(2)!);
+        final day = int.parse(match.group(3)!);
+        return DateTime(year, month, day);
+      } catch (e) {
+        print('Error parsing date from backup name: $backupName, Error: $e');
+        return null;
+      }
+    } else {
+      // 尝试旧格式 backup_YYYYMMDD_HHMMSS.zip
+      final oldRegex = RegExp(r'_(\d{8})_(\d{6})\.zip$'); // Corrected regex
+      final oldMatch = oldRegex.firstMatch(backupName);
+      if (oldMatch != null && oldMatch.groupCount == 2) {
+        try {
+          final dateStr = oldMatch.group(1)!;
+          final timeStr = oldMatch.group(2)!;
+          final year = int.parse(dateStr.substring(0, 4));
+          final month = int.parse(dateStr.substring(4, 6));
+          final day = int.parse(dateStr.substring(6, 8));
+          final hour = int.parse(timeStr.substring(0, 2));
+          final minute = int.parse(timeStr.substring(2, 4));
+          final second = int.parse(timeStr.substring(4, 6));
+          return DateTime(year, month, day, hour, minute, second);
+        } catch (e) {
+          print(
+              'Error parsing old date format from backup name: $backupName, Error: $e');
+          return null;
+        }
+      }
+    }
+    //print('Could not parse date from backup name: $backupName'); // Optional: Reduce log noise
+    return null;
+  }
+
+  // 根据当前视图类型刷新数据
+  Future<void> _refreshData() async {
+    EasyLoading.show(status: '加载中...'); // 显示加载提示
+    try {
+      switch (_selectedViewType) {
+        case _InProgressViewType.containers:
+          await controller.getContainers();
+          break;
+        case _InProgressViewType.images:
+          await controller.getImageList();
+          break;
+        case _InProgressViewType.backups:
+          await controller.getBackupList();
+          break;
+      }
+    } finally {
+      EasyLoading.dismiss(); // 隐藏加载提示
+    }
   }
 }
