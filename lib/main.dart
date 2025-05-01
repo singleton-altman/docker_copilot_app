@@ -8,6 +8,7 @@ import 'package:docker_copilot_app/view/dc_main_screen.dart';
 import 'package:docker_copilot_app/view/dc_update_progress_screen.dart';
 import 'package:docker_copilot_app/view/welcome.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'; // Add this line
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -49,6 +50,17 @@ void main() async {
     // darkTheme: ThemeData.dark(useMaterial3: true),
     home: const DcLoginScreen(),
     builder: EasyLoading.init(),
+    // Add localization support
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: const [
+      Locale('en', ''), // English, no country code
+      Locale('zh', ''), // Chinese, no country code
+    ],
+    locale: const Locale('zh'), // Set default locale to Chinese
   ));
 }
 
