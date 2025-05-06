@@ -97,20 +97,27 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA), // 设置背景色
+      backgroundColor: theme.scaffoldBackgroundColor, // 使用主题背景色
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
-            backgroundColor: Colors.white.withOpacity(0.8), // 设置导航栏背景色
+            backgroundColor: isDark
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                : Colors.white.withOpacity(0.8), // 根据主题设置导航栏背景色
             largeTitle: Text(
               container.name,
-              style: const TextStyle(fontWeight: FontWeight.w600), // 标题加粗
+              style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: theme.textTheme.titleLarge?.color), // 使用主题文本颜色
             ),
             trailing: Container(
               // 使用 Container 包裹以添加背景色，类似首页按钮
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: theme.colorScheme.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: CupertinoButton(
@@ -118,12 +125,12 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 minSize: 0,
                 onPressed: _doUpdate,
-                child: const Text(
+                child: Text(
                   '更新容器',
                   style: TextStyle(
                     fontSize: 14, // 稍微调整字体大小以适应按钮
                     fontWeight: FontWeight.w600,
-                    color: Colors.blue, // 设置文字颜色为蓝色
+                    color: theme.colorScheme.primary, // 使用主题主色
                   ),
                 ),
               ),
@@ -141,11 +148,11 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                   Container(
                     padding: const EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: theme.cardColor,
                       borderRadius: BorderRadius.circular(12.0),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: theme.shadowColor.withOpacity(0.05),
                           blurRadius: 10,
                           offset: const Offset(0, 5),
                         ),
@@ -155,11 +162,12 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // --- 重命名部分 ---
-                        const Text(
+                        Text(
                           '容器名称',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
+                            color: theme.textTheme.titleMedium?.color,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -173,7 +181,9 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 12, horizontal: 16),
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
+                                  color: isDark
+                                      ? theme.cardColor.withOpacity(0.8)
+                                      : Colors.grey.shade100,
                                   borderRadius: BorderRadius.circular(8.0),
                                 ),
                               ),
@@ -191,13 +201,14 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                             ),
                           ],
                         ),
-                        const Divider(height: 32), // 分隔线
+                        Divider(height: 32, color: theme.dividerColor), // 分隔线
                         // --- 更新镜像部分 ---
-                        const Text(
+                        Text(
                           '镜像更新设置',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
+                            color: theme.textTheme.titleMedium?.color,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -216,7 +227,9 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                                 container.usingImage,
                                 textAlign: TextAlign.end,
                                 style: TextStyle(
-                                    fontSize: 16, color: Colors.grey.shade600),
+                                    fontSize: 16,
+                                    color: theme.textTheme.bodyMedium?.color
+                                        ?.withOpacity(0.7)),
                               ),
                             ),
                           ],
@@ -228,7 +241,9 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                           padding: const EdgeInsets.symmetric(
                               vertical: 12, horizontal: 16),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
+                            color: isDark
+                                ? theme.cardColor.withOpacity(0.8)
+                                : Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(8.0),
                           ),
                         ),
@@ -236,13 +251,16 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               '更新后删除旧容器',
                               style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w500),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: theme.textTheme.bodyLarge?.color),
                             ),
                             CupertinoSwitch(
                               value: switchStatus,
+                              activeColor: theme.colorScheme.primary,
                               onChanged: (v) {
                                 setState(() {
                                   switchStatus = v;

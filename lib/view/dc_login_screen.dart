@@ -56,8 +56,8 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
           '登录成功',
           '欢迎回来，${_usernameController.text}',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green.withOpacity(0.7),
-          colorText: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.7),
+          colorText: Theme.of(context).colorScheme.onPrimary,
           margin: const EdgeInsets.all(16),
         );
         
@@ -67,6 +67,8 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
   }
 
   void _logout() {
+    final theme = Theme.of(context);
+    
     Get.dialog(
       AlertDialog(
         title: const Text('确认注销'),
@@ -74,7 +76,7 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('取消'),
+            child: Text('取消', style: TextStyle(color: theme.colorScheme.primary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -92,14 +94,14 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                 '已注销',
                 '您已成功注销登录',
                 snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: Colors.blue.withOpacity(0.7),
-                colorText: Colors.white,
+                backgroundColor: theme.colorScheme.error.withOpacity(0.7),
+                colorText: theme.colorScheme.onError,
                 margin: const EdgeInsets.all(16),
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
             ),
             child: const Text('确认注销'),
           ),
@@ -110,12 +112,16 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
-        title: const Text('登录', style: TextStyle(color: Colors.black87)),
+        title: Text('登录',
+            style: TextStyle(color: theme.appBarTheme.foregroundColor)),
         automaticallyImplyLeading: false, // 禁用自动返回按钮
       ),
       body: SafeArea(
@@ -133,22 +139,22 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.1),
+                      color: theme.colorScheme.primary.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.sailing_outlined,
                       size: 60,
-                      color: Colors.blue,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ),
                 const SizedBox(height: 40),
                 // 标题
-                const Text(
+                Text(
                   'Docker Copilot',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: theme.textTheme.titleLarge?.copyWith(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -162,20 +168,21 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                   decoration: InputDecoration(
                     labelText: '服务器地址',
                     hintText: '请输入您的服务器地址',
-                    prefixIcon: const Icon(Icons.person_outline),
+                    prefixIcon: Icon(Icons.person_outline,
+                        color: theme.iconTheme.color),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
+                      borderSide: BorderSide(color: theme.dividerColor),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.blue),
+                      borderSide: BorderSide(color: theme.colorScheme.primary),
                     ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: theme.inputDecorationTheme.fillColor,
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -192,13 +199,14 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                   decoration: InputDecoration(
                     labelText: '密钥',
                     hintText: '请输入您的密钥',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon:
+                        Icon(Icons.lock_outline, color: theme.iconTheme.color),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _isPasswordVisible
                             ? Icons.visibility_off
                             : Icons.visibility,
-                        color: Colors.grey,
+                        color: theme.iconTheme.color?.withOpacity(0.7),
                       ),
                       onPressed: () {
                         setState(() {
@@ -211,14 +219,14 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
+                      borderSide: BorderSide(color: theme.dividerColor),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.blue),
+                      borderSide: BorderSide(color: theme.colorScheme.primary),
                     ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: theme.inputDecorationTheme.fillColor,
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -234,28 +242,22 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                   height: 56,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _login,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 2,
-                    ),
+                    style: theme.elevatedButtonTheme.style,
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: theme.colorScheme.onPrimary,
                               strokeWidth: 2,
                             ),
                           )
                         : Text(
                             controller.config.value != null ? '重新登录' : '登录',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onPrimary,
                             ),
                           ),
                   ),

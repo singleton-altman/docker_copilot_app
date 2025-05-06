@@ -38,6 +38,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
 
   // Copied from DcLoginScreen
   void _logout() {
+    final theme = Theme.of(context);
+
     Get.dialog(
       AlertDialog(
         title: const Text('确认注销'),
@@ -45,7 +47,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('取消'),
+            child:
+                Text('取消', style: TextStyle(color: theme.colorScheme.primary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -63,14 +66,14 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                 '已注销',
                 '您已成功注销登录',
                 snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: Colors.blue.withOpacity(0.7),
-                colorText: Colors.white,
+                backgroundColor: theme.colorScheme.primary.withOpacity(0.7),
+                colorText: theme.colorScheme.onPrimary,
                 margin: const EdgeInsets.all(16),
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
             ),
             child: const Text('确认注销'),
           ),
@@ -84,23 +87,27 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA), // Match home page background
+      backgroundColor: theme.scaffoldBackgroundColor, // 使用主题背景色
       body: KeyboardDismissOnTap(
         child: NestedScrollView(
           headerSliverBuilder: (context, scroll) => [
             CupertinoSliverNavigationBar(
-              backgroundColor:
-                  Colors.white.withOpacity(0.8), // Match home page nav bar
-              largeTitle: const Text('连接设置',
+              backgroundColor: isDark
+                  ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                  : Colors.white.withOpacity(0.8), // 根据主题调整导航栏背景
+              largeTitle: Text('连接设置',
                   style: TextStyle(
-                      fontWeight:
-                          FontWeight.w600)), // Match home page title style
+                      fontWeight: FontWeight.w600,
+                      color: theme.appBarTheme.foregroundColor)), // 使用主题前景色
               trailing: Container(
                 margin:
                     const EdgeInsets.only(right: 0), // Adjust margin if needed
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
+                  color: theme.colorScheme.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: TextButton(
@@ -113,13 +120,13 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
+                    child: Text(
                       '完成',
                       style: TextStyle(
                         fontSize: 14, // Match home page button font size
                         fontWeight: FontWeight
                             .w600, // Match home page button font weight
-                        color: Colors.blue, // Match home page button color
+                        color: theme.colorScheme.primary, // 使用主题主色
                       ),
                     )),
               ),
@@ -131,8 +138,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
             child: Column(
               // Wrap content in a Column
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(
+                Padding(
+                  padding: const EdgeInsets.only(
                       bottom: 8.0, top: 4.0), // Adjust top padding
                   child: Align(
                     alignment: Alignment.centerLeft,
@@ -141,7 +148,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: theme.textTheme.titleMedium?.color,
                       ),
                     ),
                   ),
@@ -149,12 +156,12 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                 Container(
                   // Removed margin here, handled by Padding
                   decoration: BoxDecoration(
-                    color: Colors.white, // Use white background for the card
+                    color: theme.cardColor, // 使用主题卡片颜色
                     borderRadius:
                         BorderRadius.circular(12.0), // Add rounded corners
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
+                        color: theme.shadowColor.withOpacity(0.1),
                         spreadRadius: 1,
                         blurRadius: 5,
                         offset:
@@ -170,14 +177,17 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16.0, vertical: 8.0),
                         child: CupertinoTextField(
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             // Remove default decoration
                             border: null,
                             color: Colors.transparent,
                           ),
                           placeholder: '服务器地址',
+                          placeholderStyle: TextStyle(color: theme.hintColor),
                           controller: _hostController,
-                          style: const TextStyle(fontSize: 16),
+                          style: TextStyle(
+                              fontSize: 16,
+                              color: theme.textTheme.bodyLarge?.color),
                           padding: EdgeInsets.zero, // Remove default padding
                         ),
                       ),
@@ -191,13 +201,17 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                             Expanded(
                               child: CupertinoTextField(
                                 placeholder: '秘钥',
-                                decoration: const BoxDecoration(
+                                placeholderStyle:
+                                    TextStyle(color: theme.hintColor),
+                                decoration: BoxDecoration(
                                   // Remove default decoration
                                   border: null,
                                   color: Colors.transparent,
                                 ),
                                 controller: _securityKeyController,
-                                style: const TextStyle(fontSize: 16),
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    color: theme.textTheme.bodyLarge?.color),
                                 obscureText: isSecurityInput,
                                 padding:
                                     EdgeInsets.zero, // Remove default padding
@@ -211,7 +225,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                                 isSecurityInput
                                     ? CupertinoIcons.eye_slash_fill
                                     : CupertinoIcons.eye_fill,
-                                color: Colors.grey, // Use grey color for icon
+                                color: theme.colorScheme.secondary, // 使用主题次要颜色
                                 size: 20,
                               ),
                               onPressed: () => setState(() {
@@ -230,8 +244,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.only(
+                          Padding(
+                            padding: const EdgeInsets.only(
                                 bottom: 8.0,
                                 top: 0), // Adjust top padding for status title
                             child: Text(
@@ -239,7 +253,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.black87,
+                                color: theme.textTheme.titleMedium?.color,
                               ),
                             ),
                           ),
@@ -247,28 +261,30 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                             // Removed margin here, handled by Column structure and SizedBox
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                                color: Colors.green.withOpacity(0.1),
+                                color:
+                                    theme.colorScheme.primary.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                    color: Colors.green.withOpacity(0.3))),
+                                    color: theme.colorScheme.primary
+                                        .withOpacity(0.3))),
                             child: Column(
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.check_circle,
-                                        color: Colors.green),
+                                    Icon(Icons.check_circle,
+                                        color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
-                                    const Text(
+                                    Text(
                                       '当前登录信息',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.green,
+                                        color: theme.colorScheme.primary,
                                       ),
                                     ),
                                     const Spacer(),
                                     IconButton(
-                                      icon: const Icon(Icons.logout,
-                                          color: Colors.red),
+                                      icon: Icon(Icons.logout,
+                                          color: theme.colorScheme.error),
                                       onPressed:
                                           _logout, // Use the copied _logout method
                                       tooltip: '注销',
@@ -280,13 +296,17 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
-                                    const Icon(Icons.computer,
-                                        size: 16, color: Colors.grey),
+                                    Icon(Icons.computer,
+                                        size: 16,
+                                        color: theme.colorScheme.secondary),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         '服务器: ${controller.config.value!.host}',
-                                        style: const TextStyle(fontSize: 14),
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            color: theme
+                                                .textTheme.bodyMedium?.color),
                                       ),
                                     ),
                                   ],
@@ -294,15 +314,19 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    const Icon(Icons.vpn_key,
-                                        size: 16, color: Colors.grey),
+                                    Icon(Icons.vpn_key,
+                                        size: 16,
+                                        color: theme.colorScheme.secondary),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         _isSensitiveInfoVisible
                                             ? '密钥: ${controller.config.value!.securityKey}' // Show actual key
                                             : '密钥: ******** (已隐藏)', // Show masked key
-                                        style: const TextStyle(fontSize: 14),
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            color: theme
+                                                .textTheme.bodyMedium?.color),
                                       ),
                                     ),
                                     CupertinoButton(
@@ -312,7 +336,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                                         _isSensitiveInfoVisible
                                             ? CupertinoIcons.eye_slash_fill
                                             : CupertinoIcons.eye_fill,
-                                        color: Colors.grey,
+                                        color: theme.colorScheme.secondary,
                                         size: 20,
                                       ),
                                       onPressed: () => setState(() {
