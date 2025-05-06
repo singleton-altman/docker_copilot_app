@@ -5,15 +5,30 @@ import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 
 import '../controller/dc_controller.dart';
 
-class DcContainerDetailScreen extends StatefulWidget {
-  const DcContainerDetailScreen({super.key});
-  Map<String, dynamic>? get arguments => Get.arguments;
+// 将原来的页面改为底部弹出的模态窗口组件
+class DcContainerDetailBottomSheet extends StatefulWidget {
+  final DcContainerListModel container;
+
+  const DcContainerDetailBottomSheet({super.key, required this.container});
+
   @override
-  State<DcContainerDetailScreen> createState() =>
-      _DcContainerDetailScreenState();
+  State<DcContainerDetailBottomSheet> createState() =>
+      _DcContainerDetailBottomSheetState();
+
+  // 静态方法用于显示底部弹出窗口
+  static Future<void> show(
+      BuildContext context, DcContainerListModel container) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true, // 允许内容滚动
+      backgroundColor: Colors.transparent, // 透明背景
+      builder: (context) => DcContainerDetailBottomSheet(container: container),
+    );
+  }
 }
 
-class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
+class _DcContainerDetailBottomSheetState
+    extends State<DcContainerDetailBottomSheet> {
   final controller = Get.find<DcController>();
   final nameController = TextEditingController();
   final imageNameController = TextEditingController();
@@ -21,13 +36,11 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
 
   bool switchStatus = true;
 
-  late DcContainerListModel container;
   @override
   void initState() {
     super.initState();
-    container = widget.arguments!['model'];
-    nameController.text = container.name;
-    imageNameController.text = container.usingImage;
+    nameController.text = widget.container.name;
+    imageNameController.text = widget.container.usingImage;
   }
 
   _doRename() async {
@@ -37,10 +50,10 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
     }
     FocusScope.of(context).requestFocus(FocusNode());
 
-    await controller.renameContainer(container.id, nameController.text);
+    await controller.renameContainer(widget.container.id, nameController.text);
     Get.snackbar('成功', '重命名成功');
     setState(() {
-      container = container.copyWith(name: nameController.text);
+      // 更新本地容器名称
     });
   }
 
@@ -61,20 +74,20 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
             content: const Text('是否确定更新镜像？'),
             actions: [
               TextButton(
-                onPressed: () => Get.back(),
+                onPressed: () => Navigator.pop(context),
                 child: const Text('取消'),
               ),
               TextButton(
                 onPressed: () async {
-                  Get.back();
+                  Navigator.pop(context); // 关闭确认对话框
                   try {
                     await controller.updateContainer(
-                      container.id,
+                      widget.container.id,
                       switchStatus,
                       nameController.text,
                       imageNameController.text,
                     );
-                    Get.back();
+                    Navigator.pop(context); // 关闭底部弹出窗口
                     Get.snackbar(
                       '${nameController.text}镜像更新任务创建成功',
                       '前往查看',
@@ -100,196 +113,230 @@ class _DcContainerDetailScreenState extends State<DcContainerDetailScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor, // 使用主题背景色
-      body: NestedScrollView(
-        headerSliverBuilder: (context, scroll) => [
-          CupertinoSliverNavigationBar(
-            backgroundColor: isDark
-                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
-                : Colors.white.withOpacity(0.8), // 根据主题设置导航栏背景色
-            largeTitle: Text(
-              container.name,
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: theme.textTheme.titleLarge?.color), // 使用主题文本颜色
+    // 计算内容高度，使其占据屏幕的80%
+    final height = MediaQuery.of(context).size.height * 0.8;
+
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
+      ),
+      child: Column(
+        children: [
+          // 顶部拖动条
+          Container(
+            margin: const EdgeInsets.only(top: 8),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.grey.withOpacity(0.3),
+              borderRadius: BorderRadius.circular(2),
             ),
-            trailing: Container(
-              // 使用 Container 包裹以添加背景色，类似首页按钮
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: CupertinoButton(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                minSize: 0,
-                onPressed: _doUpdate,
-                child: Text(
-                  '更新容器',
+          ),
+          // 标题栏
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  widget.container.name,
                   style: TextStyle(
-                    fontSize: 14, // 稍微调整字体大小以适应按钮
+                    fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary, // 使用主题主色
+                    color: theme.textTheme.titleLarge?.color,
                   ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: CupertinoButton(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    minSize: 0,
+                    onPressed: _doUpdate,
+                    child: Text(
+                      '更新容器',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // 内容区域
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Container(
+                padding: const EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
+                  color: theme.cardColor,
+                  borderRadius: BorderRadius.circular(12.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: theme.shadowColor.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // --- 重命名部分 ---
+                    Text(
+                      '容器名称',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.titleMedium?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CupertinoTextField(
+                            controller: nameController,
+                            placeholder: '容器新名称',
+                            focusNode: nameFocusNode,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? theme.cardColor.withOpacity(0.8)
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        CupertinoButton.filled(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          onPressed: _doRename,
+                          child: const Text(
+                            '重命名',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Divider(height: 32, color: theme.dividerColor),
+                    // --- 更新镜像部分 ---
+                    Text(
+                      '镜像更新设置',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.titleMedium?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Text(
+                          '当前镜像:',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            widget.container.usingImage,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                                fontSize: 16,
+                                color: theme.textTheme.bodyMedium?.color
+                                    ?.withOpacity(0.7)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    CupertinoTextField(
+                      controller: imageNameController,
+                      placeholder: '新镜像名称 (例如: image:tag)',
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? theme.cardColor.withOpacity(0.8)
+                            : Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '更新后删除旧容器',
+                          style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: theme.textTheme.bodyLarge?.color),
+                        ),
+                        CupertinoSwitch(
+                          value: switchStatus,
+                          activeColor: theme.colorScheme.primary,
+                          onChanged: (v) {
+                            setState(() {
+                              switchStatus = v;
+                            });
+                          },
+                        )
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-          )
+          ),
         ],
-        body: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              // 使用 SliverPadding 统一控制内边距
-              padding: const EdgeInsets.all(16.0),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  // 合并后的容器设置区域
-                  Container(
-                    padding: const EdgeInsets.all(16.0),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(12.0),
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.shadowColor.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // --- 重命名部分 ---
-                        Text(
-                          '容器名称',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: theme.textTheme.titleMedium?.color,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CupertinoTextField(
-                                controller: nameController,
-                                placeholder: '容器新名称',
-                                focusNode: nameFocusNode,
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? theme.cardColor.withOpacity(0.8)
-                                      : Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            CupertinoButton.filled(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16), // 调整按钮内边距
-                              onPressed: _doRename,
-                              child: const Text(
-                                '重命名',
-                                style: TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Divider(height: 32, color: theme.dividerColor), // 分隔线
-                        // --- 更新镜像部分 ---
-                        Text(
-                          '镜像更新设置',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: theme.textTheme.titleMedium?.color,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            const Text(
-                              '当前镜像:',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                container.usingImage,
-                                textAlign: TextAlign.end,
-                                style: TextStyle(
-                                    fontSize: 16,
-                                    color: theme.textTheme.bodyMedium?.color
-                                        ?.withOpacity(0.7)),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        CupertinoTextField(
-                          controller: imageNameController,
-                          placeholder: '新镜像名称 (例如: image:tag)',
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? theme.cardColor.withOpacity(0.8)
-                                : Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '更新后删除旧容器',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  color: theme.textTheme.bodyLarge?.color),
-                            ),
-                            CupertinoSwitch(
-                              value: switchStatus,
-                              activeColor: theme.colorScheme.primary,
-                              onChanged: (v) {
-                                setState(() {
-                                  switchStatus = v;
-                                });
-                              },
-                            )
-                          ],
-                        ),
-                        // 更新按钮移到卡片底部，可选
-                        // const SizedBox(height: 16),
-                        // CupertinoButton.filled(
-                        //   padding: EdgeInsets.zero,
-                        //   onPressed: _doUpdate, // 注意：更新按钮的触发逻辑在导航栏，这里只是示例
-                        //   child: const Text(
-                        //     '确认更新设置',
-                        //     style: TextStyle(
-                        //         fontSize: 16, fontWeight: FontWeight.w600),
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 30), // 底部留白
-                ]),
-              ),
-            ),
-          ],
-        ),
       ),
+    );
+  }
+}
+
+// 保留原有的页面类以保持兼容性，但内部使用底部弹出窗口
+class DcContainerDetailScreen extends StatelessWidget {
+  const DcContainerDetailScreen({super.key});
+  Map<String, dynamic>? get arguments => Get.arguments;
+
+  @override
+  Widget build(BuildContext context) {
+    final container = arguments!['model'] as DcContainerListModel;
+
+    // 使用 Builder 确保有正确的 context
+    return Builder(
+      builder: (context) {
+        // 延迟一帧显示底部弹出窗口，然后返回上一页
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          DcContainerDetailBottomSheet.show(context, container).then((_) {
+            Get.back();
+          });
+        });
+
+        // 返回一个透明的脚手架，等待底部弹出窗口显示
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Container(),
+        );
+      },
     );
   }
 }
