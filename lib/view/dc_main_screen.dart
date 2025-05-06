@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:ui';
 import 'dart:async';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -77,6 +78,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final themeController = Get.find<ThemeController>();
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -101,6 +103,68 @@ class _DcMainScreenState extends State<DcMainScreen> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // 主题切换按钮
+                Container(
+                  margin: const EdgeInsets.only(right: 12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: TextButton(
+                    onPressed: () {
+                      // 直接循环切换主题模式：系统 -> 亮色 -> 深色 -> 系统
+                      ThemeMode nextMode;
+                      if (themeController.themeMode.value == ThemeMode.system) {
+                        nextMode = ThemeMode.light;
+                      } else if (themeController.themeMode.value ==
+                          ThemeMode.light) {
+                        nextMode = ThemeMode.dark;
+                      } else {
+                        nextMode = ThemeMode.system;
+                      }
+                      themeController.changeThemeMode(nextMode);
+
+                      // 显示切换提示
+                      String modeName = '';
+                      if (nextMode == ThemeMode.system) {
+                        modeName = '跟随系统';
+                      } else if (nextMode == ThemeMode.light) {
+                        modeName = '亮色模式';
+                      } else {
+                        modeName = '深色模式';
+                      }
+
+                      Get.snackbar(
+                        '已切换主题',
+                        '当前主题：$modeName',
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor:
+                            theme.colorScheme.secondary.withOpacity(0.7),
+                        colorText: theme.colorScheme.onSecondary,
+                        margin: const EdgeInsets.all(16),
+                        duration: const Duration(seconds: 1),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                      padding: const EdgeInsets.all(4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Obx(() => Icon(
+                          // 根据当前主题模式显示对应图标
+                          themeController.themeMode.value == ThemeMode.system
+                              ? Icons.brightness_auto
+                              : themeController.themeMode.value ==
+                                      ThemeMode.light
+                                  ? Icons.brightness_7
+                                  : Icons.brightness_4,
+                          size: 18,
+                          color: theme.colorScheme.secondary,
+                        )),
+                  ),
+                ),
                 // 配置信息按钮
                 Container(
                   margin: const EdgeInsets.only(right: 12),
