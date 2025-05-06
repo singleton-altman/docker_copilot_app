@@ -54,7 +54,8 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor, // 使用主题背景色
+      backgroundColor:
+          isDark ? theme.scaffoldBackgroundColor : Colors.white, // 亮色模式下使用纯白色背景
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
@@ -186,7 +187,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
   // Builds the timeline view (simple version)
   Widget _buildTimelineView(List<String> list) {
     final theme = Theme.of(context);
-    
+
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {

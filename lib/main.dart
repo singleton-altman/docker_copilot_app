@@ -15,6 +15,30 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart'; // Import DcController
 
+// 创建一个全局的主题模式控制器
+class ThemeController extends GetxController {
+  final _box = Hive.box('appPrefrences');
+  final themeMode = ThemeMode.system.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // 从本地存储加载主题设置
+    final savedThemeMode = _box.get('themeMode');
+    if (savedThemeMode != null) {
+      themeMode.value = ThemeMode.values[savedThemeMode];
+    }
+  }
+
+  // 切换主题模式
+  void changeThemeMode(ThemeMode mode) {
+    themeMode.value = mode;
+    // 保存到本地存储
+    _box.put('themeMode', mode.index);
+    Get.changeThemeMode(mode);
+  }
+}
+
 final routes = [
   GetPage(name: '/', page: () => const Welcome()),
   // dc
@@ -37,9 +61,22 @@ setupHiveBox() async {
   await Hive.openBox('appPrefrences');
 }
 
+// 添加应用绑定
+class AppBindings extends Bindings {
+  @override
+  void dependencies() {
+    Get.put(DcController());
+    Get.put(ThemeController());
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupHiveBox();
+
+  // 初始化主题控制器
+  final themeController = Get.put(ThemeController());
+
   runApp(GetMaterialApp(
     initialBinding: AppBindings(), // Add initial binding
     theme: ThemeData.light(useMaterial3: true),
@@ -84,7 +121,7 @@ void main() async {
         ),
       ),
     ),
-    themeMode: ThemeMode.system, // 启用系统主题模式，自动适应深色/浅色模式
+    themeMode: themeController.themeMode.value, // 使用主题控制器的值
     title: 'Docker Copilot',
     getPages: routes,
     home: const DcLoginScreen(),
@@ -99,14 +136,5 @@ void main() async {
       Locale('en', ''), // English, no country code
       Locale('zh', ''), // Chinese, no country code
     ],
-    locale: const Locale('zh'), // Set default locale to Chinese
   ));
-}
-
-// Define AppBindings
-class AppBindings extends Bindings {
-  @override
-  void dependencies() {
-    Get.lazyPut<DcController>(() => DcController());
-  }
 }
