@@ -29,7 +29,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
             backgroundColor: Colors.white.withOpacity(0.8),
-            largeTitle: const Text('镜像列表', 
+            largeTitle: const Text('镜像列表',
                 style: TextStyle(fontWeight: FontWeight.w600)),
             trailing: Container(
               decoration: BoxDecoration(
@@ -40,12 +40,14 @@ class _DcImageScreenState extends State<DcImageScreen> {
                 style: TextButton.styleFrom(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('一键清理', 
-                    style: TextStyle(color: Colors.blue, fontWeight: FontWeight.w500)),
+                child: const Text('一键清理',
+                    style: TextStyle(
+                        color: Colors.blue, fontWeight: FontWeight.w500)),
                 onPressed: () {
                   showDelDialog(context, () {
                     final ids = controller.imageList
@@ -160,7 +162,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16, 
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
                         ),
@@ -172,7 +174,9 @@ class _DcImageScreenState extends State<DcImageScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: item.inUsed ? Colors.red.withOpacity(0.1) : Colors.green.withOpacity(0.1),
+                  color: item.inUsed
+                      ? Colors.red.withOpacity(0.1)
+                      : Colors.green.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -187,7 +191,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          
+
           // 信息表格
           Container(
             decoration: BoxDecoration(
@@ -203,22 +207,23 @@ class _DcImageScreenState extends State<DcImageScreen> {
                   isHighlighted: true,
                 ),
                 Divider(height: 1, color: Colors.grey.withOpacity(0.1)),
-                
+
                 // 创建时间行
                 _buildInfoRow(
                   label: '创建时间',
                   value: item.createTime,
                 ),
                 Divider(height: 1, color: Colors.grey.withOpacity(0.1)),
-                
+
                 // ID 行
                 _buildInfoRow(
                   label: 'ID',
                   value: item.id,
-                  valueStyle: const TextStyle(fontSize: 13, fontFamily: 'monospace'),
+                  valueStyle:
+                      const TextStyle(fontSize: 13, fontFamily: 'monospace'),
                 ),
                 Divider(height: 1, color: Colors.grey.withOpacity(0.1)),
-                
+
                 // 大小行
                 _buildInfoRow(
                   label: '大小',
