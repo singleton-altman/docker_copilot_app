@@ -23,17 +23,24 @@ class _DcImageScreenState extends State<DcImageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
-            backgroundColor: Colors.white.withOpacity(0.8),
-            largeTitle: const Text('镜像列表',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            backgroundColor: isDark
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                : Colors.white.withOpacity(0.8),
+            largeTitle: Text('镜像列表',
+                style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: theme.textTheme.titleLarge?.color)),
             trailing: Container(
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: theme.colorScheme.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: TextButton(
@@ -45,9 +52,10 @@ class _DcImageScreenState extends State<DcImageScreen> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('一键清理',
+                child: Text('一键清理',
                     style: TextStyle(
-                        color: Colors.blue, fontWeight: FontWeight.w500)),
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w500)),
                 onPressed: () {
                   showDelDialog(context, () {
                     final ids = controller.imageList
@@ -81,8 +89,9 @@ class _DcImageScreenState extends State<DcImageScreen> {
                               extentRatio: 0.4,
                               children: [
                                 SlidableAction(
-                                  backgroundColor: Colors.red.withOpacity(0.9),
-                                  foregroundColor: Colors.white,
+                                  backgroundColor:
+                                      theme.colorScheme.error.withOpacity(0.9),
+                                  foregroundColor: theme.colorScheme.onError,
                                   icon: Icons.delete_outline,
                                   borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(8),
@@ -96,8 +105,8 @@ class _DcImageScreenState extends State<DcImageScreen> {
                                   },
                                 ),
                                 SlidableAction(
-                                  backgroundColor: Colors.red.shade800,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: theme.colorScheme.error,
+                                  foregroundColor: theme.colorScheme.onError,
                                   icon: Icons.delete_forever,
                                   label: '强制\n删除',
                                   borderRadius: const BorderRadius.only(
@@ -128,14 +137,15 @@ class _DcImageScreenState extends State<DcImageScreen> {
   }
 
   Widget _item(DcImgaeListModel item) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: theme.shadowColor.withOpacity(0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -153,7 +163,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
                     Icon(
                       Icons.image_outlined,
                       size: 20,
-                      color: Colors.blue.shade700,
+                      color: theme.colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -161,10 +171,10 @@ class _DcImageScreenState extends State<DcImageScreen> {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black87,
+                          color: theme.textTheme.titleMedium?.color,
                         ),
                       ),
                     ),
@@ -175,15 +185,17 @@ class _DcImageScreenState extends State<DcImageScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: item.inUsed
-                      ? Colors.red.withOpacity(0.1)
-                      : Colors.green.withOpacity(0.1),
+                      ? theme.colorScheme.error.withOpacity(0.1)
+                      : theme.colorScheme.secondary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   item.inUsed ? '已使用' : '未使用',
                   style: TextStyle(
                     fontSize: 12,
-                    color: item.inUsed ? Colors.red : Colors.green,
+                    color: item.inUsed
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.secondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -195,7 +207,9 @@ class _DcImageScreenState extends State<DcImageScreen> {
           // 信息表格
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF5F7FA),
+              color: theme.brightness == Brightness.dark
+                  ? theme.cardColor.withOpacity(0.8)
+                  : const Color(0xFFF5F7FA),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
@@ -242,6 +256,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
       required String value,
       bool isHighlighted = false,
       TextStyle? valueStyle}) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
@@ -250,7 +265,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
             label,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey.shade600,
+              color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
               fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -266,8 +281,9 @@ class _DcImageScreenState extends State<DcImageScreen> {
                     fontSize: 14,
                     fontWeight:
                         isHighlighted ? FontWeight.w600 : FontWeight.normal,
-                    color:
-                        isHighlighted ? Colors.blue.shade700 : Colors.black87,
+                    color: isHighlighted
+                        ? theme.colorScheme.primary
+                        : theme.textTheme.bodyLarge?.color,
                   ),
             ),
           ),

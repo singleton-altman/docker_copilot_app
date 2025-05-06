@@ -75,12 +75,17 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
-            backgroundColor: Colors.white.withOpacity(0.8),
+            backgroundColor: isDark
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                : Colors.white.withOpacity(0.8),
             largeTitle: GestureDetector(
               onTap: () {
                 // 只有在登录成功的情况下才能跳转到登录页面
@@ -88,8 +93,10 @@ class _DcMainScreenState extends State<DcMainScreen> {
                   _gotoLogin();
                 }
               },
-              child: const Text('Docker Copilot',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              child: Text('Docker Copilot',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: theme.appBarTheme.foregroundColor)),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -98,7 +105,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                 Container(
                   margin: const EdgeInsets.only(right: 12),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: theme.colorScheme.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: TextButton(
@@ -110,17 +117,17 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.settings_outlined,
                       size: 18,
-                      color: Colors.blue,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ),
                 // 退出登录按钮
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
+                    color: theme.colorScheme.error.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: TextButton(
@@ -133,7 +140,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
                           actions: [
                             TextButton(
                               onPressed: () => Get.back(),
-                              child: const Text('取消'),
+                              child: Text('取消',
+                                  style: TextStyle(
+                                      color: theme.colorScheme.primary)),
                             ),
                             ElevatedButton(
                               onPressed: () {
@@ -145,14 +154,15 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                   '已退出登录',
                                   '您已成功退出登录',
                                   snackPosition: SnackPosition.BOTTOM,
-                                  backgroundColor: Colors.blue.withOpacity(0.7),
-                                  colorText: Colors.white,
+                                  backgroundColor:
+                                      theme.colorScheme.error.withOpacity(0.7),
+                                  colorText: theme.colorScheme.onError,
                                   margin: const EdgeInsets.all(16),
                                 );
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                foregroundColor: Colors.white,
+                                backgroundColor: theme.colorScheme.error,
+                                foregroundColor: theme.colorScheme.onError,
                               ),
                               child: const Text('确认退出'),
                             ),
@@ -167,10 +177,10 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.logout_outlined,
                       size: 18,
-                      color: Colors.red,
+                      color: theme.colorScheme.error,
                     ),
                   ),
                 ),
@@ -186,11 +196,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 24, vertical: 16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.cardColor,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: theme.shadowColor.withOpacity(0.05),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -199,26 +209,22 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.settings_outlined,
-                              size: 48, color: Colors.blue),
+                          Icon(Icons.settings_outlined,
+                              size: 48, color: theme.colorScheme.primary),
                           const SizedBox(height: 16),
-                          const Text('需要配置 DC 连接',
+                          Text('需要配置 DC 连接',
                               style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold)),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.textTheme.titleLarge?.color)),
                           const SizedBox(height: 8),
                           Text('请先配置 DC 服务器连接信息',
-                              style: TextStyle(color: Colors.grey.shade600)),
+                              style: TextStyle(
+                                  color: theme.textTheme.bodyMedium?.color)),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: () => Get.toNamed("/dc/config"),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 24, vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                            ),
+                            style: theme.elevatedButtonTheme.style,
                             child: const Text('前往配置'),
                           ),
                         ],
@@ -232,7 +238,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       await controller.getImageList();
                       await controller.getBackupList();
                     },
-                    color: Colors.blue,
+                    color: theme.colorScheme.primary,
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.only(
@@ -254,10 +260,10 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       stats: [
                                         _buildStat('运行中',
                                             '${controller.containers.where((container) => container.status == "running").length}'),
-                                        // 修改“异常”为“已停止”，统计状态不是 running 的容器
+                                        // 修改"异常"为"已停止"，统计状态不是 running 的容器
                                         _buildStat('已停止',
                                             '${controller.containers.where((container) => container.status != "running").length}'),
-                                        // 修改“未使用”为“待更新”，统计 haveUpdate 为 true 的容器数量
+                                        // 修改"未使用"为"待更新
                                         _buildStat('待更新',
                                             '${controller.containers.where((container) => container.haveUpdate).length}'),
                                       ],
@@ -326,7 +332,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                         width: 4,
                                         height: 20,
                                         decoration: BoxDecoration(
-                                          color: Colors.blue,
+                                          color: theme.colorScheme.primary,
                                           borderRadius:
                                               BorderRadius.circular(2),
                                         ),
@@ -334,9 +340,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       const SizedBox(width: 8),
                                       Text(
                                         _getViewTitle(), // 使用动态标题
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.bold,
+                                          color:
+                                              theme.textTheme.titleLarge?.color,
                                         ),
                                       ),
                                     ],
@@ -348,25 +356,40 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                     // 使用 CupertinoSlidingSegmentedControl 替代
                                     CupertinoSlidingSegmentedControl<
                                         _InProgressViewType>(
-                                      children: const {
+                                      children: {
                                         _InProgressViewType.containers: Padding(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                               horizontal: 8,
                                               vertical: 4), // 调整内边距
                                           child: Icon(
                                               Icons.inventory_2_outlined,
-                                              size: 18),
+                                              size: 18,
+                                              color: _selectedViewType ==
+                                                      _InProgressViewType
+                                                          .containers
+                                                  ? theme.colorScheme.onPrimary
+                                                  : theme.iconTheme.color),
                                         ),
                                         _InProgressViewType.images: Padding(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                               horizontal: 8, vertical: 4),
                                           child: Icon(Icons.layers_outlined,
-                                              size: 18),
+                                              size: 18,
+                                              color: _selectedViewType ==
+                                                      _InProgressViewType.images
+                                                  ? theme.colorScheme.onPrimary
+                                                  : theme.iconTheme.color),
                                         ),
                                         _InProgressViewType.backups: Padding(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                               horizontal: 8, vertical: 4),
-                                          child: Icon(Icons.timeline, size: 18),
+                                          child: Icon(Icons.timeline,
+                                              size: 18,
+                                              color: _selectedViewType ==
+                                                      _InProgressViewType
+                                                          .backups
+                                                  ? theme.colorScheme.onPrimary
+                                                  : theme.iconTheme.color),
                                         ),
                                       },
                                       groupValue: _selectedViewType,
@@ -383,9 +406,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                           }
                                         });
                                       },
-                                      backgroundColor:
-                                          Colors.grey.shade200, // 调整背景色
-                                      thumbColor: Colors.blue, // 滑块颜色
+                                      backgroundColor: isDark
+                                          ? theme.cardColor
+                                          : Colors.grey.shade200, // 调整背景色
+                                      thumbColor:
+                                          theme.colorScheme.primary, // 滑块颜色
                                       padding:
                                           const EdgeInsets.all(4), // 调整整体内边距
                                     ),
@@ -393,7 +418,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                     // 调整刷新按钮样式
                                     Container(
                                       decoration: BoxDecoration(
-                                        color: Colors.blue.withOpacity(0.1),
+                                        color: theme.colorScheme.primary
+                                            .withOpacity(0.1),
                                         borderRadius:
                                             BorderRadius.circular(8), // 统一圆角
                                       ),
@@ -404,10 +430,10 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                             vertical: 4), // 调整内边距
                                         minSize: 0,
                                         onPressed: _refreshData,
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.refresh,
                                           size: 20,
-                                          color: Colors.blue,
+                                          color: theme.colorScheme.primary,
                                         ),
                                       ),
                                     ),
@@ -429,21 +455,13 @@ class _DcMainScreenState extends State<DcMainScreen> {
                           }),
                           // 版本信息
                           Padding(
-                            padding: EdgeInsets.zero,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Center(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Text(
-                                  'Docker Copilot ${controller.version.value?.version ?? ''}',
-                                  style: TextStyle(
-                                      color: Colors.grey.shade600,
-                                      fontSize: 12),
-                                ),
+                              child: Text(
+                                'Docker Copilot ${controller.version.value?.version ?? ''}',
+                                style: TextStyle(
+                                    color: theme.textTheme.bodySmall?.color,
+                                    fontSize: 12),
                               ),
                             ),
                           ),
@@ -464,15 +482,18 @@ class _DcMainScreenState extends State<DcMainScreen> {
     required List<Widget> stats,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: theme.cardColor,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: theme.shadowColor.withOpacity(0.04),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -490,7 +511,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.05),
+                    color: theme.colorScheme.primary.withOpacity(0.05),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -506,24 +527,26 @@ class _DcMainScreenState extends State<DcMainScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.1),
+                            color: theme.colorScheme.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(icon, color: Colors.blue, size: 20),
+                          child: Icon(icon,
+                              color: theme.colorScheme.primary, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
+                            color: theme.textTheme.titleLarge?.color,
                           ),
                         ),
                         const Spacer(),
                         Icon(
                           Icons.arrow_forward_ios,
                           size: 14,
-                          color: Colors.grey.shade400,
+                          color: theme.iconTheme.color?.withOpacity(0.4),
                         ),
                       ],
                     ),
@@ -544,19 +567,23 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
   // 单个统计项构建方法
   Widget _buildStat(String label, String value) {
+    final theme = Theme.of(context);
+
     return Column(
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
+            color: theme.textTheme.titleLarge?.color,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style:
+              TextStyle(fontSize: 12, color: theme.textTheme.bodySmall?.color),
         ),
       ],
     );
@@ -564,6 +591,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
   // 构建容器列表视图
   Widget _buildContainerListView(DcController controller) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final runningContainers =
         controller.containers.where((c) => c.status == "running").toList();
 
@@ -576,11 +605,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: theme.shadowColor.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -597,7 +626,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                 height: 1,
                 indent: 16,
                 endIndent: 16,
-                color: Colors.grey.shade200),
+                color: theme.dividerColor),
             itemBuilder: (context, index) {
               final container = runningContainers[index];
               return ClipRRect(
@@ -609,34 +638,40 @@ class _DcMainScreenState extends State<DcMainScreen> {
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   leading: Icon(Icons.inventory_2_outlined,
-                      color: Colors.blue.shade700),
+                      color: theme.colorScheme.primary),
                   title: Text(container.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: theme.textTheme.titleLarge?.color)),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.update,
-                              size: 14, color: Colors.grey),
+                          Icon(Icons.update,
+                              size: 14,
+                              color: theme.iconTheme.color?.withOpacity(0.6)),
                           const SizedBox(width: 4),
                           Text('运行时长: ${container.runningTime}',
                               style: TextStyle(
-                                  fontSize: 12, color: Colors.grey.shade600)),
+                                  fontSize: 12,
+                                  color: theme.textTheme.bodySmall?.color)),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.fingerprint,
-                              size: 14, color: Colors.grey),
+                          Icon(Icons.fingerprint,
+                              size: 14,
+                              color: theme.iconTheme.color?.withOpacity(0.6)),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text('ID: ${container.id.substring(0, 12)}',
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontSize: 12, color: Colors.grey.shade600)),
+                                    fontSize: 12,
+                                    color: theme.textTheme.bodySmall?.color)),
                           ),
                         ],
                       ),
@@ -649,18 +684,19 @@ class _DcMainScreenState extends State<DcMainScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.1),
+                          color: theme.colorScheme.secondary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text('运行中',
+                        child: Text('运行中',
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.green)),
+                                color: theme.colorScheme.secondary)),
                       ),
                       const SizedBox(width: 8),
                       Icon(Icons.arrow_forward_ios,
-                          size: 16, color: Colors.grey.shade400),
+                          size: 16,
+                          color: theme.iconTheme.color?.withOpacity(0.4)),
                     ],
                   ),
                   onTap: () => Get.toNamed('/dc/container/detail',
@@ -673,25 +709,58 @@ class _DcMainScreenState extends State<DcMainScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.cardColor,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),
                 ),
                 border: Border(
-                    top: BorderSide(color: Colors.grey.shade200, width: 1))),
+                    top: BorderSide(color: theme.dividerColor, width: 1))),
             child: Center(
               child: TextButton(
                 onPressed: () => Get.toNamed('/dc/container'),
                 child: Text(
                   '共 ${runningContainers.length} 个运行中的容器 >',
-                  style: const TextStyle(
-                      color: Colors.blue, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w500),
                 ),
               ),
             ),
           )
         ],
+      ),
+    );
+  }
+
+  // 构建空状态显示
+  Widget _buildEmptyState(String message, IconData icon) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowColor.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon,
+                size: 48, color: theme.colorScheme.primary.withOpacity(0.5)),
+            const SizedBox(height: 16),
+            Text(message,
+                style: TextStyle(color: theme.textTheme.bodyMedium?.color)),
+          ],
+        ),
       ),
     );
   }
@@ -706,13 +775,15 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
     final displayCount = images.length > 3 ? 3 : images.length;
 
+    final theme = Theme.of(context);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: theme.shadowColor.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -729,7 +800,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                 height: 1,
                 indent: 16,
                 endIndent: 16,
-                color: Colors.grey.shade200),
+                color: theme.dividerColor),
             itemBuilder: (context, index) {
               final image = images[index];
               String imageName =
@@ -749,12 +820,15 @@ class _DcMainScreenState extends State<DcMainScreen> {
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   leading: Icon(Icons.layers_outlined,
-                      color: Colors.orange.shade700),
+                      color: theme.colorScheme.primary),
                   title: Text(imageName,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: theme.textTheme.titleLarge?.color)),
                   subtitle: Text('Tag: $imageTag | 大小: ${image.size}',
-                      style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textTheme.bodySmall?.color)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -763,32 +837,33 @@ class _DcMainScreenState extends State<DcMainScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.1),
+                            color: theme.colorScheme.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: const Text('使用中',
+                          child: Text('使用中',
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.blue)),
+                                  color: theme.colorScheme.primary)),
                         )
                       else
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.grey.withOpacity(0.1),
+                            color: theme.disabledColor.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text('未使用',
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.grey.shade700)),
+                                  color: theme.disabledColor)),
                         ),
                       const SizedBox(width: 8),
                       Icon(Icons.arrow_forward_ios,
-                          size: 16, color: Colors.grey.shade400),
+                          size: 16,
+                          color: theme.iconTheme.color?.withOpacity(0.4)),
                     ],
                   ),
                   onTap: () => Get.toNamed('/dc/image'),
@@ -800,20 +875,21 @@ class _DcMainScreenState extends State<DcMainScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.cardColor,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),
                 ),
                 border: Border(
-                    top: BorderSide(color: Colors.grey.shade200, width: 1))),
+                    top: BorderSide(color: theme.dividerColor, width: 1))),
             child: Center(
               child: TextButton(
                 onPressed: () => Get.toNamed('/dc/image'),
                 child: Text(
                   '共 ${images.length} 个镜像 >',
-                  style: const TextStyle(
-                      color: Colors.blue, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w500),
                 ),
               ),
             ),
@@ -844,13 +920,15 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
     final displayCount = backups.length > 3 ? 3 : backups.length;
 
+    final theme = Theme.of(context);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: theme.shadowColor.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -867,7 +945,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                 height: 1,
                 indent: 16,
                 endIndent: 16,
-                color: Colors.grey.shade200),
+                color: theme.dividerColor),
             itemBuilder: (context, index) {
               final backupName = backups[index];
               final backupDate = _parseDateFromBackupName(backupName);
@@ -902,20 +980,21 @@ class _DcMainScreenState extends State<DcMainScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.cardColor,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),
                 ),
                 border: Border(
-                    top: BorderSide(color: Colors.grey.shade200, width: 1))),
+                    top: BorderSide(color: theme.dividerColor, width: 1))),
             child: Center(
               child: TextButton(
                 onPressed: () => Get.toNamed('/dc/backup'),
                 child: Text(
                   '共 ${backups.length} 个备份 >',
-                  style: const TextStyle(
-                      color: Colors.blue, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w500),
                 ),
               ),
             ),
@@ -925,52 +1004,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
     );
   }
 
-  // 构建空状态视图
-  Widget _buildEmptyState(String message, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.05),
-                borderRadius: BorderRadius.circular(40),
-              ),
-              child: Icon(icon, size: 36, color: Colors.blue.shade300),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey.shade700),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '点击刷新按钮更新数据',
-              style: TextStyle(color: Colors.grey.shade500),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // 此处使用第747行已定义的_buildEmptyState方法
 
   // 解析备份文件名中的日期 (需要与 dc_backup_screen.dart 中的逻辑保持一致或提取为公共方法)
   DateTime? _parseDateFromBackupName(String backupName) {

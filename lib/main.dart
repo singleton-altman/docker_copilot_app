@@ -43,11 +43,50 @@ void main() async {
   runApp(GetMaterialApp(
     initialBinding: AppBindings(), // Add initial binding
     theme: ThemeData.light(useMaterial3: true),
-    darkTheme: ThemeData.dark(useMaterial3: true),
+    darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
+      scaffoldBackgroundColor: const Color(0xFF121212),
+      cardColor: const Color(0xFF1E1E1E),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF1E1E1E),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      colorScheme: ColorScheme.dark(
+        primary: Colors.blue.shade300,
+        secondary: Colors.blueAccent.shade200,
+        surface: const Color(0xFF1E1E1E),
+        background: const Color(0xFF121212),
+        error: Colors.red.shade300,
+      ),
+      textTheme: const TextTheme(
+        bodyLarge: TextStyle(color: Colors.white),
+        bodyMedium: TextStyle(color: Colors.white70),
+        titleLarge: TextStyle(color: Colors.white),
+        titleMedium: TextStyle(color: Colors.white),
+        titleSmall: TextStyle(color: Colors.white70),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        fillColor: const Color(0xFF2C2C2C),
+        filled: true,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blue.shade300),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.blue.shade700,
+          foregroundColor: Colors.white,
+        ),
+      ),
+    ),
+    themeMode: ThemeMode.system, // 启用系统主题模式，自动适应深色/浅色模式
     title: 'Docker Copilot',
     getPages: routes,
-    // theme: ThemeData.light(useMaterial3: true),
-    // darkTheme: ThemeData.dark(useMaterial3: true),
     home: const DcLoginScreen(),
     builder: EasyLoading.init(),
     // Add localization support

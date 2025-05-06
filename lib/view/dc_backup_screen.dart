@@ -50,17 +50,21 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA), // Match home page background
+      backgroundColor: theme.scaffoldBackgroundColor, // 使用主题背景色
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
-            backgroundColor:
-                Colors.white.withOpacity(0.8), // Match home page nav bar
-            largeTitle: const Text('备份',
+            backgroundColor: isDark
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                : Colors.white.withOpacity(0.8), // 根据主题调整导航栏背景
+            largeTitle: Text('备份',
                 style: TextStyle(
-                    fontWeight:
-                        FontWeight.w600)), // Match home page title style
+                    fontWeight: FontWeight.w600,
+                    color: theme.appBarTheme.foregroundColor)), // 使用主题前景色
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -68,7 +72,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                   margin: const EdgeInsets.only(
                       right: 8), // Add margin between buttons
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: theme.colorScheme.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: TextButton(
@@ -81,13 +85,13 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
+                    child: Text(
                       '新建备份',
                       style: TextStyle(
                         fontSize: 14, // Match home page button font size
                         fontWeight: FontWeight
                             .w600, // Match home page button font weight
-                        color: Colors.blue, // Match home page button color
+                        color: theme.colorScheme.primary, // 使用主题主色
                       ),
                     ),
                   ),
@@ -102,7 +106,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                   },
                   child: Icon(
                     _isTimelineView ? Icons.list : Icons.timeline,
-                    color: Colors.blue, // Match button color
+                    color: theme.colorScheme.primary, // 使用主题主色
                     size: 26, // Adjust icon size
                   ),
                 ),
@@ -114,11 +118,12 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
           child: Obx(() {
             if (controller.backupList.isEmpty) {
-              return const Center(
+              return Center(
                   child: Text(
-                '暂无备份记录。\n点击右上角“新建备份”按钮创建第一个备份。',
+                '暂无备份记录。\n点击右上角"新建备份"按钮创建第一个备份。',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 16),
+                style: TextStyle(
+                    color: theme.textTheme.bodyMedium?.color, fontSize: 16),
               ));
             }
 
@@ -142,12 +147,14 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
 
             return CustomScrollView(
               slivers: [
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: 12.0, top: 4.0),
+                    padding: const EdgeInsets.only(bottom: 12.0, top: 4.0),
                     child: Text(
                       '向左滑动条目可进行删除或恢复操作。',
-                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                      style: TextStyle(
+                          color: theme.textTheme.bodySmall?.color,
+                          fontSize: 14),
                     ),
                   ),
                 ),
@@ -178,6 +185,8 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
 
   // Builds the timeline view (simple version)
   Widget _buildTimelineView(List<String> list) {
+    final theme = Theme.of(context);
+    
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
@@ -205,15 +214,16 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                       Container(
                         width: 2,
                         height: 20, // Space above the dot
-                        color:
-                            index == 0 ? Colors.transparent : Colors.grey[300],
+                        color: index == 0
+                            ? Colors.transparent
+                            : theme.dividerColor,
                       ),
                       Container(
                         margin: const EdgeInsets.symmetric(vertical: 4),
                         width: 10,
                         height: 10,
-                        decoration: const BoxDecoration(
-                          color: Colors.blue,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -223,7 +233,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                           width: 2,
                           color: index == list.length - 1
                               ? Colors.transparent
-                              : Colors.grey[300],
+                              : theme.dividerColor,
                         ),
                       ),
                     ],
@@ -236,8 +246,8 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                       children: [
                         Text(
                           dateString,
-                          style: const TextStyle(
-                            color: Colors.grey,
+                          style: TextStyle(
+                            color: theme.textTheme.bodySmall?.color,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
@@ -267,6 +277,8 @@ class _BackupListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0), // Add spacing between cards
       child: Slidable(
@@ -276,8 +288,8 @@ class _BackupListItem extends StatelessWidget {
           extentRatio: 0.5, // Adjust width of action pane
           children: [
             SlidableAction(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
               icon: Icons.delete,
               label: '删除',
               onPressed: (context) {
@@ -297,8 +309,8 @@ class _BackupListItem extends StatelessWidget {
               },
               icon: Icons.restore,
               label: '恢复',
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
               borderRadius:
                   BorderRadius.circular(12), // Rounded corners for action
             ),
@@ -307,11 +319,11 @@ class _BackupListItem extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: theme.cardColor,
             borderRadius: BorderRadius.circular(12.0),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
+                color: theme.shadowColor.withOpacity(0.1),
                 spreadRadius: 1,
                 blurRadius: 5,
                 offset: const Offset(0, 2),
@@ -320,16 +332,20 @@ class _BackupListItem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.archive_outlined, color: Colors.blueGrey),
+              Icon(Icons.archive_outlined,
+                  color: theme.colorScheme.primary.withOpacity(0.7)),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   item,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: theme.textTheme.bodyLarge?.color),
                 ),
               ),
-              const Icon(Icons.chevron_left, color: Colors.grey),
+              Icon(Icons.chevron_left,
+                  color: theme.iconTheme.color?.withOpacity(0.5)),
             ],
           ),
         ),

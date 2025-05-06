@@ -23,13 +23,14 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
 
   // 构建信息行
   Widget _buildInfoRow(String label, String value, {bool isHighlight = false}) {
+    final theme = Theme.of(context);
     return Row(
       children: [
         Text(
           label,
           style: TextStyle(
             fontSize: 14,
-            color: Colors.grey.shade600,
+            color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -43,7 +44,7 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: isHighlight ? FontWeight.w600 : FontWeight.normal,
-              color: isHighlight ? Colors.blue.shade700 : Colors.black87,
+              color: isHighlight ? theme.colorScheme.primary : theme.textTheme.bodyLarge?.color,
             ),
           ),
         ),
@@ -52,14 +53,15 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
   }
 
   Widget _item(DcContainerListModel item) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: theme.shadowColor.withOpacity(0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -75,7 +77,7 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                     Icon(
                       Icons.dns_outlined,
                       size: 18,
-                      color: Colors.blue.shade700,
+                      color: theme.colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -83,8 +85,10 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                            fontSize: 16, 
+                            fontWeight: FontWeight.w600,
+                            color: theme.textTheme.titleMedium?.color),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -93,8 +97,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: item.status == 'running'
-                            ? Colors.green.withOpacity(0.1)
-                            : Colors.red.withOpacity(0.1),
+                            ? theme.colorScheme.secondary.withOpacity(0.1)
+                            : theme.colorScheme.error.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -103,8 +107,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: item.status == 'running'
-                              ? Colors.green
-                              : Colors.red,
+                              ? theme.colorScheme.secondary
+                              : theme.colorScheme.error,
                         ),
                       ),
                     ),
@@ -114,15 +118,15 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.1),
+                          color: theme.colorScheme.tertiary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
+                        child: Text(
                           '有更新',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.orange,
+                            color: theme.colorScheme.tertiary,
                           ),
                         ),
                       ),
@@ -135,15 +139,17 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F7FA),
+                    color: theme.brightness == Brightness.dark 
+                        ? theme.cardColor.withOpacity(0.8) 
+                        : const Color(0xFFF5F7FA),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Column(
                     children: [
                       _buildInfoRow('镜像', item.usingImage, isHighlight: true),
-                      const Divider(height: 16),
+                      Divider(height: 16, color: theme.dividerColor),
                       _buildInfoRow('创建时间', item.createTime),
-                      const Divider(height: 16),
+                      Divider(height: 16, color: theme.dividerColor),
                       _buildInfoRow('运行时长', item.runningTime),
                     ],
                   ),
@@ -154,7 +160,7 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
           Icon(
             Icons.arrow_forward_ios,
             size: 16,
-            color: Colors.grey.shade400,
+            color: theme.iconTheme.color?.withOpacity(0.4),
           ),
         ],
       ),
@@ -163,17 +169,22 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: NestedScrollView(
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
-            backgroundColor: Colors.white.withOpacity(0.8),
-            largeTitle: const Text('容器列表',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            backgroundColor: isDark
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                : Colors.white.withOpacity(0.8),
+            largeTitle: Text('容器列表',
+                style: TextStyle(fontWeight: FontWeight.w600, color: theme.textTheme.titleLarge?.color)),
             trailing: Container(
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: theme.colorScheme.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: TextButton(
@@ -185,12 +196,12 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text(
+                child: Text(
                   '更新进度',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.blue,
+                    color: theme.colorScheme.primary,
                   ),
                 ),
               ),
@@ -216,8 +227,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                 children: [
                                   SlidableAction(
                                     backgroundColor:
-                                        Colors.red.withOpacity(0.9),
-                                    foregroundColor: Colors.white,
+                                        theme.colorScheme.error.withOpacity(0.9),
+                                    foregroundColor: theme.colorScheme.onError,
                                     icon: Icons.stop_outlined,
                                     borderRadius: const BorderRadius.only(
                                       topLeft: Radius.circular(8),
@@ -237,8 +248,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                   ),
                                   SlidableAction(
                                     backgroundColor:
-                                        Colors.green.withOpacity(0.9),
-                                    foregroundColor: Colors.white,
+                                        theme.colorScheme.secondary.withOpacity(0.9),
+                                    foregroundColor: theme.colorScheme.onSecondary,
                                     icon: Icons.play_arrow_outlined,
                                     // label: '启动',
                                     onPressed: (context) {
@@ -254,8 +265,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                   ),
                                   SlidableAction(
                                     backgroundColor:
-                                        Colors.blue.withOpacity(0.9),
-                                    foregroundColor: Colors.white,
+                                        theme.colorScheme.primary.withOpacity(0.9),
+                                    foregroundColor: theme.colorScheme.onPrimary,
                                     icon: Icons.restart_alt_outlined,
                                     borderRadius: const BorderRadius.only(
                                       topRight: Radius.circular(8),

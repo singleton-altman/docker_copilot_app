@@ -23,14 +23,19 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA), // Match main theme background
+      backgroundColor: theme.scaffoldBackgroundColor, // Match main theme background
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           CupertinoSliverNavigationBar(
-            backgroundColor: Colors.white.withOpacity(0.8),
-            largeTitle: const Text('更新进度',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            backgroundColor: isDark
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
+                : Colors.white.withOpacity(0.8),
+            largeTitle: Text('更新进度',
+                style: TextStyle(fontWeight: FontWeight.w600, color: theme.textTheme.titleLarge?.color)),
             trailing: CupertinoButton(
               padding: EdgeInsets.zero,
               child: Text(
@@ -80,11 +85,11 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.1),
+                      color: theme.colorScheme.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(40),
                     ),
                     child: Icon(Icons.update_outlined,
-                        size: 40, color: Colors.blue.shade400),
+                        size: 40, color: theme.colorScheme.primary),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -92,12 +97,12 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: Colors.grey.shade700),
+                        color: theme.textTheme.bodyLarge?.color),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '更新容器时会显示进度',
-                    style: TextStyle(color: Colors.grey.shade500),
+                    style: TextStyle(color: theme.textTheme.bodySmall?.color),
                   ),
                 ],
               ),
@@ -131,11 +136,11 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 16.0),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: theme.cardColor,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: theme.shadowColor.withOpacity(0.05),
                         blurRadius: 4,
                         offset: const Offset(0, 2),
                       ),
@@ -152,16 +157,16 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                             Icon(
                               Icons.inventory_2_outlined,
                               size: 20,
-                              color: Colors.blue.shade700,
+                              color: theme.colorScheme.primary,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 task.containerName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
+                                  color: theme.textTheme.titleMedium?.color,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -204,13 +209,13 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                         child: Row(
                           children: [
                             Icon(Icons.access_time,
-                                size: 14, color: Colors.grey.shade500),
+                                size: 14, color: theme.textTheme.bodySmall?.color),
                             const SizedBox(width: 4),
                             Text(
                               _formatDateTime(task.createDate),
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade600,
+                                color: theme.textTheme.bodySmall?.color,
                               ),
                             ),
                           ],
@@ -262,14 +267,16 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F7FA),
+                            color: isDark 
+                                ? theme.cardColor.withOpacity(0.7) 
+                                : const Color(0xFFF5F7FA),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             task.content,
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.grey.shade700,
+                              color: theme.textTheme.bodyMedium?.color,
                               height: 1.4,
                             ),
                           ),
