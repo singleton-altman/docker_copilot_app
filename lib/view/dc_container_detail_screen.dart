@@ -22,6 +22,9 @@ class DcContainerDetailBottomSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true, // 允许内容滚动
       backgroundColor: Colors.transparent, // 透明背景
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       builder: (context) => DcContainerDetailBottomSheet(container: container),
     );
   }
@@ -70,12 +73,15 @@ class _DcContainerDetailBottomSheetState
     showDialog(
         context: context,
         builder: (context) {
+          final theme = Theme.of(context);
           return CupertinoAlertDialog(
-            content: const Text('是否确定更新镜像？'),
+            content: Text('是否确定更新镜像？',
+                style: TextStyle(color: theme.textTheme.bodyLarge?.color)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('取消'),
+                child: Text('取消',
+                    style: TextStyle(color: theme.colorScheme.primary)),
               ),
               TextButton(
                 onPressed: () async {
@@ -101,7 +107,8 @@ class _DcContainerDetailBottomSheetState
                     //
                   }
                 },
-                child: const Text('确定'),
+                child: Text('确定',
+                    style: TextStyle(color: theme.colorScheme.primary)),
               ),
             ],
           );
@@ -113,11 +120,8 @@ class _DcContainerDetailBottomSheetState
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // 计算内容高度，使其占据屏幕的80%
-    final height = MediaQuery.of(context).size.height * 0.8;
-
     return Container(
-      height: height,
+      // 移除固定高度，使弹窗根据内容自适应大小
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         borderRadius: const BorderRadius.only(
@@ -125,58 +129,61 @@ class _DcContainerDetailBottomSheetState
           topRight: Radius.circular(16),
         ),
       ),
-      child: Column(
-        children: [
-          // 顶部拖动条
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey.withOpacity(0.3),
-              borderRadius: BorderRadius.circular(2),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min, // 设置为最小尺寸，使弹窗只占用所需的空间
+          children: [
+            // 顶部拖动条
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
-          // 标题栏
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  widget.container.name,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: theme.textTheme.titleLarge?.color,
+            // 标题栏
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    widget.container.name,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? Colors.white
+                          : theme.textTheme.titleLarge?.color,
+                    ),
                   ),
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: CupertinoButton(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    minSize: 0,
-                    onPressed: _doUpdate,
-                    child: Text(
-                      '更新容器',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.primary,
+                  Container(
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: CupertinoButton(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      minSize: 0,
+                      onPressed: _doUpdate,
+                      child: Text(
+                        '更新容器',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          // 内容区域
-          Expanded(
-            child: SingleChildScrollView(
+            // 内容区域
+            Padding(
               padding: const EdgeInsets.all(16.0),
               child: Container(
                 padding: const EdgeInsets.all(16.0),
@@ -201,6 +208,7 @@ class _DcContainerDetailBottomSheetState
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: theme.textTheme.titleMedium?.color,
+                        letterSpacing: -0.3,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -213,6 +221,9 @@ class _DcContainerDetailBottomSheetState
                             focusNode: nameFocusNode,
                             padding: const EdgeInsets.symmetric(
                                 vertical: 12, horizontal: 16),
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
                             decoration: BoxDecoration(
                               color: isDark
                                   ? theme.cardColor.withOpacity(0.8)
@@ -225,10 +236,12 @@ class _DcContainerDetailBottomSheetState
                         CupertinoButton.filled(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           onPressed: _doRename,
-                          child: const Text(
+                          child: Text(
                             '重命名',
                             style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w600),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white),
                           ),
                         ),
                       ],
@@ -241,16 +254,18 @@ class _DcContainerDetailBottomSheetState
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: theme.textTheme.titleMedium?.color,
+                        letterSpacing: -0.3,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           '当前镜像:',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
+                            color: theme.textTheme.bodyLarge?.color,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -260,8 +275,10 @@ class _DcContainerDetailBottomSheetState
                             textAlign: TextAlign.end,
                             style: TextStyle(
                                 fontSize: 16,
-                                color: theme.textTheme.bodyMedium?.color
-                                    ?.withOpacity(0.7)),
+                                color: isDark
+                                    ? Colors.white.withOpacity(0.7)
+                                    : theme.textTheme.bodyMedium?.color
+                                        ?.withOpacity(0.7)),
                           ),
                         ),
                       ],
@@ -272,6 +289,9 @@ class _DcContainerDetailBottomSheetState
                       placeholder: '新镜像名称 (例如: image:tag)',
                       padding: const EdgeInsets.symmetric(
                           vertical: 12, horizontal: 16),
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
                       decoration: BoxDecoration(
                         color: isDark
                             ? theme.cardColor.withOpacity(0.8)
@@ -288,6 +308,7 @@ class _DcContainerDetailBottomSheetState
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
+                              letterSpacing: -0.2,
                               color: theme.textTheme.bodyLarge?.color),
                         ),
                         CupertinoSwitch(
@@ -298,15 +319,15 @@ class _DcContainerDetailBottomSheetState
                               switchStatus = v;
                             });
                           },
-                        )
+                        ),
                       ],
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

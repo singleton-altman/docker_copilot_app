@@ -100,8 +100,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: item.status == 'running'
-                            ? theme.colorScheme.secondary.withOpacity(0.1)
-                            : theme.colorScheme.error.withOpacity(0.1),
+                            ? Colors.green.withOpacity(0.1)
+                            : Colors.red.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -110,8 +110,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: item.status == 'running'
-                              ? theme.colorScheme.secondary
-                              : theme.colorScheme.error,
+                              ? Colors.green
+                              : Colors.red,
                         ),
                       ),
                     ),

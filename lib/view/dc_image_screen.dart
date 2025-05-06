@@ -185,7 +185,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: item.inUsed
-                      ? theme.colorScheme.error.withOpacity(0.1)
+                      ? Colors.green.withOpacity(0.1)
                       : theme.colorScheme.secondary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -194,7 +194,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     color: item.inUsed
-                        ? theme.colorScheme.error
+                        ? Colors.green
                         : theme.colorScheme.secondary,
                     fontWeight: FontWeight.w500,
                   ),
