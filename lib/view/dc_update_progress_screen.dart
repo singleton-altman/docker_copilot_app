@@ -25,9 +25,10 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    
+
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor, // Match main theme background
+      backgroundColor:
+          theme.scaffoldBackgroundColor, // Match main theme background
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           CupertinoSliverNavigationBar(
@@ -35,42 +36,50 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                 ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
                 : Colors.white.withOpacity(0.8),
             largeTitle: Text('更新进度',
-                style: TextStyle(fontWeight: FontWeight.w600, color: theme.textTheme.titleLarge?.color)),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: Text(
-                '一键清除',
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: CupertinoTheme.of(context).primaryColor,
-                ),
+                    fontWeight: FontWeight.w600,
+                    color: theme.textTheme.titleLarge?.color)),
+            trailing: Container(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
               ),
-              onPressed: () {
-                // Show confirmation dialog
-                showCupertinoDialog(
-                  context: context,
-                  builder: (context) => CupertinoAlertDialog(
-                    title: const Text('确认清除'),
-                    content: const Text('确定要清除所有已完成的更新记录吗？'),
-                    actions: [
-                      CupertinoDialogAction(
-                        child: const Text('取消'),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      CupertinoDialogAction(
-                        isDestructiveAction: true,
-                        child: const Text('清除'),
-                        onPressed: () {
-                          controller
-                              .clearCompletedUpdateTasks(); // Call controller method
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ],
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                child: Text(
+                  '一键清除',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: CupertinoTheme.of(context).primaryColor,
                   ),
-                );
-              },
+                ),
+                onPressed: () {
+                  // Show confirmation dialog
+                  showCupertinoDialog(
+                    context: context,
+                    builder: (context) => CupertinoAlertDialog(
+                      title: const Text('确认清除'),
+                      content: const Text('确定要清除所有已完成的更新记录吗？'),
+                      actions: [
+                        CupertinoDialogAction(
+                          child: const Text('取消'),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        CupertinoDialogAction(
+                          isDestructiveAction: true,
+                          child: const Text('清除'),
+                          onPressed: () {
+                            controller
+                                .clearCompletedUpdateTasks(); // Call controller method
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -209,7 +218,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                         child: Row(
                           children: [
                             Icon(Icons.access_time,
-                                size: 14, color: theme.textTheme.bodySmall?.color),
+                                size: 14,
+                                color: theme.textTheme.bodySmall?.color),
                             const SizedBox(width: 4),
                             Text(
                               _formatDateTime(task.createDate),
@@ -267,8 +277,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isDark 
-                                ? theme.cardColor.withOpacity(0.7) 
+                            color: isDark
+                                ? theme.cardColor.withOpacity(0.7)
                                 : const Color(0xFFF5F7FA),
                             borderRadius: BorderRadius.circular(8),
                           ),
