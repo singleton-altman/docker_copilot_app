@@ -24,10 +24,10 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
 
   // Helper function to parse date from backup name
   DateTime? _parseDateFromBackupName(String backupName) {
-    // Matches format: backup-YYYY-MM-DD.json
-    final regex = RegExp(r'backup-(\d{4})-(\d{2})-(\d{2})\.json$');
+    // Matches format: backup-YYYY-MM-DD.(json|yaml|yml)
+    final regex = RegExp(r'backup-(\d{4})-(\d{2})-(\d{2})\.(json|yaml|yml)$');
     final match = regex.firstMatch(backupName);
-    if (match != null && match.groupCount == 3) {
+    if (match != null && match.groupCount >= 3) {
       final yearStr = match.group(1)!;
       final monthStr = match.group(2)!;
       final dayStr = match.group(3)!;
@@ -188,33 +188,51 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
   Widget _buildTimelineView(List<String> list) {
     final theme = Theme.of(context);
 
+    // 按日期对备份文件进行分组
+    Map<String, List<String>> groupedByDate = {};
+    for (final item in list) {
+      final date = _parseDateFromBackupName(item);
+      // 格式化日期为 YYYY-MM-DD
+      final dateString = date != null
+          ? '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}'
+          : '日期未知';
+
+      if (!groupedByDate.containsKey(dateString)) {
+        groupedByDate[dateString] = [];
+      }
+      groupedByDate[dateString]!.add(item);
+    }
+
+    // 获取所有日期并按日期排序
+    List<String> sortedDates = groupedByDate.keys.toList();
+    // 如果有"日期未知"，将其放在最后
+    sortedDates.sort((a, b) {
+      if (a == '日期未知') return 1;
+      if (b == '日期未知') return -1;
+      return b.compareTo(a); // 降序排列，最新日期在前
+    });
+
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
-          final item = list[index];
-          final date = _parseDateFromBackupName(item);
-          // Format date as YYYY-MM-DD
-          final dateString = date != null
-              ? '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}'
-              : '日期未知'; // Display if date parsing failed
+          final dateString = sortedDates[index];
+          final itemsForDate = groupedByDate[dateString]!;
 
-          // Simple timeline representation
-          // Wrap in IntrinsicHeight so the timeline connector line can expand correctly
+          // 时间线表示
           return IntrinsicHeight(
             child: Padding(
               padding:
                   const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 8.0),
               child: Row(
-                crossAxisAlignment:
-                    CrossAxisAlignment.stretch, // Stretch children vertically
+                crossAxisAlignment: CrossAxisAlignment.start, // 从顶部开始对齐
                 children: [
-                  // Timeline indicator (simple line and dot)
+                  // 时间线指示器（线和点）
                   Column(
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Container(
                         width: 2,
-                        height: 20, // Space above the dot
+                        height: 20, // 点上方的空间
                         color: index == 0
                             ? Colors.transparent
                             : theme.dividerColor,
@@ -229,10 +247,9 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                         ),
                       ),
                       Expanded(
-                        // This Expanded works because the parent Row is in IntrinsicHeight
                         child: Container(
                           width: 2,
-                          color: index == list.length - 1
+                          color: index == sortedDates.length - 1
                               ? Colors.transparent
                               : theme.dividerColor,
                         ),
@@ -240,7 +257,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                     ],
                   ),
                   const SizedBox(width: 12),
-                  // Content card (reusing _BackupListItem structure)
+                  // 内容卡片
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,7 +271,12 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        _BackupListItem(item: item, controller: controller),
+                        // 显示该日期下的所有备份文件
+                        ...itemsForDate.map((item) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8.0),
+                              child: _BackupListItem(
+                                  item: item, controller: controller),
+                            )),
                       ],
                     ),
                   ),
@@ -263,7 +285,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
             ),
           );
         },
-        childCount: list.length,
+        childCount: sortedDates.length,
       ),
     );
   }

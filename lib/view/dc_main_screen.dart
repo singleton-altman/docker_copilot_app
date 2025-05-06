@@ -367,8 +367,65 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       controller.backupList.isNotEmpty
                                           ? '有'
                                           : '无'),
-                                  _buildStat(
-                                      '可用', '${controller.backupList.length}'),
+                                  // 竖向排列显示 json 和 yaml 数量
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SizedBox(
+                                            width: 40,
+                                            child: Text(
+                                              'Json：',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: theme
+                                                    .textTheme.bodySmall?.color,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '${controller.backupList.where((item) => item.toLowerCase().endsWith('.json')).length}',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                              color: theme
+                                                  .textTheme.bodySmall?.color,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SizedBox(
+                                            width: 40,
+                                            child: Text(
+                                              'Yaml：',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: theme
+                                                    .textTheme.bodySmall?.color,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '${controller.backupList.where((item) => item.toLowerCase().endsWith('.yaml') || item.toLowerCase().endsWith('.yml')).length}',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                              color: theme
+                                                  .textTheme.bodySmall?.color,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ],
                                 onTap: () => Get.toNamed('/dc/backup'),
                               ),
@@ -748,14 +805,14 @@ class _DcMainScreenState extends State<DcMainScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.secondary.withOpacity(0.1),
+                          color: Colors.green.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text('运行中',
+                        child: Text('使用中',
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: theme.colorScheme.secondary)),
+                                color: Colors.green)),
                       ),
                       const SizedBox(width: 8),
                       Icon(Icons.arrow_forward_ios,
@@ -908,7 +965,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: theme.colorScheme.primary)),
+                                  color: Colors.green)),
                         )
                       else
                         Container(
