@@ -56,11 +56,12 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
           '登录成功',
           '欢迎回来，${_usernameController.text}',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.7),
+          backgroundColor:
+              Theme.of(context).colorScheme.primary.withOpacity(0.7),
           colorText: Theme.of(context).colorScheme.onPrimary,
           margin: const EdgeInsets.all(16),
         );
-        
+
         // 移除了询问是否前往配置页面的弹窗
       });
     }
@@ -68,7 +69,7 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
 
   void _logout() {
     final theme = Theme.of(context);
-    
+
     Get.dialog(
       AlertDialog(
         title: const Text('确认注销'),
@@ -76,7 +77,8 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: Text('取消', style: TextStyle(color: theme.colorScheme.primary)),
+            child:
+                Text('取消', style: TextStyle(color: theme.colorScheme.primary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -136,16 +138,25 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                 // Logo或图标
                 Center(
                   child: Container(
-                    width: 100,
-                    height: 100,
+                    width: 120,
+                    height: 120,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.1),
+                      color: isDark ? Colors.black : Colors.white,
                       shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: theme.shadowColor.withOpacity(0.2),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        ),
+                      ],
                     ),
-                    child: Icon(
-                      Icons.sailing_outlined,
-                      size: 60,
-                      color: theme.colorScheme.primary,
+                    child: Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: Image.asset(
+                        'assets/images/DockerCopilotlogo.png',
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),
