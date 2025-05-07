@@ -1,0 +1,1 @@
+/Users/dongshu/Desktop/Love/docker_copilot_app/build/app/intermediates/cxx/RelWithDebInfo/2o32663o/obj/x86
