@@ -376,15 +376,12 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          SizedBox(
-                                            width: 40,
-                                            child: Text(
-                                              'Json：',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: theme
-                                                    .textTheme.bodySmall?.color,
-                                              ),
+                                          Text(
+                                            'Json：',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: theme
+                                                  .textTheme.bodySmall?.color,
                                             ),
                                           ),
                                           Text(
@@ -402,15 +399,12 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          SizedBox(
-                                            width: 40,
-                                            child: Text(
-                                              'Yaml：',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: theme
-                                                    .textTheme.bodySmall?.color,
-                                              ),
+                                          Text(
+                                            'Yaml：',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: theme
+                                                  .textTheme.bodySmall?.color,
                                             ),
                                           ),
                                           Text(
