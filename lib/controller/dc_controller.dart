@@ -90,8 +90,7 @@ class DcController extends GetxService {
   auth(String host, String securityKey, {bool autoLogin = false}) async {
     final result = await service.login(host, securityKey);
     if (result.jwt == null) {
-      EasyLoading.showError('登录失败');
-      return;
+      throw Exception('登录失败');
     }
     if (!autoLogin) {
       final info = DcConfig(host: host, securityKey: securityKey);
