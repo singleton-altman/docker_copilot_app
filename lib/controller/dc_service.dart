@@ -53,9 +53,9 @@ class DcService {
       Map<String, dynamic>? data,
       ValidateStatus? validateStatus,
       String? contentType = 'application/json'}) async {
-    final path = _path(action, info);
-    final method = _method(action);
     try {
+      final path = _path(action, info);
+      final method = _method(action);
       final response = await _dio.request(
         path,
         queryParameters: queryParameters,
@@ -78,7 +78,9 @@ class DcService {
   }
 
   Future<DcAuth> login(String host, String secureKey) async {
-    _dio.options.baseUrl = '$host/api/';
+    final baseUrl = host.startsWith('http') ? host : 'https://$host';
+    final url = '$baseUrl/api/';
+    _dio.options.baseUrl = url;
     final resp = await request(
       DcAction.login,
       data: {'secretKey': secureKey},
