@@ -270,4 +270,11 @@ class DcController extends GetxService {
       }
     });
   }
+
+  // Method to clear completed update tasks
+  void clearCompletedUpdateTasks() {
+    updateTasks.removeWhere((task) => task.isDone);
+    // Optionally, show a confirmation message
+    // EasyLoading.showInfo('已清除完成的任务');
+  }
 }

@@ -1,0 +1,1 @@
+/Users/dongshu/Desktop/Love/docker_copilot_app/build/app/intermediates/cxx/Debug/4c42f5u6/obj/arm64-v8a
