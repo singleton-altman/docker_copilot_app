@@ -21,6 +21,7 @@ dependencies:
   dio: ^5.7.0
   path_provider: ^2.1.5
   flutter_svg: ^2.0.10
+  url_launcher: ^6.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -32,3 +33,4 @@ flutter:
   uses-material-design: true
   assets:
   - assets/images/
+  - assets/logo/icon/
