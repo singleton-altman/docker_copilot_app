@@ -7,5 +7,38 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
+	<key>CFBundleIcons</key>
+<dict>
+  <key>CFBundlePrimaryIcon</key>
+  <dict>
+    <key>CFBundleIconFiles</key>
+    <array>
+      <string>AppIcon</string>
+    </array>
+    <key>UIPrerenderedIcon</key>
+    <false/>
+  </dict>
+  <key>CFBundleAlternateIcons</key>
+  <dict>
+    <key>icon1024</key>
+    <dict>
+      <key>CFBundleIconFiles</key>
+      <array>
+        <string>icon-1024</string>
+      </array>
+      <key>UIPrerenderedIcon</key>
+      <false/>
+    </dict>
+    <key>copilotlogo</key>
+    <dict>
+      <key>CFBundleIconFiles</key>
+      <array>
+        <string>DockerCopilotlogo</string>
+      </array>
+      <key>UIPrerenderedIcon</key>
+      <false/>
+    </dict>
+  </dict>
+</dict>
 </dict>
 </plist>

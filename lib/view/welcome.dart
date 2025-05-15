@@ -20,9 +20,21 @@ class _WelcomeState extends State<Welcome> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final controller = Get.find<DcController>();
+    return Scaffold(
       body: Center(
-        child: CupertinoActivityIndicator(),
+        child: Obx(() => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              controller.selectedLogoPath.value,
+              width: 120,
+              height: 120,
+            ),
+            const SizedBox(height: 24),
+            const CupertinoActivityIndicator(),
+          ],
+        )),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class DcBackupScreen extends StatefulWidget {
   const DcBackupScreen({super.key});
@@ -20,32 +21,6 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
   void initState() {
     super.initState();
     controller.getBackupList();
-  }
-
-  // Helper function to parse date from backup name
-  DateTime? _parseDateFromBackupName(String backupName) {
-    // Matches format: backup-YYYY-MM-DD.(json|yaml|yml)
-    final regex = RegExp(r'backup-(\d{4})-(\d{2})-(\d{2})\.(json|yaml|yml)$');
-    final match = regex.firstMatch(backupName);
-    if (match != null && match.groupCount >= 3) {
-      final yearStr = match.group(1)!;
-      final monthStr = match.group(2)!;
-      final dayStr = match.group(3)!;
-      try {
-        final year = int.parse(yearStr);
-        final month = int.parse(monthStr);
-        final day = int.parse(dayStr);
-        // Create DateTime object with date only (time defaults to 00:00:00)
-        return DateTime(year, month, day);
-      } catch (e) {
-        // Handle potential parsing errors (e.g., invalid date parts)
-        print('Error parsing date from backup name: $backupName, Error: $e');
-        return null;
-      }
-    }
-    // Fallback if format doesn't match
-    print('Backup name format not recognized: $backupName');
-    return null;
   }
 
   @override
@@ -70,6 +45,32 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: TextButton(
+                    onPressed: () => controller.createBackup2compose(),
+                    style: TextButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Compose',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
                   margin: const EdgeInsets.only(
                       right: 8), // Add margin between buttons
                   decoration: BoxDecoration(
@@ -87,7 +88,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      '新建备份',
+                      'Yaml',
                       style: TextStyle(
                         fontSize: 14, // Match home page button font size
                         fontWeight: FontWeight
@@ -288,6 +289,32 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
         childCount: sortedDates.length,
       ),
     );
+  }
+
+  // Helper function to parse date from backup name
+  DateTime? _parseDateFromBackupName(String backupName) {
+    // Matches format: backup-YYYY-MM-DD.(json|yaml|yml)
+    final regex = RegExp(r'backup-(\d{4})-(\d{2})-(\d{2})\.(json|yaml|yml)$');
+    final match = regex.firstMatch(backupName);
+    if (match != null && match.groupCount >= 3) {
+      final yearStr = match.group(1)!;
+      final monthStr = match.group(2)!;
+      final dayStr = match.group(3)!;
+      try {
+        final year = int.parse(yearStr);
+        final month = int.parse(monthStr);
+        final day = int.parse(dayStr);
+        // Create DateTime object with date only (time defaults to 00:00:00)
+        return DateTime(year, month, day);
+      } catch (e) {
+        // Handle potential parsing errors (e.g., invalid date parts)
+        print('Error parsing date from backup name: $backupName, Error: $e');
+        return null;
+      }
+    }
+    // Fallback if format doesn't match
+    print('Backup name format not recognized: $backupName');
+    return null;
   }
 }
 

@@ -8,6 +8,7 @@ import 'package:docker_copilot_app/model/dc_version_info.dart';
 import 'package:docker_copilot_app/utils/logger.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
+import 'package:docker_copilot_app/controller/dc_controller.dart';
 
 enum DcAction {
   login,
@@ -21,6 +22,7 @@ enum DcAction {
   imageList,
   imageDelete,
   backup,
+  backup2compose,
   backupList,
   restoreBackup,
   deleteBackup,
@@ -72,8 +74,22 @@ class DcService {
         throw const FormatException('Unexpected response format');
       }
     } catch (e) {
-      final error = e as DioException;
-      throw Exception(error.response?.data['msg']);
+      // jwt/token 失效处理
+      String errMsg = e.toString().toLowerCase();
+      if (errMsg.contains('401') ||
+          errMsg.contains('403') ||
+          errMsg.contains('token') ||
+          errMsg.contains('jwt')) {
+        // 清除登录信息并跳转登录页
+        final controller = Get.find<DcController>();
+        controller.config.value = null;
+        controller.deleteDcConfig();
+        Future.delayed(Duration.zero, () {
+          Get.offAllNamed('/dc/login');
+        });
+      }
+      final error = e is DioException ? e : null;
+      throw Exception(error?.response?.data['msg'] ?? e.toString());
     }
   }
 
@@ -200,6 +216,15 @@ class DcService {
     return resp?.msg;
   }
 
+  Future<String?> backupContainer2compose() async {
+    final resp = await request(
+      DcAction.backup2compose,
+      validateStatus: (status) => status == 200,
+    );
+    log.d('backup2compose resp: $resp');
+    return resp?.msg;
+  }
+
   Future<DcUpdateResult> progress(String id) async {
     final resp = await request(
       DcAction.progress,
@@ -256,6 +281,8 @@ class DcService {
         return 'container/backups/$extra';
       case DcAction.progress:
         return 'progress/$extra';
+      case DcAction.backup2compose:
+        return 'container/backup2compose';
     }
   }
 
@@ -274,6 +301,7 @@ class DcService {
       case DcAction.imageList:
       case DcAction.backupList:
       case DcAction.backup:
+      case DcAction.backup2compose:
       case DcAction.progress:
         return 'GET';
       case DcAction.deleteBackup:
