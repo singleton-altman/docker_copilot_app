@@ -326,10 +326,6 @@ class _DcContainerDetailBottomSheetState
                 ),
               ),
             ),
-            // 在这里添加一个SizedBox作为底部填充
-            SizedBox(
-                height: MediaQuery.of(context).padding.bottom +
-                    16), // 考虑安全区域并额外增加16的间距
           ],
         ),
       ),

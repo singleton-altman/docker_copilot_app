@@ -160,10 +160,14 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(10.0),
+                      child: Obx(() => ClipOval(
                       child: Image.asset(
-                        'assets/images/DockerCopilotlogo.png',
-                        fit: BoxFit.contain,
+                          controller.selectedLogoPath.value,
+                          fit: BoxFit.cover,
+                          width: 100,
+                          height: 100,
                       ),
+                      )),
                     ),
                   ),
                 ),

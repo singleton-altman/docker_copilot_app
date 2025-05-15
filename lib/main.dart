@@ -72,13 +72,15 @@ class AppBindings extends Bindings {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  print('准备初始化 Hive...');
   await setupHiveBox();
+  print('Hive 初始化完成，准备 runApp');
 
   // 初始化主题控制器
   final themeController = Get.put(ThemeController());
 
   runApp(GetMaterialApp(
-    initialBinding: AppBindings(), // Add initial binding
+    initialBinding: AppBindings(), // 这里才注入 DcController
     theme: ThemeData.light(useMaterial3: true).copyWith(
       scaffoldBackgroundColor: Colors.white,
       cardColor: Colors.white,
