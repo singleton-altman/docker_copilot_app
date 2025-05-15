@@ -15,6 +15,7 @@ import 'package:docker_copilot_app/utils/logger.dart';
 class DcController extends GetxService {
   static const hostKey = 'dc_config_key';
   static const securityKey = 'dc_config_value';
+  static const logoKey = 'dc_logo_path';
   final config = Rx<DcConfig?>(null);
 
   final service = Get.put(DcService());
@@ -28,6 +29,8 @@ class DcController extends GetxService {
   final backupList = <String>[].obs;
 
   final updateTasks = <DcUpdateModel>[].obs;
+
+  final selectedLogoPath = 'assets/logo/icon/DockerCopilotlogo.png'.obs;
 
   Timer? progressTimer;
 
@@ -49,6 +52,16 @@ class DcController extends GetxService {
       return Future.value(null);
     });
     getTasksProgress();
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    // 加载 logo 选择
+    final logo = appPrefrences.get(logoKey);
+    if (logo != null && logo is String) {
+      selectedLogoPath.value = logo;
+    }
   }
 
   Future<void> start() async {
@@ -154,7 +167,15 @@ class DcController extends GetxService {
     EasyLoading.show();
     final result = await service.backupContainer();
     getBackupList();
-    EasyLoading.showSuccess('备份成功');
+    EasyLoading.showSuccess('Yaml备份成功');
+    return result;
+  }
+
+  createBackup2compose() async {
+    EasyLoading.show();
+    final result = await service.backupContainer2compose();
+    getBackupList();
+    EasyLoading.showSuccess('Compose备份成功');
     return result;
   }
 
@@ -276,5 +297,10 @@ class DcController extends GetxService {
     updateTasks.removeWhere((task) => task.isDone);
     // Optionally, show a confirmation message
     // EasyLoading.showInfo('已清除完成的任务');
+  }
+
+  void setLogoPath(String path) {
+    selectedLogoPath.value = path;
+    appPrefrences.put(logoKey, path);
   }
 }
