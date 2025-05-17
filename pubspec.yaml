@@ -29,8 +29,20 @@ dev_dependencies:
   build_runner: ^2.4.11
   freezed: ^2.5.2
   json_serializable: ^6.8.0
+  flutter_launcher_icons: ^0.13.1
 flutter:
   uses-material-design: true
   assets:
   - assets/images/
   - assets/logo/icon/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo/icon/icon-1024.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/logo/icon/icon-1024.png"
+  remove_alpha_ios: true
+  icons:
+    "main_icon": "assets/logo/icon/icon-1024.png"
+    "docker_copilot_icon": "assets/logo/icon/DockerCopilotlogo.png"

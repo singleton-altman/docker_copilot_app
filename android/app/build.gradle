@@ -13,6 +13,11 @@ if (localPropertiesFile.exists()) {
     }
 }
 
+def flutterRoot = localProperties.getProperty("flutter.sdk")
+if (flutterRoot == null) {
+    throw new GradleException("Flutter SDK not found. Define location with flutter.sdk in the local.properties file.")
+}
+
 def flutterVersionCode = localProperties.getProperty("flutter.versionCode")
 if (flutterVersionCode == null) {
     flutterVersionCode = "1"
@@ -32,8 +37,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.example.docker_copilot_app"
-    compileSdk = 35
-    ndkVersion = flutter.ndkVersion
+    compileSdk = 34
+    ndkVersion = "25.1.8937393"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -46,8 +51,8 @@ android {
 
     defaultConfig {
         applicationId "com.example.docker_copilot_app"
-        minSdk = flutter.minSdkVersion
-        targetSdk = 35
+        minSdk = 21
+        targetSdk = 34
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
     }

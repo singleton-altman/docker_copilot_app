@@ -1,11 +1,11 @@
 buildscript {
-    ext.kotlin_version = '1.9.20'
+    ext.kotlin_version = '1.7.10'
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.3.2'
+        classpath 'com.android.tools.build:gradle:7.3.0'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -20,6 +20,23 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    afterEvaluate { project ->
+        if (project.hasProperty('android')) {
+            android {
+                if (project.name == 'app') {
+                    namespace = "com.example.docker_copilot_app"
+                } else if (project.name == 'flutter_keyboard_visibility') {
+                    namespace = "com.jrai.flutter_keyboard_visibility"
+                } else if (project.name == 'path_provider_android') {
+                    namespace = "io.flutter.plugins.pathprovider"
+                } else if (project.name == 'url_launcher_android') {
+                    namespace = "io.flutter.plugins.urllauncher"
+                } else {
+                    namespace = "com.example.docker_copilot_app.${project.name}"
+                }
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")
