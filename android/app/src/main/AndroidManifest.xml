@@ -10,7 +10,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.docker_copilot_app.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -37,9 +37,9 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/main_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:label="Docker Copilot"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.example.docker_copilot_app.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -52,9 +52,9 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/docker_copilot_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:label="Docker Copilot"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.example.docker_copilot_app.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
