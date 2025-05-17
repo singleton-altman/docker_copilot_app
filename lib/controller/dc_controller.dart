@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as path;
 
 import 'package:docker_copilot_app/controller/dc_service.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/model/dc_config.dart';
@@ -299,8 +302,48 @@ class DcController extends GetxService {
     // EasyLoading.showInfo('已清除完成的任务');
   }
 
-  void setLogoPath(String path) {
-    selectedLogoPath.value = path;
-    appPrefrences.put(logoKey, path);
+  Future<void> setLogoPath(String logoPath) async {
+    try {
+      // 保存新的logo路径
+      selectedLogoPath.value = logoPath;
+      appPrefrences.put(logoKey, logoPath);
+      
+      // 获取应用文档目录
+      final appDir = await getApplicationDocumentsDirectory();
+      final iconDir = Directory(path.join(appDir.path, 'icons'));
+      if (!await iconDir.exists()) {
+        await iconDir.create(recursive: true);
+      }
+      
+      // 从 asset 加载图标数据
+      final ByteData data = await rootBundle.load(logoPath);
+      final List<int> bytes = data.buffer.asUint8List();
+      
+      // 将图标数据写入应用目录下的文件
+      final newIconPath = path.join(iconDir.path, 'app_icon.png');
+      final newIconFile = File(newIconPath);
+      await newIconFile.writeAsBytes(bytes);
+      
+      // 通过原生通道更新图标
+      final result = await channel.invokeMethod('updateAppIcon', {
+        'iconPath': newIconPath,
+      });
+      
+      if (result == true) {
+        Get.snackbar(
+          '提示',
+          '图标已更新，请重启应用以查看效果',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        throw Exception('更新图标失败');
+      }
+    } catch (e) {
+      Get.snackbar(
+        '错误',
+        '更新图标失败: $e',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 }

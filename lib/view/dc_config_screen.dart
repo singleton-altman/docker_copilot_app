@@ -386,9 +386,22 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           GestureDetector(
-                            onTap: () {
-                              controller.setLogoPath(
-                                  'assets/logo/icon/icon-1024.png');
+                            onTap: () async {
+                              try {
+                                await controller.setLogoPath(
+                                    'assets/logo/icon/icon-1024.png');
+                                Get.snackbar(
+                                  '成功',
+                                  '应用图标已更新，请重启应用以查看效果',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                              } catch (e) {
+                                Get.snackbar(
+                                  '错误',
+                                  '更新图标失败：$e',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                              }
                             },
                             child: Container(
                               width: 80,
@@ -434,9 +447,22 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                             ),
                           ),
                           GestureDetector(
-                            onTap: () {
-                              controller.setLogoPath(
-                                  'assets/logo/icon/DockerCopilotlogo.png');
+                            onTap: () async {
+                              try {
+                                await controller.setLogoPath(
+                                    'assets/logo/icon/DockerCopilotlogo.png');
+                                Get.snackbar(
+                                  '成功',
+                                  '应用图标已更新，请重启应用以查看效果',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                              } catch (e) {
+                                Get.snackbar(
+                                  '错误',
+                                  '更新图标失败：$e',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                              }
                             },
                             child: Container(
                               width: 80,
