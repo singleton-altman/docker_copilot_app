@@ -36,6 +36,25 @@ let UserDefaultsGroup = "group.com.mediasaber.dc"
 				} else {
 					self.startLiveActivity(content: content, progress: progress, isDone: isDone, name: name)
 				}
+			case "updateAppIcon":
+				guard let args = params as? [String: Any], let iconName = args["iconName"] as? String else {
+					result(FlutterError(code: "INVALID_ARGUMENT", message: "Icon name not provided", details: nil))
+					return
+				}
+				
+				if #available(iOS 10.3, *) {
+					let alternateIconName: String? = iconName == "AppIcon" ? nil : iconName
+					
+					UIApplication.shared.setAlternateIconName(alternateIconName) { (error) in
+						if let error = error {
+							result(FlutterError(code: "ICON_UPDATE_ERROR", message: error.localizedDescription, details: nil))
+						} else {
+							result(true)
+						}
+					}
+				} else {
+					result(FlutterError(code: "NOT_SUPPORTED", message: "Alternate icons not supported on this iOS version", details: nil))
+				}
 			default:
 				result(FlutterMethodNotImplemented)
 			}

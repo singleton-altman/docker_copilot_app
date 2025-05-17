@@ -34,9 +34,9 @@
         <!-- main_icon alias -->
         <activity-alias
             android:name=".MainActivityAlias_main_icon"
-            android:enabled="false" <!-- 默认禁用，只在需要时启用 -->
+            android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/main_icon"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/main_icon_round"
             android:label="Docker Copilot"
             android:targetActivity=".MainActivity">
@@ -49,9 +49,9 @@
         <!-- docker_copilot_icon alias -->
         <activity-alias
             android:name=".MainActivityAlias_docker_copilot_icon"
-            android:enabled="false" <!-- 默认禁用，只在需要时启用 -->
+            android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/docker_copilot_icon"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/docker_copilot_icon_round"
             android:label="Docker Copilot"
             android:targetActivity=".MainActivity">
