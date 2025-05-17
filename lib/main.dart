@@ -166,7 +166,7 @@ void main() async {
     themeMode: themeController.themeMode.value, // 使用主题控制器的值
     title: 'Docker Copilot',
     getPages: routes,
-    home: const DcLoginScreen(),
+    home: const DcLoginScreen(isLaunch: true),
     builder: EasyLoading.init(),
     // Add localization support
     localizationsDelegates: const [

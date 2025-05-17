@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 
 class DcLoginScreen extends StatefulWidget {
-  const DcLoginScreen({super.key});
-
+  const DcLoginScreen({super.key, this.isLaunch = false});
+  final bool isLaunch;
   @override
   State<DcLoginScreen> createState() => _DcLoginScreenState();
 }
@@ -20,10 +21,16 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
   @override
   void initState() {
     super.initState();
-    // 如果已经登录，预填充登录信息
-    if (controller.config.value != null) {
-      _usernameController.text = controller.config.value!.host;
-      _passwordController.text = controller.config.value!.securityKey;
+    // 历史信息填充
+    _checkLoginConfig();
+  }
+
+  void _checkLoginConfig() async {
+    final config = await controller.getDcConfig();
+    if (config != null) {
+      _usernameController.text = config.host;
+      _passwordController.text = config.securityKey;
+      _login();
     }
   }
 
@@ -34,36 +41,36 @@ class _DcLoginScreenState extends State<DcLoginScreen> {
     super.dispose();
   }
 
-  void _login() {
-    if (_formKey.currentState!.validate()) {
+  void _login() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      await controller.auth(_usernameController.text, _passwordController.text);
       setState(() {
-        _isLoading = true;
+        _isLoading = false;
       });
 
-      // 实际登录过程
-      controller
-          .auth(_usernameController.text, _passwordController.text)
-          .then((_) {
-        setState(() {
-          _isLoading = false;
-        });
+      // 登录成功后跳转到首页
+      Get.offAllNamed('/dc/main');
 
-        // 登录成功后跳转到首页
-        Get.offAllNamed('/dc/main');
-
-        // 显示登录成功提示
-        Get.snackbar(
-          '登录成功',
-          '欢迎回来，${_usernameController.text}',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor:
-              Theme.of(context).colorScheme.primary.withOpacity(0.7),
-          colorText: Theme.of(context).colorScheme.onPrimary,
-          margin: const EdgeInsets.all(16),
-        );
-
-        // 移除了询问是否前往配置页面的弹窗
+      // 显示登录成功提示
+      Get.snackbar(
+        '登录成功',
+        '欢迎回来，${_usernameController.text}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.7),
+        colorText: Theme.of(context).colorScheme.onPrimary,
+        margin: const EdgeInsets.all(16),
+      );
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
       });
+      EasyLoading.showError(e.toString());
     }
   }
 
