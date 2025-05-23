@@ -14,20 +14,20 @@
 	<dict>
 		<key>CFBundleAlternateIcons</key>
 		<dict>
-			<key>docker_copilot_icon</key>
+			<key>DockerColipotIcon</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>docker_copilot_icon</string>
+					<string>DockerColipotIcon</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
-			<key>main_icon</key>
+			<key>DockerColipotIconDs2</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>main_icon</string>
+					<string>DockerColipotIconDs2</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
