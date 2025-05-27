@@ -35,19 +35,20 @@ flutter:
   assets:
   - assets/images/
   - assets/logo/icon/
+
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/logo/icon/icon-1024.png
-  adaptive_icon_background: '#FFFFFF'
-  adaptive_icon_foreground: assets/logo/icon/icon-1024.png
+  image_path: "assets/logo/icon/icon-1024.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/logo/icon/icon-1024.png"
   remove_alpha_ios: true
   icons:
-    main_icon:
-      image_path: assets/logo/icon/icon-1024.png
-      adaptive_icon_background: '#FFFFFF'
-      adaptive_icon_foreground: assets/logo/icon/icon-1024.png
-    docker_copilot_icon:
-      image_path: assets/logo/icon/DockerCopilotlogo.png
-      adaptive_icon_background: '#FFFFFF'
-      adaptive_icon_foreground: assets/logo/icon/DockerCopilotlogo.png
+    "main_icon":
+      image_path: "assets/logo/icon/icon-1024.png"
+      adaptive_icon_background: "#FFFFFF"
+      adaptive_icon_foreground: "assets/logo/icon/icon-1024.png"
+    "docker_copilot_icon":
+      image_path: "assets/logo/icon/DockerCopilotlogo.png"
+      adaptive_icon_background: "#FFFFFF"
+      adaptive_icon_foreground: "assets/logo/icon/DockerCopilotlogo.png"
