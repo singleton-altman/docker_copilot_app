@@ -63,35 +63,6 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	
-	<!-- 图标配置 -->
-	<key>CFBundleIcons</key>
-	<dict>
-		<key>CFBundlePrimaryIcon</key>
-		<dict>
-			<key>CFBundleIconFiles</key>
-			<array>
-				<string>AppIcon</string>
-			</array>
-		</dict>
-		<key>CFBundleAlternateIcons</key>
-		<dict>
-			<key>main_icon</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>main_icon</string>
-				</array>
-			</dict>
-			<key>docker_copilot_icon</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>docker_copilot_icon</string>
-				</array>
-			</dict>
-		</dict>
-	</dict>
-	
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>UIFileSharingEnabled</key>
