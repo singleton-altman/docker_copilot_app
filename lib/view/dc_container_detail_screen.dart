@@ -345,11 +345,9 @@ class DcContainerDetailScreen extends StatelessWidget {
     // 使用 Builder 确保有正确的 context
     return Builder(
       builder: (context) {
-        // 延迟一帧显示底部弹出窗口，然后返回上一页
+        // 直接显示底部弹出窗口，不延迟
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          DcContainerDetailBottomSheet.show(context, container).then((_) {
-            Get.back();
-          });
+          DcContainerDetailBottomSheet.show(context, container);
         });
 
         // 返回一个透明的脚手架，等待底部弹出窗口显示
