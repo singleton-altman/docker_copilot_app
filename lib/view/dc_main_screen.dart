@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'dart:async';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
+import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -814,8 +815,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                           color: theme.iconTheme.color?.withOpacity(0.4)),
                     ],
                   ),
-                  onTap: () => Get.toNamed('/dc/container/detail',
-                      arguments: {'model': container}),
+                  onTap: () {
+                    // 直接显示底部弹出窗口，而不是导航到新页面
+                    DcContainerDetailBottomSheet.show(
+                        context, container);
+                  },
                 ),
               );
             },
