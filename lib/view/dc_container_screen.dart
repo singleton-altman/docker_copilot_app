@@ -30,20 +30,20 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 14,
-            color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
+            fontSize: 15,
+            color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 8), // Add some space between label and value
+        const SizedBox(width: 12),
         Expanded(
           child: Text(
             value,
-            textAlign: TextAlign.end, // Align value to the right
-            overflow: TextOverflow.ellipsis, // Ellipsis for overflow
-            maxLines: 1, // Ensure it stays on one line
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: isHighlight ? FontWeight.w600 : FontWeight.normal,
               color: isHighlight
                   ? theme.colorScheme.primary
@@ -58,112 +58,149 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
   Widget _item(DcContainerListModel item) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: theme.shadowColor.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+            color: theme.shadowColor.withOpacity(0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
+          // 顶部容器信息行
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.dns_outlined,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.dns_outlined,
+                    size: 24,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: theme.textTheme.titleMedium?.color),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: theme.textTheme.titleLarge?.color,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: item.status == 'running'
-                            ? Colors.green.withOpacity(0.1)
-                            : Colors.red.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(4),
+                      const SizedBox(height: 6),
+                      Text(
+                        'ID: ${item.id.substring(0, 12)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.textTheme.bodySmall?.color,
+                        ),
                       ),
-                      child: Text(
+                    ],
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: item.status == 'running'
+                        ? Colors.green.withOpacity(0.15)
+                        : Colors.red.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: item.status == 'running'
+                              ? Colors.green
+                              : Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
                         item.status == 'running' ? '运行中' : '已停止',
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                           color: item.status == 'running'
                               ? Colors.green
                               : Colors.red,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (item.haveUpdate)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.tertiary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          '有更新',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: theme.colorScheme.tertiary,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(
-                  height: 8,
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: theme.brightness == Brightness.dark
-                        ? theme.cardColor.withOpacity(0.8)
-                        : const Color(0xFFF5F7FA),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildInfoRow('镜像', item.usingImage, isHighlight: true),
-                      Divider(height: 16, color: theme.dividerColor),
-                      _buildInfoRow('创建时间', item.createTime),
-                      Divider(height: 16, color: theme.dividerColor),
-                      _buildInfoRow('运行时长', item.runningTime),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
+                if (item.haveUpdate)
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.tertiary.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.new_releases_outlined,
+                      size: 18,
+                      color: theme.colorScheme.tertiary,
+                    ),
+                  ),
               ],
             ),
           ),
-          Icon(
-            Icons.arrow_forward_ios,
-            size: 16,
-            color: theme.iconTheme.color?.withOpacity(0.4),
+          
+          // 分割线
+          Divider(
+            height: 1,
+            thickness: 1,
+            indent: 20,
+            endIndent: 20,
+            color: theme.dividerColor.withOpacity(0.3),
+          ),
+          
+          // 容器详细信息
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: theme.brightness == Brightness.dark
+                  ? theme.cardColor.withOpacity(0.7)
+                  : const Color(0xFFF8FAFC),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+            ),
+            child: Column(
+              children: [
+                _buildInfoRow('镜像', item.usingImage, isHighlight: true),
+                const SizedBox(height: 16),
+                _buildInfoRow('创建时间', item.createTime),
+                const SizedBox(height: 16),
+                _buildInfoRow('运行时长', item.runningTime),
+              ],
+            ),
           ),
         ],
       ),
@@ -181,33 +218,45 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
         headerSliverBuilder: (context, scroll) => [
           CupertinoSliverNavigationBar(
             backgroundColor: isDark
-                ? theme.appBarTheme.backgroundColor?.withOpacity(0.8)
-                : Colors.white.withOpacity(0.8),
+                ? theme.appBarTheme.backgroundColor?.withOpacity(0.95)
+                : Colors.white.withOpacity(0.95),
             largeTitle: Text('容器列表',
                 style: TextStyle(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 26,
                     color: theme.textTheme.titleLarge?.color)),
             trailing: Container(
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(6),
+                color: theme.colorScheme.primary.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: TextButton(
                 onPressed: () => Get.toNamed('dc/update'),
                 style: TextButton.styleFrom(
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6)),
-                  padding: const EdgeInsets.all(4),
+                      borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: Text(
-                  '更新进度',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.update_outlined,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '更新进度',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -217,100 +266,125 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
           () => RefreshIndicator(
             onRefresh: () => controller.getContainers(),
             child: Padding(
-              padding: const EdgeInsets.all(12.0),
+              padding: const EdgeInsets.all(16.0),
               child: CustomScrollView(
-                slivers: controller.containers
-                    .map(
-                      (item) => SliverToBoxAdapter(
+                slivers: [
+                  if (controller.containers.isEmpty)
+                    SliverFillRemaining(
+                      child: Center(
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Slidable(
-                              useTextDirection: true,
-                              key: Key(item.name),
-                              endActionPane: ActionPane(
-                                motion: const ScrollMotion(),
-                                children: [
-                                  SlidableAction(
-                                    backgroundColor: theme.colorScheme.error
-                                        .withOpacity(0.9),
-                                    foregroundColor: theme.colorScheme.onError,
-                                    icon: Icons.stop_outlined,
-                                    borderRadius: const BorderRadius.only(
-                                      topLeft: Radius.circular(8),
-                                      bottomLeft: Radius.circular(8),
-                                    ),
-                                    // label: '停止',
-                                    onPressed: (context) {
-                                      showDelDialog(
-                                        context,
-                                        () {
-                                          controller.stopContainer(item.id);
-                                        },
-                                        okText: '停止',
-                                        message: '确定要停止容器吗？',
-                                      );
-                                    },
-                                  ),
-                                  SlidableAction(
-                                    backgroundColor: theme.colorScheme.secondary
-                                        .withOpacity(0.9),
-                                    foregroundColor:
-                                        theme.colorScheme.onSecondary,
-                                    icon: Icons.play_arrow_outlined,
-                                    // label: '启动',
-                                    onPressed: (context) {
-                                      showDelDialog(
-                                        context,
-                                        () {
-                                          controller.startContainer(item.id);
-                                        },
-                                        okText: '启动',
-                                        message: '确定要启动容器吗？',
-                                      );
-                                    },
-                                  ),
-                                  SlidableAction(
-                                    backgroundColor: theme.colorScheme.primary
-                                        .withOpacity(0.9),
-                                    foregroundColor:
-                                        theme.colorScheme.onPrimary,
-                                    icon: Icons.restart_alt_outlined,
-                                    borderRadius: const BorderRadius.only(
-                                      topRight: Radius.circular(8),
-                                      bottomRight: Radius.circular(8),
-                                    ),
-                                    // label: '重启',
-                                    onPressed: (context) {
-                                      showDelDialog(
-                                        context,
-                                        () {
-                                          controller.restartContainer(item.id);
-                                        },
-                                        okText: '重启',
-                                        message: '确定要重启容器吗？',
-                                      );
-                                    },
-                                  ),
-                                ],
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary.withOpacity(0.1),
+                                shape: BoxShape.circle,
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 16.0),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: _item(item),
-                                  onTap: () {
-                                    // 直接显示底部弹出窗口，而不是导航到新页面
-                                    DcContainerDetailBottomSheet.show(
-                                        context, item);
-                                  },
-                                ),
+                              child: Icon(
+                                Icons.inventory_2_outlined,
+                                size: 60,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              '暂无容器',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: theme.textTheme.titleLarge?.color,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              '当前没有运行或停止的容器',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: theme.textTheme.bodyMedium?.color,
                               ),
                             ),
                           ],
                         ),
                       ),
                     )
-                    .toList(),
+                  else
+                    ...controller.containers.map(
+                      (item) => SliverToBoxAdapter(
+                        child: Slidable(
+                          useTextDirection: true,
+                          key: Key(item.name),
+                          endActionPane: ActionPane(
+                            motion: const ScrollMotion(),
+                            children: [
+                              // 停止操作
+                              SlidableAction(
+                                backgroundColor: theme.colorScheme.error.withOpacity(0.9),
+                                foregroundColor: theme.colorScheme.onError,
+                                icon: Icons.stop_outlined,
+                                spacing: 8,
+                                borderRadius: BorderRadius.circular(12),
+                                onPressed: (context) {
+                                  showDelDialog(
+                                    context,
+                                    () {
+                                      controller.stopContainer(item.id);
+                                    },
+                                    okText: '停止',
+                                    message: '确定要停止容器吗？',
+                                  );
+                                },
+                              ),
+                              // 启动操作
+                              SlidableAction(
+                                backgroundColor: Colors.green.withOpacity(0.9),
+                                foregroundColor: Colors.white,
+                                icon: Icons.play_arrow_outlined,
+                                spacing: 8,
+                                borderRadius: BorderRadius.circular(12),
+                                onPressed: (context) {
+                                  showDelDialog(
+                                    context,
+                                    () {
+                                      controller.startContainer(item.id);
+                                    },
+                                    okText: '启动',
+                                    message: '确定要启动容器吗？',
+                                  );
+                                },
+                              ),
+                              // 重启操作
+                              SlidableAction(
+                                backgroundColor: theme.colorScheme.primary.withOpacity(0.9),
+                                foregroundColor: theme.colorScheme.onPrimary,
+                                icon: Icons.restart_alt_outlined,
+                                spacing: 8,
+                                borderRadius: BorderRadius.circular(12),
+                                onPressed: (context) {
+                                  showDelDialog(
+                                    context,
+                                    () {
+                                      controller.restartContainer(item.id);
+                                    },
+                                    okText: '重启',
+                                    message: '确定要重启容器吗？',
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            child: _item(item),
+                            onTap: () {
+                              // 直接显示底部弹出窗口，而不是导航到新页面
+                              DcContainerDetailBottomSheet.show(context, item);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
