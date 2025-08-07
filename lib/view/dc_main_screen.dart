@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:ui';
 import 'dart:async';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
