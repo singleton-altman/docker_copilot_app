@@ -14,6 +14,7 @@ import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
 import 'package:docker_copilot_app/model/dc_version_info.dart';
 import 'package:docker_copilot_app/utils/hive.dart';
 import 'package:docker_copilot_app/utils/logger.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 
 class DcController extends GetxService {
   static const hostKey = 'dc_config_key';
@@ -324,19 +325,17 @@ class DcController extends GetxService {
       });
       
       if (result == true) {
-        Get.snackbar(
+        DialogUtils.showSuccessSnackbar(
           '提示',
           '图标已更新，请重启应用以查看效果',
-          snackPosition: SnackPosition.BOTTOM,
         );
       } else {
         throw Exception('更新图标失败');
       }
     } catch (e) {
-      Get.snackbar(
+      DialogUtils.showErrorSnackbar(
         '错误',
         '更新图标失败: $e',
-        snackPosition: SnackPosition.BOTTOM,
       );
     }
   }

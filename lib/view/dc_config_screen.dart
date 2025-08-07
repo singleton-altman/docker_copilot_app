@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class DcConfigScreen extends StatefulWidget {
   const DcConfigScreen({super.key});
@@ -23,11 +24,11 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
 
   _done() async {
     if (_hostController.text.isEmpty) {
-      Get.snackbar('错误', '服务器地址不能为空');
+      DialogUtils.showErrorSnackbar('错误', '服务器地址不能为空');
       return;
     }
     if (_securityKeyController.text.isEmpty) {
-      Get.snackbar('错误', '安全密钥不能为空');
+      DialogUtils.showErrorSnackbar('错误', '安全密钥不能为空');
       return;
     }
     controller
@@ -42,45 +43,66 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
   void _logout() {
     final theme = Theme.of(context);
 
-    Get.dialog(
-      AlertDialog(
-        title: const Text('确认注销'),
-        content: const Text('确定要注销当前登录吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child:
-                Text('取消', style: TextStyle(color: theme.colorScheme.primary)),
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          ElevatedButton(
-            onPressed: () {
-              // 清除登录信息
-              controller.config.value = null;
-              controller.deleteDcConfig(); // 使用控制器提供的方法删除配置
-
-              // 清空输入框 (Update controller names)
-              _hostController.clear();
-              _securityKeyController.clear();
-
-              Get.back();
-
-              Get.snackbar(
-                '已注销',
-                '您已成功注销登录',
-                snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: theme.colorScheme.primary.withOpacity(0.7),
-                colorText: theme.colorScheme.onPrimary,
-                margin: const EdgeInsets.all(16),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: theme.colorScheme.error,
-              foregroundColor: theme.colorScheme.onError,
+          title: const Text(
+            '确认注销',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
-            child: const Text('确认注销'),
           ),
-        ],
-      ),
+          content: const Text('确定要注销当前登录吗？'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                '取消',
+                style: TextStyle(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // 清除登录信息
+                controller.config.value = null;
+                controller.deleteDcConfig(); // 使用控制器提供的方法删除配置
+
+                // 清空输入框 (Update controller names)
+                _hostController.clear();
+                _securityKeyController.clear();
+
+                Navigator.pop(context);
+
+                DialogUtils.showSuccessSnackbar(
+                  '已注销',
+                  '您已成功注销登录',
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.colorScheme.error,
+                foregroundColor: theme.colorScheme.onError,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+              ),
+              ),
+              child: const Text(
+                '确认注销',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
