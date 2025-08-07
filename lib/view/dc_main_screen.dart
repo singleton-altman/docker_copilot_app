@@ -23,6 +23,10 @@ class _DcMainScreenState extends State<DcMainScreen> {
   Timer? _refreshTimer;
   _InProgressViewType _selectedViewType =
       _InProgressViewType.containers; // 默认显示容器
+      
+  // 添加文本控制器作为类成员
+  final _hostController = TextEditingController();
+  final _secretKeyController = TextEditingController();
 
   @override
   void initState() {
@@ -260,8 +264,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
             return controller.config.value == null
                 ? Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 32, vertical: 24),
+                      width: MediaQuery.of(context).size.width * 0.85,
+                      padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: theme.cardColor,
                         borderRadius: BorderRadius.circular(20),
@@ -275,43 +279,228 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withOpacity(0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(Icons.settings_outlined,
-                                size: 56, color: theme.colorScheme.primary),
-                          ),
-                          const SizedBox(height: 24),
-                          Text('需要配置 DC 连接',
-                              style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: theme.textTheme.titleLarge?.color)),
-                          const SizedBox(height: 12),
-                          Text('请先配置 DC 服务器连接信息',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  color: theme.textTheme.bodyMedium?.color)),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () => Get.toNamed("/dc/config"),
-                              style: theme.elevatedButtonTheme.style?.copyWith(
-                                padding: MaterialStateProperty.all(
-                                    const EdgeInsets.symmetric(vertical: 16)),
-                                shape: MaterialStateProperty.all(
-                                  RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
+                          // 顶部标题行
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // 左上角图标
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary.withOpacity(0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.settings_outlined,
+                                  size: 32,
+                                  color: theme.colorScheme.primary,
                                 ),
                               ),
-                              child: const Text('前往配置',
-                                  style: TextStyle(fontSize: 16)),
+                              const SizedBox(width: 16),
+                              // 右侧文字信息
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '需要配置 DC 连接',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: theme.textTheme.titleLarge?.color,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      '请先配置 DC 服务器连接信息',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: theme.textTheme.bodyMedium?.color,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          // 服务器地址输入框
+                          Text(
+                            '服务器地址',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: theme.textTheme.titleMedium?.color,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? theme.cardColor.withOpacity(0.8)
+                                  : const Color(0xFFF5F7FA),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.transparent
+                                    : const Color(0xFFE5E9F2),
+                              ),
+                            ),
+                            child: TextField(
+                              controller: _hostController,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: theme.textTheme.bodyLarge?.color,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: '例如: https://your-domain.com',
+                                hintStyle: TextStyle(
+                                  color: theme.hintColor,
+                                  fontSize: 15,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          // 安全密钥输入框
+                          Text(
+                            '安全密钥',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: theme.textTheme.titleMedium?.color,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? theme.cardColor.withOpacity(0.8)
+                                  : const Color(0xFFF5F7FA),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.transparent
+                                    : const Color(0xFFE5E9F2),
+                              ),
+                            ),
+                            child: TextField(
+                              controller: _secretKeyController,
+                              obscureText: true,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: theme.textTheme.bodyLarge?.color,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: '请输入安全密钥',
+                                hintStyle: TextStyle(
+                                  color: theme.hintColor,
+                                  fontSize: 15,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          // 登录按钮
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                // 登录逻辑
+                                final host = _hostController.text.trim();
+                                final secretKey = _secretKeyController.text.trim();
+                                
+                                // 输入验证
+                                if (host.isEmpty) {
+                                  Get.snackbar(
+                                    '输入错误',
+                                    '请输入服务器地址',
+                                    backgroundColor: theme.colorScheme.error.withOpacity(0.9),
+                                    colorText: theme.colorScheme.onError,
+                                  );
+                                  return;
+                                }
+                                
+                                if (secretKey.isEmpty) {
+                                  Get.snackbar(
+                                    '输入错误',
+                                    '请输入安全密钥',
+                                    backgroundColor: theme.colorScheme.error.withOpacity(0.9),
+                                    colorText: theme.colorScheme.onError,
+                                  );
+                                  return;
+                                }
+                                
+                                // 使用现有的auth函数进行登录
+                                try {
+                                  await controller.auth(host, secretKey);
+                                  // 登录成功后刷新数据
+                                  await controller.getVersion();
+                                  await controller.getContainers();
+                                  await controller.getImageList();
+                                  await controller.getBackupList();
+                                } catch (e) {
+                                  Get.snackbar(
+                                    '登录失败',
+                                    e.toString(),
+                                    backgroundColor: theme.colorScheme.error.withOpacity(0.9),
+                                    colorText: theme.colorScheme.onError,
+                                  );
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: theme.colorScheme.primary,
+                                foregroundColor: theme.colorScheme.onPrimary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: const Text(
+                                '登录',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          // 前往配置按钮
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: OutlinedButton(
+                              onPressed: () => Get.toNamed("/dc/config"),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: theme.colorScheme.primary,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(
+                                '前往配置',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
                             ),
                           ),
                         ],
