@@ -2,8 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
-
-import '../controller/dc_controller.dart';
+import 'package:docker_copilot_app/controller/dc_controller.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 
 // 将原来的页面改为底部弹出的模态窗口组件
 class DcContainerDetailBottomSheet extends StatefulWidget {
@@ -48,13 +48,13 @@ class _DcContainerDetailBottomSheetState
 
   _doRename() async {
     if (nameController.text.isEmpty) {
-      Get.snackbar('错误', '名称不能为空');
+      DialogUtils.showErrorSnackbar('错误', '名称不能为空');
       return;
     }
     FocusScope.of(context).requestFocus(FocusNode());
 
     await controller.renameContainer(widget.container.id, nameController.text);
-    Get.snackbar('成功', '重命名成功');
+    DialogUtils.showSuccessSnackbar('成功', '重命名成功');
     setState(() {
       // 更新本地容器名称
     });
@@ -79,31 +79,28 @@ class _DcContainerDetailBottomSheetState
             children: [
               Text(
                 message,
-                style: TextStyle(
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: theme.textTheme.bodyLarge?.color,
                 ),
               ),
-              const SizedBox(height: 16),
-              LinearProgressIndicator(
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-                backgroundColor: theme.dividerColor,
+              const SizedBox(height: 24),
+              Text(
+                '3',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
               ),
             ],
           ),
-          actions: <Widget>[
-            CupertinoButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('关闭',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  )),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: Navigator.of(context).pop,
+              child: const Text('确定'),
             ),
           ],
         );
@@ -113,60 +110,42 @@ class _DcContainerDetailBottomSheetState
 
   _doUpdate() async {
     if (imageNameController.text.isEmpty) {
-      Get.snackbar('错误', '镜像名称不能为空');
+      DialogUtils.showErrorSnackbar('错误', '镜像名称不能为空');
       return;
     }
     if (nameController.text.isEmpty) {
-      Get.snackbar('错误', '名称不能为空');
+      DialogUtils.showErrorSnackbar('错误', '名称不能为空');
       return;
     }
     FocusScope.of(context).requestFocus(FocusNode());
-    showDialog(
-        context: context,
-        builder: (context) {
-          final theme = Theme.of(context);
-          return CupertinoAlertDialog(
-            content: Text('是否确定更新镜像？',
-                style: TextStyle(color: theme.textTheme.bodyLarge?.color)),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text('取消',
-                    style: TextStyle(color: theme.colorScheme.primary)),
-              ),
-              TextButton(
-                onPressed: () async {
-                  Navigator.pop(context); // 关闭确认对话框
-                  try {
-                    await controller.updateContainer(
-                      widget.container.id,
-                      switchStatus,
-                      nameController.text,
-                      imageNameController.text,
-                    );
-                    // 显示新的成功弹窗
-                    await _showSuccessDialog(
-                        '${nameController.text}镜像更新任务创建成功');
-                    Navigator.pop(context); // 关闭底部弹出窗口
-                    Get.snackbar(
-                      '${nameController.text}镜像更新任务创建成功',
-                      '前往查看',
-                      snackPosition: SnackPosition.BOTTOM,
-                      mainButton: TextButton(
-                        onPressed: () => Get.toNamed('/dc/update'),
-                        child: const Text('查看进度'),
-                      ),
-                    );
-                  } catch (e) {
-                    //
-                  }
-                },
-                child: Text('确定',
-                    style: TextStyle(color: theme.colorScheme.primary)),
-              ),
-            ],
-          );
-        });
+    
+    // 使用统一的确认对话框
+    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
+      context: context,
+      title: '确认更新',
+      content: '是否确定更新镜像？',
+      confirmText: '确定',
+      cancelText: '取消',
+    );
+    
+    if (confirmed == true) {
+      try {
+        await controller.updateContainer(
+          widget.container.id,
+          switchStatus,
+          nameController.text,
+          imageNameController.text,
+        );
+        // 使用统一的成功提示
+        DialogUtils.showSuccessSnackbar(
+          '成功',
+          '${nameController.text}镜像更新任务创建成功',
+        );
+        Navigator.pop(context); // 关闭底部弹出窗口
+      } catch (e) {
+        DialogUtils.showErrorSnackbar('错误', '更新失败: $e');
+      }
+    }
   }
 
   @override

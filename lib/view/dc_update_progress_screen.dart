@@ -1,4 +1,5 @@
 import 'package:docker_copilot_app/controller/dc_controller.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -77,14 +78,9 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                                 .clearCompletedUpdateTasks(); // Call controller method
                             Navigator.pop(context);
                             // 添加清除成功的提示
-                            Get.snackbar(
+                            DialogUtils.showSuccessSnackbar(
                               '清除成功',
                               '已完成的更新记录已清除',
-                              snackPosition: SnackPosition.BOTTOM,
-                              backgroundColor:
-                                  theme.colorScheme.primary.withOpacity(0.8),
-                              colorText: theme.colorScheme.onPrimary,
-                              margin: const EdgeInsets.all(16),
                             );
                           },
                         ),

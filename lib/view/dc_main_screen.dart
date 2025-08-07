@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
+import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -140,15 +141,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
                         modeName = '深色模式';
                       }
 
-                      Get.snackbar(
+                      DialogUtils.showSuccessSnackbar(
                         '已切换主题',
                         '当前主题：$modeName',
-                        snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor:
-                            theme.colorScheme.secondary.withOpacity(0.8),
-                        colorText: theme.colorScheme.onSecondary,
-                        margin: const EdgeInsets.all(16),
-                        duration: const Duration(seconds: 1),
                       );
                     },
                     style: TextButton.styleFrom(
@@ -201,44 +196,23 @@ class _DcMainScreenState extends State<DcMainScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: TextButton(
-                    onPressed: () {
+                    onPressed: () async {
                       // 显示退出登录确认对话框
-                      Get.dialog(
-                        AlertDialog(
-                          title: const Text('确认退出登录'),
-                          content: const Text('确定要退出当前登录吗？'),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Get.back(),
-                              child: Text('取消',
-                                  style: TextStyle(
-                                      color: theme.colorScheme.primary)),
-                            ),
-                            ElevatedButton(
-                              onPressed: () {
-                                // 清除登录信息
-                                controller.config.value = null;
-                                controller.deleteDcConfig();
-                                Get.back();
-                                Get.snackbar(
-                                  '已退出登录',
-                                  '您已成功退出登录',
-                                  snackPosition: SnackPosition.BOTTOM,
-                                  backgroundColor:
-                                      theme.colorScheme.error.withOpacity(0.8),
-                                  colorText: theme.colorScheme.onError,
-                                  margin: const EdgeInsets.all(16),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.error,
-                                foregroundColor: theme.colorScheme.onError,
-                              ),
-                              child: const Text('确认退出'),
-                            ),
-                          ],
-                        ),
+                      final confirmed = await DialogUtils.showConfirmDialog(
+                        context: context,
+                        title: '确认退出登录',
+                        content: '确定要退出当前登录吗？',
                       );
+                      
+                      if (confirmed == true) {
+                        // 清除登录信息
+                        controller.config.value = null;
+                        controller.deleteDcConfig();
+                        DialogUtils.showSuccessSnackbar(
+                          '已退出登录',
+                          '您已成功退出登录',
+                        );
+                      }
                     },
                     style: TextButton.styleFrom(
                       shape: RoundedRectangleBorder(
@@ -424,21 +398,17 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                 
                                 // 输入验证
                                 if (host.isEmpty) {
-                                  Get.snackbar(
+                                  DialogUtils.showErrorSnackbar(
                                     '输入错误',
                                     '请输入服务器地址',
-                                    backgroundColor: theme.colorScheme.error.withOpacity(0.9),
-                                    colorText: theme.colorScheme.onError,
                                   );
                                   return;
                                 }
                                 
                                 if (secretKey.isEmpty) {
-                                  Get.snackbar(
+                                  DialogUtils.showErrorSnackbar(
                                     '输入错误',
                                     '请输入安全密钥',
-                                    backgroundColor: theme.colorScheme.error.withOpacity(0.9),
-                                    colorText: theme.colorScheme.onError,
                                   );
                                   return;
                                 }
@@ -452,11 +422,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                   await controller.getImageList();
                                   await controller.getBackupList();
                                 } catch (e) {
-                                  Get.snackbar(
+                                  DialogUtils.showErrorSnackbar(
                                     '登录失败',
                                     e.toString(),
-                                    backgroundColor: theme.colorScheme.error.withOpacity(0.9),
-                                    colorText: theme.colorScheme.onError,
                                   );
                                 }
                               },
