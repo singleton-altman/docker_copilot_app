@@ -60,6 +60,57 @@ class _DcContainerDetailBottomSheetState
     });
   }
 
+  Future<void> _showSuccessDialog(String message) async {
+    return showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        final theme = Theme.of(context);
+        return CupertinoAlertDialog(
+          title: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Icon(
+              Icons.check_circle_outline,
+              size: 40,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                message,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+              ),
+              const SizedBox(height: 16),
+              LinearProgressIndicator(
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                backgroundColor: theme.dividerColor,
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            CupertinoButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('关闭',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.primary,
+                  )),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   _doUpdate() async {
     if (imageNameController.text.isEmpty) {
       Get.snackbar('错误', '镜像名称不能为空');
@@ -93,6 +144,9 @@ class _DcContainerDetailBottomSheetState
                       nameController.text,
                       imageNameController.text,
                     );
+                    // 显示新的成功弹窗
+                    await _showSuccessDialog(
+                        '${nameController.text}镜像更新任务创建成功');
                     Navigator.pop(context); // 关闭底部弹出窗口
                     Get.snackbar(
                       '${nameController.text}镜像更新任务创建成功',
@@ -121,7 +175,6 @@ class _DcContainerDetailBottomSheetState
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      // 移除固定高度，使弹窗根据内容自适应大小
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         borderRadius: const BorderRadius.only(
@@ -131,7 +184,7 @@ class _DcContainerDetailBottomSheetState
       ),
       child: SingleChildScrollView(
         child: Column(
-          mainAxisSize: MainAxisSize.min, // 设置为最小尺寸，使弹窗只占用所需的空间
+          mainAxisSize: MainAxisSize.min,
           children: [
             // 顶部拖动条
             Container(
@@ -319,6 +372,30 @@ class _DcContainerDetailBottomSheetState
                               switchStatus = v;
                             });
                           },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    // 底部操作区
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        CupertinoButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text('取消',
+                              style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.primary)),
+                        ),
+                        const SizedBox(width: 16),
+                        CupertinoButton.filled(
+                          onPressed: _doUpdate,
+                          child: Text('确定',
+                              style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white)),
                         ),
                       ],
                     ),

@@ -80,13 +80,14 @@ class DcService {
           errMsg.contains('403') ||
           errMsg.contains('token') ||
           errMsg.contains('jwt')) {
-        // 清除登录信息并跳转登录页
+        // 清除登录信息，但不再跳转到登录页
         final controller = Get.find<DcController>();
         controller.config.value = null;
         controller.deleteDcConfig();
-        Future.delayed(Duration.zero, () {
-          Get.offAllNamed('/dc/login');
-        });
+        // 移除了跳转到登录页面的逻辑
+        // Future.delayed(Duration.zero, () {
+        //   Get.offAllNamed('/dc/login');
+        // });
       }
       final error = e is DioException ? e : null;
       throw Exception(error?.response?.data['msg'] ?? e.toString());
