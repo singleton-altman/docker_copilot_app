@@ -14,12 +14,29 @@ class DcContainerScreen extends StatefulWidget {
   State<DcContainerScreen> createState() => _DcContainerScreenState();
 }
 
-class _DcContainerScreenState extends State<DcContainerScreen> {
+class _DcContainerScreenState extends State<DcContainerScreen> with TickerProviderStateMixin {
   final controller = Get.find<DcController>();
+  
+  // 用于跟踪哪些项目是展开的
+  final Set<String> _expandedItems = {};
+  
+  // 动画控制器映射
+  final Map<String, AnimationController> _controllers = {};
+  final Map<String, Animation<double>> _animations = {};
+  
   @override
   void initState() {
     super.initState();
     controller.getContainers();
+  }
+
+  @override
+  void dispose() {
+    // 释放所有动画控制器
+    for (var controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   // 构建信息行
@@ -57,6 +74,28 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
 
   Widget _item(DcContainerListModel item) {
     final theme = Theme.of(context);
+    final isExpanded = _expandedItems.contains(item.id);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    // 初始化动画控制器（如果尚未创建）
+    if (!_controllers.containsKey(item.id)) {
+      _controllers[item.id] = AnimationController(
+        duration: const Duration(milliseconds: 300),
+        vsync: this,
+      );
+      _animations[item.id] = CurvedAnimation(
+        parent: _controllers[item.id]!,
+        curve: Curves.easeInOut,
+      );
+    }
+    
+    // 根据展开状态更新动画
+    if (isExpanded) {
+      _controllers[item.id]!.forward();
+    } else {
+      _controllers[item.id]!.reverse();
+    }
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -183,32 +222,34 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
             color: theme.dividerColor.withOpacity(0.3),
           ),
           
-          // 容器详细信息
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: theme.brightness == Brightness.dark
-                  ? theme.cardColor.withOpacity(0.7)
-                  : const Color(0xFFF8FAFC),
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
-            ),
-            child: Column(
-              children: [
-                _buildInfoRow('镜像', item.usingImage, isHighlight: true),
-                const SizedBox(height: 16),
-                _buildInfoRow('创建时间', item.createTime),
-                const SizedBox(height: 16),
-                _buildInfoRow('运行时长', item.runningTime),
-              ],
+          // 展开的详细信息
+          SizeTransition(
+            sizeFactor: _animations[item.id]!,
+            axisAlignment: -1.0,
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+              ),
+              child: Column(
+                children: [
+                  _buildInfoRow('镜像', item.usingImage, isHighlight: true),
+                  const SizedBox(height: 16),
+                  _buildInfoRow('创建时间', item.createTime),
+                  const SizedBox(height: 16),
+                  _buildInfoRow('运行时长', item.runningTime),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
-  }
+}
 
-  @override
-  Widget build(BuildContext context) {
+@override
+Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -316,14 +357,17 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                           key: Key(item.name),
                           endActionPane: ActionPane(
                             motion: const ScrollMotion(),
+                            extentRatio: 0.4, // 调整滑动按钮区域占比
                             children: [
                               // 停止操作
                               SlidableAction(
                                 backgroundColor: theme.colorScheme.error.withOpacity(0.9),
                                 foregroundColor: theme.colorScheme.onError,
                                 icon: Icons.stop_outlined,
+                                label: '停止', // 修复：使用label而不是child
                                 spacing: 8,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16), // 增加圆角
+                                flex: 1, // 调整按钮大小比例
                                 onPressed: (context) {
                                   showDelDialog(
                                     context,
@@ -340,8 +384,10 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                 backgroundColor: Colors.green.withOpacity(0.9),
                                 foregroundColor: Colors.white,
                                 icon: Icons.play_arrow_outlined,
+                                label: '启动', // 修复：使用label而不是child
                                 spacing: 8,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16), // 增加圆角
+                                flex: 1, // 调整按钮大小比例
                                 onPressed: (context) {
                                   showDelDialog(
                                     context,
@@ -358,8 +404,10 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                                 backgroundColor: theme.colorScheme.primary.withOpacity(0.9),
                                 foregroundColor: theme.colorScheme.onPrimary,
                                 icon: Icons.restart_alt_outlined,
+                                label: '重启', // 修复：使用label而不是child
                                 spacing: 8,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16), // 增加圆角
+                                flex: 1, // 调整按钮大小比例
                                 onPressed: (context) {
                                   showDelDialog(
                                     context,
@@ -373,13 +421,25 @@ class _DcContainerScreenState extends State<DcContainerScreen> {
                               ),
                             ],
                           ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            child: _item(item),
-                            onTap: () {
-                              // 直接显示底部弹出窗口，而不是导航到新页面
+                          child: GestureDetector(
+                            onDoubleTap: () {
+                              // 双击弹出容器详情页面
                               DcContainerDetailBottomSheet.show(context, item);
                             },
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () {
+                                // 单击展开/收起详情
+                                setState(() {
+                                  if (_expandedItems.contains(item.id)) {
+                                    _expandedItems.remove(item.id);
+                                  } else {
+                                    _expandedItems.add(item.id);
+                                  }
+                                });
+                              },
+                              child: _item(item),
+                            ),
                           ),
                         ),
                       ),

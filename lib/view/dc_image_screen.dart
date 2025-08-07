@@ -13,16 +13,29 @@ class DcImageScreen extends StatefulWidget {
   State<DcImageScreen> createState() => _DcImageScreenState();
 }
 
-class _DcImageScreenState extends State<DcImageScreen> {
+class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateMixin {
   final controller = Get.find<DcController>();
   
   // 用于跟踪哪些项目是展开的
   final Set<String> _expandedItems = {};
   
+  // 动画控制器映射
+  final Map<String, AnimationController> _controllers = {};
+  final Map<String, Animation<double>> _animations = {};
+  
   @override
   void initState() {
     super.initState();
     controller.getImageList();
+  }
+
+  @override
+  void dispose() {
+    // 释放所有动画控制器
+    for (var controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -81,7 +94,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
             onRefresh: () => controller.getImageList(),
             child: Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
               child: CustomScrollView(
                 slivers: [
                   const SliverToBoxAdapter(
@@ -97,14 +110,14 @@ class _DcImageScreenState extends State<DcImageScreen> {
                             key: Key(item.name),
                             endActionPane: ActionPane(
                               motion: const ScrollMotion(),
-                              extentRatio: 0.4,
+                              extentRatio: 0.35,
                               children: [
                                 SlidableAction(
                                   backgroundColor:
                                       theme.colorScheme.error.withOpacity(0.9),
                                   foregroundColor: theme.colorScheme.onError,
                                   icon: Icons.delete_outline,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(16),
                                   label: '删除',
                                   onPressed: (context) {
                                     showDelDialog(context, () {
@@ -117,7 +130,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
                                   foregroundColor: theme.colorScheme.onError,
                                   icon: Icons.delete_forever,
                                   label: '强制\n删除',
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(16),
                                   onPressed: (context) {
                                     showDelDialog(context, () {
                                       controller.deleteImage(item.id,
@@ -145,16 +158,36 @@ class _DcImageScreenState extends State<DcImageScreen> {
 
   Widget _buildListItem(DcImgaeListModel item, ThemeData theme) {
     final isExpanded = _expandedItems.contains(item.id);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    // 初始化动画控制器（如果尚未创建）
+    if (!_controllers.containsKey(item.id)) {
+      _controllers[item.id] = AnimationController(
+        duration: const Duration(milliseconds: 300),
+        vsync: this,
+      );
+      _animations[item.id] = CurvedAnimation(
+        parent: _controllers[item.id]!,
+        curve: Curves.easeInOut,
+      );
+    }
+    
+    // 根据展开状态更新动画
+    if (isExpanded) {
+      _controllers[item.id]!.forward();
+    } else {
+      _controllers[item.id]!.reverse();
+    }
     
     return Container(
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: theme.shadowColor.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: theme.shadowColor.withOpacity(0.1),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -176,11 +209,18 @@ class _DcImageScreenState extends State<DcImageScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Row(
                 children: [
-                  // 镜像图标
-                  Icon(
-                    Icons.layers_outlined,
-                    size: 24,
-                    color: theme.colorScheme.primary,
+                  // 镜像图标容器
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.layers_outlined,
+                      size: 24,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   // 镜像名称和标签
@@ -193,8 +233,8 @@ class _DcImageScreenState extends State<DcImageScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
                             color: theme.textTheme.titleLarge?.color,
                           ),
                         ),
@@ -204,7 +244,7 @@ class _DcImageScreenState extends State<DcImageScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 15,
                             color: theme.textTheme.bodyMedium?.color,
                           ),
                         ),
@@ -214,22 +254,41 @@ class _DcImageScreenState extends State<DcImageScreen> {
                   // 状态标签
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                        horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: item.inUsed
                           ? Colors.green.withOpacity(0.15)
                           : theme.colorScheme.secondary.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      item.inUsed ? '已使用' : '未使用',
-                      style: TextStyle(
-                        fontSize: 12,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
                         color: item.inUsed
-                            ? Colors.green
-                            : theme.colorScheme.secondary,
-                        fontWeight: FontWeight.w500,
+                            ? Colors.green.withOpacity(0.3)
+                            : theme.colorScheme.secondary.withOpacity(0.3),
+                        width: 1,
                       ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          item.inUsed ? Icons.check_circle : Icons.info_outlined,
+                          size: 14,
+                          color: item.inUsed
+                              ? Colors.green
+                              : theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          item.inUsed ? '已使用' : '未使用',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: item.inUsed
+                                ? Colors.green
+                                : theme.colorScheme.secondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -239,66 +298,111 @@ class _DcImageScreenState extends State<DcImageScreen> {
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
                     color: theme.iconTheme.color,
+                    size: 24,
                   ),
                 ],
               ),
             ),
           ),
           // 展开的详细信息
-          if (isExpanded) ...[
-            Divider(
-              height: 1,
-              thickness: 0.5,
-              color: theme.dividerColor.withOpacity(0.3),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildInfoRow('创建时间', item.createTime, theme),
-                  const SizedBox(height: 12),
-                  _buildInfoRow('镜像ID', item.id, theme,
-                      isMonospace: true),
-                  const SizedBox(height: 12),
-                  _buildInfoRow('镜像大小', item.size, theme),
-                ],
-              ),
-            ),
-          ],
+          SizeTransition(
+            sizeFactor: _animations[item.id]!,
+            axisAlignment: -1.0,
+            child: _buildExpandedContent(item, theme, isDark),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value, ThemeData theme,
-      {bool isMonospace = false}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 70,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),
-              fontWeight: FontWeight.w500,
+  Widget _buildExpandedContent(DcImgaeListModel item, ThemeData theme, bool isDark) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      decoration: BoxDecoration(
+        color: isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.dividerColor.withOpacity(0.5),
+          width: 0.5,
+        ),
+      ),
+      child: Column(
+        children: [
+          // 创建时间行
+          _buildInfoRow(
+            label: '创建时间',
+            value: item.createTime,
+            theme: theme,
+          ),
+          Divider(
+            height: 1,
+            thickness: 0.5,
+            indent: 16,
+            endIndent: 16,
+            color: theme.dividerColor.withOpacity(0.3),
+          ),
+          // 镜像ID行
+          _buildInfoRow(
+            label: '镜像ID',
+            value: item.id,
+            theme: theme,
+            isMonospace: true,
+          ),
+          Divider(
+            height: 1,
+            thickness: 0.5,
+            indent: 16,
+            endIndent: 16,
+            color: theme.dividerColor.withOpacity(0.3),
+          ),
+          // 镜像大小行
+          _buildInfoRow(
+            label: '镜像大小',
+            value: item.size,
+            theme: theme,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow({
+    required String label,
+    required String value,
+    required ThemeData theme,
+    bool isMonospace = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontFamily: isMonospace ? 'monospace' : null,
-              color: theme.textTheme.bodyLarge?.color,
+          Expanded(
+            flex: 2,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontFamily: isMonospace ? 'monospace' : null,
+                color: theme.textTheme.bodyLarge?.color,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
