@@ -3,7 +3,6 @@ import 'package:docker_copilot_app/view/dc_config_screen.dart';
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart';
 import 'package:docker_copilot_app/view/dc_container_screen.dart';
 import 'package:docker_copilot_app/view/dc_image_screen.dart';
-import 'package:docker_copilot_app/view/dc_login_screen.dart';
 import 'package:docker_copilot_app/view/dc_main_screen.dart';
 import 'package:docker_copilot_app/view/dc_update_progress_screen.dart';
 import 'package:docker_copilot_app/view/welcome.dart';
@@ -50,7 +49,6 @@ final routes = [
   ),
   GetPage(name: '/dc/image', page: () => const DcImageScreen()),
   GetPage(name: '/dc/config', page: () => const DcConfigScreen()),
-  GetPage(name: '/dc/login', page: () => const DcLoginScreen()),
   GetPage(name: '/dc/backup', page: () => const DcBackupScreen()),
   GetPage(name: '/dc/update', page: () => const DcUpdateProgressScreen()),
 ];
@@ -166,7 +164,7 @@ void main() async {
     themeMode: themeController.themeMode.value, // 使用主题控制器的值
     title: 'Docker Copilot',
     getPages: routes,
-    home: const DcLoginScreen(isLaunch: true),
+    home: const Welcome(),
     builder: EasyLoading.init(),
     // Add localization support
     localizationsDelegates: const [

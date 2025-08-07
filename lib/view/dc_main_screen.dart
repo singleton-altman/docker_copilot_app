@@ -72,7 +72,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
   }
 
   _gotoLogin() {
-    Get.toNamed("/dc/login");
+    // 移除了跳转到登录页面的逻辑
+    // Get.toNamed("/dc/login");
   }
 
   @override
