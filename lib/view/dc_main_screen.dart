@@ -687,11 +687,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       children: {
                                         _InProgressViewType.containers: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 6), // 调整内边距
+                                              horizontal: 8,
+                                              vertical: 4), // 调整内边距，使其更小
                                           child: Icon(
                                               Icons.inventory_2_outlined,
-                                              size: 20,
+                                              size: 18, // 减小图标大小
                                               color: _selectedViewType ==
                                                       _InProgressViewType
                                                           .containers
@@ -700,9 +700,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                         ),
                                         _InProgressViewType.images: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 12, vertical: 6),
+                                              horizontal: 8, vertical: 4), // 调整内边距
                                           child: Icon(Icons.layers_outlined,
-                                              size: 20,
+                                              size: 18, // 减小图标大小
                                               color: _selectedViewType ==
                                                       _InProgressViewType.images
                                                   ? theme.colorScheme.onPrimary
@@ -710,9 +710,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                         ),
                                         _InProgressViewType.backups: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 12, vertical: 6),
+                                              horizontal: 8, vertical: 4), // 调整内边距
                                           child: Icon(Icons.timeline,
-                                              size: 20,
+                                              size: 18, // 减小图标大小
                                               color: _selectedViewType ==
                                                       _InProgressViewType
                                                           .backups
@@ -740,7 +740,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       thumbColor:
                                           theme.colorScheme.primary, // 滑块颜色
                                       padding:
-                                          const EdgeInsets.all(6), // 调整整体内边距
+                                          const EdgeInsets.all(4), // 减小整体内边距
                                     ),
                                     const SizedBox(width: 12),
                                     // 调整刷新按钮样式
