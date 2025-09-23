@@ -231,6 +231,15 @@ class _DcContainerDetailBottomSheetState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const SizedBox(height: 16),
+            Container(
+              width: 100,
+              height: 5,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             // 标题栏
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -412,7 +421,7 @@ class _DcContainerDetailBottomSheetState
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 2),
                     Divider(height: 32, color: theme.dividerColor),
                     Text(
                       '容器控制',
@@ -462,7 +471,6 @@ class _DcContainerDetailBottomSheetState
                         CupertinoButton(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
-                          minSize: 0,
                           onPressed: () => Navigator.pop(context),
                           child: Text('取消',
                               style: TextStyle(
@@ -474,9 +482,8 @@ class _DcContainerDetailBottomSheetState
                         CupertinoButton.filled(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
-                          minSize: 0,
                           onPressed: _doUpdate,
-                          child: Text('确定',
+                          child: const Text('确定更新',
                               style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,

@@ -1,7 +1,5 @@
-import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
@@ -76,7 +74,6 @@ class _DcContainerScreenState extends State<DcContainerScreen>
   Widget _item(DcContainerListModel item) {
     final theme = Theme.of(context);
     final isExpanded = _expandedItems.contains(item.id);
-    final isDark = theme.brightness == Brightness.dark;
 
     // 初始化动画控制器（如果尚未创建）
     if (!_controllers.containsKey(item.id)) {
@@ -101,7 +98,6 @@ class _DcContainerScreenState extends State<DcContainerScreen>
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.08),
@@ -118,135 +114,168 @@ class _DcContainerScreenState extends State<DcContainerScreen>
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: theme.cardColor,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(16)),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.dns_outlined,
-                    size: 24,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: theme.textTheme.titleLarge?.color,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'ID: ${item.id.substring(0, 12)}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.textTheme.bodySmall?.color,
-                        ),
+                      child: Icon(
+                        Icons.dns_outlined,
+                        size: 24,
+                        color: theme.colorScheme.primary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: theme.textTheme.titleLarge?.color,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'ID: ${item.id.substring(0, 12)}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: theme.textTheme.bodySmall?.color,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // 状态徽标移至下方操作行
+                  ],
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: item.status == 'running'
-                        ? Colors.green.withOpacity(0.15)
-                        : Colors.red.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: item.status == 'running'
+                            ? Colors.green.withOpacity(0.15)
+                            : Colors.red.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: item.status == 'running'
+                                  ? Colors.green
+                                  : Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            item.status == 'running' ? '运行中' : '已停止',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: item.status == 'running'
+                                  ? Colors.green
+                                  : Colors.red,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (item.haveUpdate) const SizedBox(width: 12),
+                    if (item.haveUpdate)
                       Container(
-                        width: 8,
-                        height: 8,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: item.status == 'running'
-                              ? Colors.green
-                              : Colors.red,
-                          shape: BoxShape.circle,
+                          color: theme.colorScheme.tertiary.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.new_releases_outlined,
+                              size: 16,
+                              color: theme.colorScheme.tertiary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '有更新',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: theme.colorScheme.tertiary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        item.status == 'running' ? '运行中' : '已停止',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: item.status == 'running'
-                              ? Colors.green
-                              : Colors.red,
-                        ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: isExpanded ? '收起更多信息' : '展开更多信息',
+                      onPressed: () {
+                        setState(() {
+                          if (_expandedItems.contains(item.id)) {
+                            _expandedItems.remove(item.id);
+                          } else {
+                            _expandedItems.add(item.id);
+                          }
+                        });
+                      },
+                      icon: Icon(
+                        isExpanded ? Icons.expand_less : Icons.expand_more,
+                        color: theme.iconTheme.color,
                       ),
+                    ),
+                  ],
+                ),
+                if (isExpanded) ...[
+                  const SizedBox(height: 8),
+                  // 分割线
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 20,
+                    endIndent: 20,
+                    color: theme.dividerColor.withOpacity(0.3),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+
+                // 展开的详细信息
+                SizeTransition(
+                  sizeFactor: _animations[item.id]!,
+                  axisAlignment: 1.0,
+                  child: Column(
+                    children: [
+                      _buildInfoRow('镜像', item.usingImage, isHighlight: true),
+                      const SizedBox(height: 16),
+                      _buildInfoRow('创建时间', item.createTime),
+                      const SizedBox(height: 16),
+                      _buildInfoRow('运行时长', item.runningTime),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                if (item.haveUpdate)
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.tertiary.withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.new_releases_outlined,
-                      size: 18,
-                      color: theme.colorScheme.tertiary,
-                    ),
-                  ),
               ],
-            ),
-          ),
-
-          if (isExpanded)
-            // 分割线
-            Divider(
-              height: 1,
-              thickness: 1,
-              indent: 20,
-              endIndent: 20,
-              color: theme.dividerColor.withOpacity(0.3),
-            ),
-
-          // 展开的详细信息
-          SizeTransition(
-            sizeFactor: _animations[item.id]!,
-            axisAlignment: -1.0,
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? theme.cardColor.withOpacity(0.7)
-                    : const Color(0xFFF8FAFC),
-                borderRadius:
-                    const BorderRadius.vertical(bottom: Radius.circular(16)),
-              ),
-              child: Column(
-                children: [
-                  _buildInfoRow('镜像', item.usingImage, isHighlight: true),
-                  const SizedBox(height: 16),
-                  _buildInfoRow('创建时间', item.createTime),
-                  const SizedBox(height: 16),
-                  _buildInfoRow('运行时长', item.runningTime),
-                ],
-              ),
             ),
           ),
         ],
@@ -360,20 +389,15 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                   else
                     ...controller.containers.map(
                       (item) => SliverToBoxAdapter(
-                        child: GestureDetector(
+                        child: InkWell(
+                          focusColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          splashColor: Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
                           onTap: () => showDetailBottomSheet(context, item),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () {
-                              // 单击展开/收起详情
-                              setState(() {
-                                if (_expandedItems.contains(item.id)) {
-                                  _expandedItems.remove(item.id);
-                                } else {
-                                  _expandedItems.add(item.id);
-                                }
-                              });
-                            },
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
                             child: _item(item),
                           ),
                         ),

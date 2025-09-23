@@ -856,7 +856,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                           color: Colors.green.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text('使用中',
+                        child: const Text('使用中',
                             style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
