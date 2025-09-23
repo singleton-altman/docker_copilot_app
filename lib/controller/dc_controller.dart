@@ -166,47 +166,66 @@ class DcController extends GetxService {
 
   createBackup() async {
     EasyLoading.show();
-    final result = await service.backupContainer();
-    getBackupList();
-    EasyLoading.showSuccess('Yaml备份成功');
-    return result;
+    try {
+      final result = await service.backupContainer();
+      getBackupList();
+      EasyLoading.showSuccess('Yaml备份成功');
+      return result;
+    } catch (e) {
+      EasyLoading.showError('Yaml备份失败: $e');
+    }
+    return;
   }
 
   createBackup2compose() async {
     EasyLoading.show();
-    final result = await service.backupContainer2compose();
-    getBackupList();
-    EasyLoading.showSuccess('Compose备份成功');
-    return result;
+    try {
+      final result = await service.backupContainer2compose();
+      getBackupList();
+      EasyLoading.showSuccess('Compose备份成功');
+      return result;
+    } catch (e) {
+      EasyLoading.showError('Compose备份失败: $e');
+    }
+    return;
   }
 
   deleteBackup(String id) async {
     EasyLoading.show();
-    await service.deleteBackup(id);
-    getBackupList();
-    EasyLoading.showSuccess('备份$id已删除');
+    try {
+      await service.deleteBackup(id);
+      getBackupList();
+      EasyLoading.showSuccess('备份$id已删除');
+    } catch (e) {
+      EasyLoading.showError('备份$id删除失败: $e');
+    }
+    return;
   }
 
   restoreBackup(String id) async {
     EasyLoading.show();
-    final result = await service.restoreBackup(id);
-    EasyLoading.showSuccess('备份$id已恢复');
-    return result;
+    try {
+      final result = await service.restoreBackup(id);
+      getBackupList();
+      EasyLoading.showSuccess('备份$id已恢复');
+      return result;
+    } catch (e) {
+      EasyLoading.showError('备份$id恢复失败: $e');
+    }
+    return;
   }
 
   deleteImage(String id, {bool? forcus}) async {
     EasyLoading.show();
     try {
       final result = await service.deleteImage(id, force: forcus ?? false);
-      if (result?.code == 200) {
-        EasyLoading.showSuccess('删除成功');
-        getImageList();
-      } else {
-        EasyLoading.showError('删除失败: ${result?.msg}');
-      }
+      getImageList();
+      EasyLoading.showSuccess('删除成功');
+      return result;
     } catch (e) {
       EasyLoading.showError('删除失败: $e');
     }
+    return;
   }
 
   Future updateContainer(
