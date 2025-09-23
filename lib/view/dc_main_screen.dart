@@ -868,10 +868,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                           color: theme.iconTheme.color?.withOpacity(0.5)),
                     ],
                   ),
-                  onTap: () {
-                    // 直接显示底部弹出窗口，而不是导航到新页面
-                    DcContainerDetailBottomSheet.show(context, container);
-                  },
+                  onTap: () => showDetailBottomSheet(context, container),
                 ),
               );
             },

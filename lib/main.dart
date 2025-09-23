@@ -43,10 +43,6 @@ final routes = [
   // dc
   GetPage(name: '/dc/main', page: () => const DcMainScreen()),
   GetPage(name: '/dc/container', page: () => const DcContainerScreen()),
-  GetPage(
-    name: '/dc/container/detail',
-    page: () => const DcContainerDetailScreen(),
-  ),
   GetPage(name: '/dc/image', page: () => const DcImageScreen()),
   GetPage(name: '/dc/config', page: () => const DcConfigScreen()),
   GetPage(name: '/dc/backup', page: () => const DcBackupScreen()),

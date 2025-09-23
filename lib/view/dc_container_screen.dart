@@ -14,16 +14,17 @@ class DcContainerScreen extends StatefulWidget {
   State<DcContainerScreen> createState() => _DcContainerScreenState();
 }
 
-class _DcContainerScreenState extends State<DcContainerScreen> with TickerProviderStateMixin {
+class _DcContainerScreenState extends State<DcContainerScreen>
+    with TickerProviderStateMixin {
   final controller = Get.find<DcController>();
-  
+
   // 用于跟踪哪些项目是展开的
   final Set<String> _expandedItems = {};
-  
+
   // 动画控制器映射
   final Map<String, AnimationController> _controllers = {};
   final Map<String, Animation<double>> _animations = {};
-  
+
   @override
   void initState() {
     super.initState();
@@ -76,7 +77,7 @@ class _DcContainerScreenState extends State<DcContainerScreen> with TickerProvid
     final theme = Theme.of(context);
     final isExpanded = _expandedItems.contains(item.id);
     final isDark = theme.brightness == Brightness.dark;
-    
+
     // 初始化动画控制器（如果尚未创建）
     if (!_controllers.containsKey(item.id)) {
       _controllers[item.id] = AnimationController(
@@ -88,14 +89,14 @@ class _DcContainerScreenState extends State<DcContainerScreen> with TickerProvid
         curve: Curves.easeInOut,
       );
     }
-    
+
     // 根据展开状态更新动画
     if (isExpanded) {
       _controllers[item.id]!.forward();
     } else {
       _controllers[item.id]!.reverse();
     }
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -117,7 +118,8 @@ class _DcContainerScreenState extends State<DcContainerScreen> with TickerProvid
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: theme.cardColor,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Row(
               children: [
@@ -212,16 +214,17 @@ class _DcContainerScreenState extends State<DcContainerScreen> with TickerProvid
               ],
             ),
           ),
-          
-          // 分割线
-          Divider(
-            height: 1,
-            thickness: 1,
-            indent: 20,
-            endIndent: 20,
-            color: theme.dividerColor.withOpacity(0.3),
-          ),
-          
+
+          if (isExpanded)
+            // 分割线
+            Divider(
+              height: 1,
+              thickness: 1,
+              indent: 20,
+              endIndent: 20,
+              color: theme.dividerColor.withOpacity(0.3),
+            ),
+
           // 展开的详细信息
           SizeTransition(
             sizeFactor: _animations[item.id]!,
@@ -229,8 +232,11 @@ class _DcContainerScreenState extends State<DcContainerScreen> with TickerProvid
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+                color: isDark
+                    ? theme.cardColor.withOpacity(0.7)
+                    : const Color(0xFFF8FAFC),
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(16)),
               ),
               child: Column(
                 children: [
@@ -246,10 +252,10 @@ class _DcContainerScreenState extends State<DcContainerScreen> with TickerProvid
         ],
       ),
     );
-}
+  }
 
-@override
-Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -276,7 +282,8 @@ Widget build(BuildContext context) {
                 style: TextButton.styleFrom(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -319,7 +326,8 @@ Widget build(BuildContext context) {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withOpacity(0.1),
+                                color:
+                                    theme.colorScheme.primary.withOpacity(0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -352,94 +360,21 @@ Widget build(BuildContext context) {
                   else
                     ...controller.containers.map(
                       (item) => SliverToBoxAdapter(
-                        child: Slidable(
-                          useTextDirection: true,
-                          key: Key(item.name),
-                          endActionPane: ActionPane(
-                            motion: const ScrollMotion(),
-                            extentRatio: 0.4, // 调整滑动按钮区域占比
-                            children: [
-                              // 停止操作
-                              SlidableAction(
-                                backgroundColor: theme.colorScheme.error.withOpacity(0.9),
-                                foregroundColor: theme.colorScheme.onError,
-                                icon: Icons.stop_outlined,
-                                label: '停止', // 修复：使用label而不是child
-                                spacing: 8,
-                                borderRadius: BorderRadius.circular(16), // 增加圆角
-                                flex: 1, // 调整按钮大小比例
-                                onPressed: (context) {
-                                  showDelDialog(
-                                    context,
-                                    () {
-                                      controller.stopContainer(item.id);
-                                    },
-                                    okText: '停止',
-                                    message: '确定要停止容器吗？',
-                                  );
-                                },
-                              ),
-                              // 启动操作
-                              SlidableAction(
-                                backgroundColor: Colors.green.withOpacity(0.9),
-                                foregroundColor: Colors.white,
-                                icon: Icons.play_arrow_outlined,
-                                label: '启动', // 修复：使用label而不是child
-                                spacing: 8,
-                                borderRadius: BorderRadius.circular(16), // 增加圆角
-                                flex: 1, // 调整按钮大小比例
-                                onPressed: (context) {
-                                  showDelDialog(
-                                    context,
-                                    () {
-                                      controller.startContainer(item.id);
-                                    },
-                                    okText: '启动',
-                                    message: '确定要启动容器吗？',
-                                  );
-                                },
-                              ),
-                              // 重启操作
-                              SlidableAction(
-                                backgroundColor: theme.colorScheme.primary.withOpacity(0.9),
-                                foregroundColor: theme.colorScheme.onPrimary,
-                                icon: Icons.restart_alt_outlined,
-                                label: '重启', // 修复：使用label而不是child
-                                spacing: 8,
-                                borderRadius: BorderRadius.circular(16), // 增加圆角
-                                flex: 1, // 调整按钮大小比例
-                                onPressed: (context) {
-                                  showDelDialog(
-                                    context,
-                                    () {
-                                      controller.restartContainer(item.id);
-                                    },
-                                    okText: '重启',
-                                    message: '确定要重启容器吗？',
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          child: GestureDetector(
-                            onDoubleTap: () {
-                              // 双击弹出容器详情页面
-                              DcContainerDetailBottomSheet.show(context, item);
+                        child: GestureDetector(
+                          onTap: () => showDetailBottomSheet(context, item),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () {
+                              // 单击展开/收起详情
+                              setState(() {
+                                if (_expandedItems.contains(item.id)) {
+                                  _expandedItems.remove(item.id);
+                                } else {
+                                  _expandedItems.add(item.id);
+                                }
+                              });
                             },
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () {
-                                // 单击展开/收起详情
-                                setState(() {
-                                  if (_expandedItems.contains(item.id)) {
-                                    _expandedItems.remove(item.id);
-                                  } else {
-                                    _expandedItems.add(item.id);
-                                  }
-                                });
-                              },
-                              child: _item(item),
-                            ),
+                            child: _item(item),
                           ),
                         ),
                       ),

@@ -5,6 +5,16 @@ import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
 
+// 静态方法用于显示底部弹出窗口
+Future<void> showDetailBottomSheet(
+    BuildContext context, DcContainerListModel container) {
+  return showCupertinoSheet(
+    context: context,
+    pageBuilder: (context) =>
+        DcContainerDetailBottomSheet(container: container),
+  );
+}
+
 // 将原来的页面改为底部弹出的模态窗口组件
 class DcContainerDetailBottomSheet extends StatefulWidget {
   final DcContainerListModel container;
@@ -14,20 +24,6 @@ class DcContainerDetailBottomSheet extends StatefulWidget {
   @override
   State<DcContainerDetailBottomSheet> createState() =>
       _DcContainerDetailBottomSheetState();
-
-  // 静态方法用于显示底部弹出窗口
-  static Future<void> show(
-      BuildContext context, DcContainerListModel container) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true, // 允许内容滚动
-      backgroundColor: Colors.transparent, // 透明背景
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.85,
-      ),
-      builder: (context) => DcContainerDetailBottomSheet(container: container),
-    );
-  }
 }
 
 class _DcContainerDetailBottomSheetState
@@ -38,6 +34,82 @@ class _DcContainerDetailBottomSheetState
   FocusNode nameFocusNode = FocusNode();
 
   bool switchStatus = true;
+
+  Future<void> _onStop() async {
+    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
+      context: context,
+      title: '确认停止',
+      content: '确定要停止该容器吗？',
+      confirmText: '停止',
+      cancelText: '取消',
+    );
+    if (confirmed == true) {
+      await controller.stopContainer(widget.container.id);
+    }
+  }
+
+  Future<void> _onStart() async {
+    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
+      context: context,
+      title: '确认启动',
+      content: '确定要启动该容器吗？',
+      confirmText: '启动',
+      cancelText: '取消',
+    );
+    if (confirmed == true) {
+      await controller.startContainer(widget.container.id);
+    }
+  }
+
+  Future<void> _onRestart() async {
+    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
+      context: context,
+      title: '确认重启',
+      content: '确定要重启该容器吗？',
+      confirmText: '重启',
+      cancelText: '取消',
+    );
+    if (confirmed == true) {
+      await controller.restartContainer(widget.container.id);
+    }
+  }
+
+  Widget _buildControlButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? color.withOpacity(0.15) : color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.25), width: 1),
+      ),
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        minSize: 0,
+        onPressed: onPressed,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -118,7 +190,7 @@ class _DcContainerDetailBottomSheetState
       return;
     }
     FocusScope.of(context).requestFocus(FocusNode());
-    
+
     // 使用统一的确认对话框
     final confirmed = await DialogUtils.showCupertinoConfirmDialog(
       context: context,
@@ -127,7 +199,7 @@ class _DcContainerDetailBottomSheetState
       confirmText: '确定',
       cancelText: '取消',
     );
-    
+
     if (confirmed == true) {
       try {
         await controller.updateContainer(
@@ -153,28 +225,12 @@ class _DcContainerDetailBottomSheetState
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
-      ),
-      child: SingleChildScrollView(
+    return Scaffold(
+      extendBody: true,
+      body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 顶部拖动条
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
             // 标题栏
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -198,7 +254,7 @@ class _DcContainerDetailBottomSheetState
                     ),
                     child: CupertinoButton(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                          horizontal: 12, vertical: 8),
                       minSize: 0,
                       onPressed: _doUpdate,
                       child: Text(
@@ -266,7 +322,9 @@ class _DcContainerDetailBottomSheetState
                         ),
                         const SizedBox(width: 12),
                         CupertinoButton.filled(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          minSize: 0,
                           onPressed: _doRename,
                           child: Text(
                             '重命名',
@@ -354,12 +412,57 @@ class _DcContainerDetailBottomSheetState
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    Divider(height: 32, color: theme.dividerColor),
+                    Text(
+                      '容器控制',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.titleMedium?.color,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildControlButton(
+                            icon: Icons.stop_outlined,
+                            label: '停止',
+                            color: theme.colorScheme.error,
+                            onPressed: _onStop,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildControlButton(
+                            icon: Icons.play_arrow_outlined,
+                            label: '启动',
+                            color: Colors.green,
+                            onPressed: _onStart,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildControlButton(
+                            icon: Icons.restart_alt_outlined,
+                            label: '重启',
+                            color: theme.colorScheme.primary,
+                            onPressed: _onRestart,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 24),
-                    // 底部操作区
+                    // 底部操作区（镜像更新）
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         CupertinoButton(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          minSize: 0,
                           onPressed: () => Navigator.pop(context),
                           child: Text('取消',
                               style: TextStyle(
@@ -369,6 +472,9 @@ class _DcContainerDetailBottomSheetState
                         ),
                         const SizedBox(width: 16),
                         CupertinoButton.filled(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          minSize: 0,
                           onPressed: _doUpdate,
                           child: Text('确定',
                               style: TextStyle(
@@ -385,33 +491,6 @@ class _DcContainerDetailBottomSheetState
           ],
         ),
       ),
-    );
-  }
-}
-
-// 保留原有的页面类以保持兼容性，但内部使用底部弹出窗口
-class DcContainerDetailScreen extends StatelessWidget {
-  const DcContainerDetailScreen({super.key});
-  Map<String, dynamic>? get arguments => Get.arguments;
-
-  @override
-  Widget build(BuildContext context) {
-    final container = arguments!['model'] as DcContainerListModel;
-
-    // 使用 Builder 确保有正确的 context
-    return Builder(
-      builder: (context) {
-        // 直接显示底部弹出窗口，不延迟
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          DcContainerDetailBottomSheet.show(context, container);
-        });
-
-        // 返回一个透明的脚手架，等待底部弹出窗口显示
-        return Scaffold(
-          backgroundColor: Colors.transparent,
-          body: Container(),
-        );
-      },
     );
   }
 }
