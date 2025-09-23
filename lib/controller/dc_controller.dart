@@ -1,9 +1,5 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
-
 import 'package:docker_copilot_app/controller/dc_service.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
@@ -68,22 +64,22 @@ class DcController extends GetxService {
     }
   }
 
-  Future<void> start() async {
+  Future<bool> start() async {
     final info = await getDcConfig();
     if (info == null) {
-      return;
+      return false;
     }
     config.value = info;
     final auth = await this.auth(info.host, info.securityKey, autoLogin: true);
     if (auth == null) {
-      return;
+      return false;
     }
     await getVersion();
     msUpdateAlertSwitch.value = appPrefrences.get(
       'key_ms_update_alert',
       defaultValue: false,
     );
-    return;
+    return true;
   }
 
   switchMSUpdateAlert(bool value) {
@@ -117,11 +113,10 @@ class DcController extends GetxService {
     }
     EasyLoading.showSuccess('登录成功');
     service.cookie = result.jwt!;
-    final nativeResult = await channel.invokeMethod("kReloadToken", {
+    await channel.invokeMethod("kReloadToken", {
       "server": host,
       "token": result.jwt,
     });
-    print(nativeResult); //
     return result;
   }
 
@@ -307,7 +302,7 @@ class DcController extends GetxService {
       // 保存新的logo路径
       selectedLogoPath.value = logoPath;
       appPrefrences.put(logoKey, logoPath);
-      
+
       // 确定要切换的图标名称
       String iconName;
       if (logoPath.contains('icon-1024.png')) {
@@ -318,12 +313,12 @@ class DcController extends GetxService {
         // 如果选择的不是预设的图标，可以考虑恢复到默认图标或者不做处理
         iconName = 'AppIcon'; // 'AppIcon' 通常代表默认图标，iOS上设置为nil
       }
-      
+
       // 通过原生通道更新图标
       final result = await channel.invokeMethod('updateAppIcon', {
         'iconName': iconName,
       });
-      
+
       if (result == true) {
         DialogUtils.showSuccessSnackbar(
           '提示',

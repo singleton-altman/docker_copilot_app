@@ -34,7 +34,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
     controller
         .auth(_hostController.text, _securityKeyController.text)
         .then((value) {
-      Navigator.pop(context);
+      Get.back(result: {'isLoginSuccess': true});
       controller.getVersion();
     });
   }
@@ -71,6 +71,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
             ),
             ElevatedButton(
               onPressed: () {
+                Get.back();
+                Get.back(result: {'isLoginSuccess': false});
                 // 清除登录信息
                 controller.config.value = null;
                 controller.deleteDcConfig(); // 使用控制器提供的方法删除配置
@@ -78,20 +80,19 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                 // 清空输入框 (Update controller names)
                 _hostController.clear();
                 _securityKeyController.clear();
-
-                Navigator.pop(context);
-
-                DialogUtils.showSuccessSnackbar(
-                  '已注销',
-                  '您已成功注销登录',
-                );
+                Future.delayed(const Duration(seconds: 2), () {
+                  DialogUtils.showSuccessSnackbar(
+                    '已注销',
+                    '您已成功注销登录',
+                  );
+                });
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.error,
                 foregroundColor: theme.colorScheme.onError,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-              ),
+                ),
               ),
               child: const Text(
                 '确认注销',
@@ -118,7 +119,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('连接设置',
-            style: TextStyle(color: theme.appBarTheme.foregroundColor)),
+            style: TextStyle(
+                color: theme.appBarTheme.foregroundColor, fontSize: 15)),
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
       ),
@@ -148,133 +150,6 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
               Obx(() => controller.config.value != null
                   ? _buildLoggedInState(theme, isDark)
                   : _buildLoginSection(theme, isDark)),
-              const SizedBox(height: 28),
-              Text(
-                '关于 Docker Copilot',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: theme.textTheme.titleLarge?.color,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '项目信息与支持',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.textTheme.bodyMedium?.color,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                decoration: BoxDecoration(
-                  color: theme.cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.shadowColor.withOpacity(0.08),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '一些个人的碎碎念。首先非常感谢大家自项目开始以来的使用、建议、鼓励和支持，然后要感谢绿联对本项目的支持。没有大家的这些反馈DC不会是今天的这个样子。他是属于我们共同的作品，我会继续尽力去维护好这个项目。如果在项目使用中遇到了bug或者想要提建议，可以在GitHub的issue提出或者可以给我的邮箱',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.5,
-                          color: theme.textTheme.bodyMedium?.color,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      GestureDetector(
-                        onTap: () {
-                          launchUrl(Uri.parse('mailto:onlylty@lty.wiki'));
-                        },
-                        child: Text(
-                          'onlylty@lty.wiki',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: theme.colorScheme.primary,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        '发送邮件。期待您的反馈。\n\n最后的最后，如果您用的愉快的话，可以请我喝一瓶快乐水吗？',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.5,
-                          color: theme.textTheme.bodyMedium?.color,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              launchUrl(Uri.parse('https://lty.wiki/pay/wechat'));
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: isDark 
-                                    ? theme.cardColor.withOpacity(0.8)
-                                    : const Color(0xFFF5F7FA),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: SvgPicture.asset(
-                                'assets/images/wechat.svg',
-                                width: 28,
-                                height: 28,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          GestureDetector(
-                            onTap: () {
-                              launchUrl(Uri.parse(
-                                  'https://qr.alipay.com/tsx03500laovf1q8xgeze12'));
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: isDark 
-                                    ? theme.cardColor.withOpacity(0.8)
-                                    : const Color(0xFFF5F7FA),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: SvgPicture.asset(
-                                'assets/images/alipay.svg',
-                                width: 28,
-                                height: 28,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Center(
-                child: Text(
-                  '© 2025 Media Saber Team. All rights reserved.',
-                  style: TextStyle(
-                    color: theme.textTheme.bodySmall?.color,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -317,13 +192,13 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                     const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
-                        color: isDark 
+                        color: isDark
                             ? theme.cardColor.withOpacity(0.8)
                             : const Color(0xFFF5F7FA),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isDark 
-                              ? Colors.transparent 
+                          color: isDark
+                              ? Colors.transparent
                               : const Color(0xFFE5E9F2),
                         ),
                       ),
@@ -373,13 +248,13 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                     const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
-                        color: isDark 
+                        color: isDark
                             ? theme.cardColor.withOpacity(0.8)
                             : const Color(0xFFF5F7FA),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isDark 
-                              ? Colors.transparent 
+                          color: isDark
+                              ? Colors.transparent
                               : const Color(0xFFE5E9F2),
                         ),
                       ),
@@ -570,7 +445,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDark 
+                    color: isDark
                         ? theme.cardColor.withOpacity(0.7)
                         : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(12),
@@ -596,7 +471,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.secondary.withOpacity(0.1),
+                              color:
+                                  theme.colorScheme.secondary.withOpacity(0.1),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -635,7 +511,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.secondary.withOpacity(0.1),
+                              color:
+                                  theme.colorScheme.secondary.withOpacity(0.1),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -684,7 +561,8 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.secondary.withOpacity(0.1),
+                              color:
+                                  theme.colorScheme.secondary.withOpacity(0.1),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(

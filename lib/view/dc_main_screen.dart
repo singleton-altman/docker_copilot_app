@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
-import 'dart:ui';
 import 'dart:async';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
@@ -20,10 +19,13 @@ enum _InProgressViewType { containers, images, backups }
 
 class _DcMainScreenState extends State<DcMainScreen> {
   final controller = Get.put(DcController());
+  final themeController = Get.find<ThemeController>();
+
+  final isLoginSuccess = false.obs;
   Timer? _refreshTimer;
   _InProgressViewType _selectedViewType =
       _InProgressViewType.containers; // 默认显示容器
-      
+
   // 添加文本控制器作为类成员
   final _hostController = TextEditingController();
   final _secretKeyController = TextEditingController();
@@ -31,28 +33,34 @@ class _DcMainScreenState extends State<DcMainScreen> {
   @override
   void initState() {
     super.initState();
-    controller.start().then((_) {
-      // 获取容器列表数据
-      controller.getContainers();
-      // 获取镜像列表数据
-      controller.getImageList();
-      // 获取备份列表数据
-      controller.getBackupList();
+    _hostController.text = controller.config.value?.host ?? '';
+    _secretKeyController.text = controller.config.value?.securityKey ?? '';
+    final isLoginSuccess = Get.arguments['isLoginSuccess'];
+    _reloadAllData(isLoginSuccess);
+  }
 
-      // 设置定时刷新数据（每30秒刷新一次）
-      _refreshTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
-        if (controller.config.value != null) {
-          // 使用 addPostFrameCallback 确保更新在构建帧之后进行
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              // 检查 widget 是否仍然挂载
-              controller.getContainers();
-              controller.getImageList();
-              controller.getBackupList();
-            }
-          });
-        }
-      });
+  _reloadAllData(bool isLoginSuccess) {
+    this.isLoginSuccess.value = isLoginSuccess;
+    setState(() {});
+    if (isLoginSuccess) {
+      controller.getContainers();
+      controller.getImageList();
+      controller.getBackupList();
+    }
+    _refreshTimer?.cancel();
+    // 设置定时刷新数据（每30秒刷新一次）
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+      if (controller.config.value != null) {
+        // 使用 addPostFrameCallback 确保更新在构建帧之后进行
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            // 检查 widget 是否仍然挂载
+            controller.getContainers();
+            controller.getImageList();
+            controller.getBackupList();
+          }
+        });
+      }
     });
   }
 
@@ -84,7 +92,6 @@ class _DcMainScreenState extends State<DcMainScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final themeController = Get.find<ThemeController>();
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -94,154 +101,22 @@ class _DcMainScreenState extends State<DcMainScreen> {
             backgroundColor: isDark
                 ? theme.appBarTheme.backgroundColor?.withOpacity(0.9)
                 : Colors.white.withOpacity(0.9),
-            largeTitle: GestureDetector(
-              onTap: () {
-                // 只有在登录成功的情况下才能跳转到登录页面
-                if (controller.config.value != null) {
-                  _gotoLogin();
-                }
-              },
-              child: Text('Docker Copilot',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 24,
-                      color: theme.appBarTheme.foregroundColor)),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 主题切换按钮
-                Container(
-                  margin: const EdgeInsets.only(right: 12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.secondary.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: TextButton(
-                    onPressed: () {
-                      // 直接循环切换主题模式：系统 -> 亮色 -> 深色 -> 系统
-                      ThemeMode nextMode;
-                      if (themeController.themeMode.value == ThemeMode.system) {
-                        nextMode = ThemeMode.light;
-                      } else if (themeController.themeMode.value ==
-                          ThemeMode.light) {
-                        nextMode = ThemeMode.dark;
-                      } else {
-                        nextMode = ThemeMode.system;
-                      }
-                      themeController.changeThemeMode(nextMode);
-
-                      // 显示切换提示
-                      String modeName = '';
-                      if (nextMode == ThemeMode.system) {
-                        modeName = '跟随系统';
-                      } else if (nextMode == ThemeMode.light) {
-                        modeName = '亮色模式';
-                      } else {
-                        modeName = '深色模式';
-                      }
-
-                      DialogUtils.showSuccessSnackbar(
-                        '已切换主题',
-                        '当前主题：$modeName',
-                      );
-                    },
-                    style: TextButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.all(6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Obx(() => Icon(
-                          // 根据当前主题模式显示对应图标
-                          themeController.themeMode.value == ThemeMode.system
-                              ? Icons.brightness_auto
-                              : themeController.themeMode.value ==
-                                      ThemeMode.light
-                                  ? Icons.brightness_7
-                                  : Icons.brightness_4,
-                          size: 20,
-                          color: theme.colorScheme.secondary,
-                        )),
-                  ),
-                ),
-                // 配置信息按钮
-                Container(
-                  margin: const EdgeInsets.only(right: 12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: TextButton(
-                    onPressed: () => Get.toNamed("/dc/config"),
-                    style: TextButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.all(6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Icon(
-                      Icons.settings_outlined,
-                      size: 20,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-                // 退出登录按钮
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.error.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: TextButton(
-                    onPressed: () async {
-                      // 显示退出登录确认对话框
-                      final confirmed = await DialogUtils.showConfirmDialog(
-                        context: context,
-                        title: '确认退出登录',
-                        content: '确定要退出当前登录吗？',
-                      );
-                      
-                      if (confirmed == true) {
-                        // 清除登录信息
-                        controller.config.value = null;
-                        controller.deleteDcConfig();
-                        DialogUtils.showSuccessSnackbar(
-                          '已退出登录',
-                          '您已成功退出登录',
-                        );
-                      }
-                    },
-                    style: TextButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.all(6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Icon(
-                      Icons.logout_outlined,
-                      size: 20,
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )
+            largeTitle: Text('Docker Copilot',
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 24,
+                    color: theme.appBarTheme.foregroundColor)),
+            trailing: Obx(() => _appBarActions()),
+          ),
         ],
         body: Obx(
           () {
-            return controller.config.value == null
+            return controller.config.value == null || !isLoginSuccess.value
                 ? Center(
                     child: Container(
-                      width: MediaQuery.of(context).size.width * 0.85,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: theme.cardColor,
-                        borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
                             color: theme.shadowColor.withOpacity(0.1),
@@ -251,7 +126,6 @@ class _DcMainScreenState extends State<DcMainScreen> {
                         ],
                       ),
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 顶部标题行
@@ -262,7 +136,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withOpacity(0.1),
+                                  color: theme.colorScheme.primary
+                                      .withOpacity(0.1),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
@@ -282,7 +157,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       style: TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.bold,
-                                        color: theme.textTheme.titleLarge?.color,
+                                        color:
+                                            theme.textTheme.titleLarge?.color,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -290,7 +166,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                       '请先配置 DC 服务器连接信息',
                                       style: TextStyle(
                                         fontSize: 15,
-                                        color: theme.textTheme.bodyMedium?.color,
+                                        color:
+                                            theme.textTheme.bodyMedium?.color,
                                       ),
                                     ),
                                   ],
@@ -394,8 +271,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
                               onPressed: () async {
                                 // 登录逻辑
                                 final host = _hostController.text.trim();
-                                final secretKey = _secretKeyController.text.trim();
-                                
+                                final secretKey =
+                                    _secretKeyController.text.trim();
+
                                 // 输入验证
                                 if (host.isEmpty) {
                                   DialogUtils.showErrorSnackbar(
@@ -404,7 +282,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                   );
                                   return;
                                 }
-                                
+
                                 if (secretKey.isEmpty) {
                                   DialogUtils.showErrorSnackbar(
                                     '输入错误',
@@ -412,15 +290,12 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                   );
                                   return;
                                 }
-                                
+
                                 // 使用现有的auth函数进行登录
                                 try {
                                   await controller.auth(host, secretKey);
                                   // 登录成功后刷新数据
-                                  await controller.getVersion();
-                                  await controller.getContainers();
-                                  await controller.getImageList();
-                                  await controller.getBackupList();
+                                  _reloadAllData(true);
                                 } catch (e) {
                                   DialogUtils.showErrorSnackbar(
                                     '登录失败',
@@ -444,42 +319,13 @@ class _DcMainScreenState extends State<DcMainScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          // 前往配置按钮
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: OutlinedButton(
-                              onPressed: () => Get.toNamed("/dc/config"),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: theme.colorScheme.primary,
-                                  width: 1.5,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Text(
-                                '前往配置',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
                   )
                 : RefreshIndicator(
                     onRefresh: () async {
-                      await controller.getVersion();
-                      await controller.getContainers();
-                      await controller.getImageList();
-                      await controller.getBackupList();
+                      _reloadAllData(true);
                     },
                     color: theme.colorScheme.primary,
                     child: SingleChildScrollView(
@@ -668,7 +514,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                         ),
                                         _InProgressViewType.images: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 4), // 调整内边距
+                                              horizontal: 8,
+                                              vertical: 4), // 调整内边距
                                           child: Icon(Icons.layers_outlined,
                                               size: 18, // 减小图标大小
                                               color: _selectedViewType ==
@@ -678,7 +525,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                         ),
                                         _InProgressViewType.backups: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 4), // 调整内边距
+                                              horizontal: 8,
+                                              vertical: 4), // 调整内边距
                                           child: Icon(Icons.timeline,
                                               size: 18, // 减小图标大小
                                               color: _selectedViewType ==
@@ -1407,5 +1255,139 @@ class _DcMainScreenState extends State<DcMainScreen> {
     } finally {
       EasyLoading.dismiss(); // 隐藏加载提示
     }
+  }
+
+  _appBarActions() {
+    final theme = Theme.of(context);
+    if (isLoginSuccess.value == false) {
+      return Container();
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 主题切换按钮
+        Container(
+          margin: const EdgeInsets.only(right: 12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.secondary.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: TextButton(
+            onPressed: () {
+              // 直接循环切换主题模式：系统 -> 亮色 -> 深色 -> 系统
+              ThemeMode nextMode;
+              if (themeController.themeMode.value == ThemeMode.system) {
+                nextMode = ThemeMode.light;
+              } else if (themeController.themeMode.value == ThemeMode.light) {
+                nextMode = ThemeMode.dark;
+              } else {
+                nextMode = ThemeMode.system;
+              }
+              themeController.changeThemeMode(nextMode);
+
+              // 显示切换提示
+              String modeName = '';
+              if (nextMode == ThemeMode.system) {
+                modeName = '跟随系统';
+              } else if (nextMode == ThemeMode.light) {
+                modeName = '亮色模式';
+              } else {
+                modeName = '深色模式';
+              }
+
+              DialogUtils.showSuccessSnackbar(
+                '已切换主题',
+                '当前主题：$modeName',
+              );
+            },
+            style: TextButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.all(6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Obx(() => Icon(
+                  // 根据当前主题模式显示对应图标
+                  themeController.themeMode.value == ThemeMode.system
+                      ? Icons.brightness_auto
+                      : themeController.themeMode.value == ThemeMode.light
+                          ? Icons.brightness_7
+                          : Icons.brightness_4,
+                  size: 20,
+                  color: theme.colorScheme.secondary,
+                )),
+          ),
+        ),
+
+        // 配置信息按钮
+        Container(
+          margin: const EdgeInsets.only(right: 12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: TextButton(
+            onPressed: () async {
+              final result = await Get.toNamed("/dc/config");
+              if (result != null && result['isLoginSuccess'] == true) {
+                _reloadAllData(true);
+              }
+            },
+            style: TextButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.all(6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Icon(
+              Icons.settings_outlined,
+              size: 20,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        // 退出登录按钮
+        Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.error.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: TextButton(
+            onPressed: () async {
+              // 显示退出登录确认对话框
+              final confirmed = await DialogUtils.showConfirmDialog(
+                context: context,
+                title: '确认退出登录',
+                content: '确定要退出当前登录吗？',
+              );
+
+              if (confirmed == true) {
+                // 清除登录信息
+                controller.config.value = null;
+                controller.deleteDcConfig();
+                DialogUtils.showSuccessSnackbar(
+                  '已退出登录',
+                  '您已成功退出登录',
+                );
+              }
+            },
+            style: TextButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.all(6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Icon(
+              Icons.logout_outlined,
+              size: 20,
+              color: theme.colorScheme.error,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
