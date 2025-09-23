@@ -344,7 +344,7 @@ class _BackupListItem extends StatelessWidget {
               label: '删除',
               onPressed: (context) {
                 showDelDialog(context, () {
-                  controller.deleteBackup(item);
+                  controller.deleteBackup(filename: item);
                 });
               },
               borderRadius:

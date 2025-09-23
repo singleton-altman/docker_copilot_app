@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:docker_copilot_app/controller/log.dart';
 import 'package:docker_copilot_app/model/dc_auth.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
@@ -48,16 +49,17 @@ class DcService {
       receiveTimeout: const Duration(seconds: 120),
       sendTimeout: const Duration(seconds: 60)))
     ..interceptors.add(LogInterceptor(requestBody: true, responseBody: true))
+    ..interceptors.add(Log())
     ..interceptors.add(_DcCookieInjector());
-  Future<DcResponse?> request(DcAction action,
+
+  Future<DcResponse?> coreRequest(String path,
       {String? info,
+      String? method,
       Map<String, dynamic>? queryParameters,
       Map<String, dynamic>? data,
       ValidateStatus? validateStatus,
       String? contentType = 'application/json'}) async {
     try {
-      final path = _path(action, info);
-      final method = _method(action);
       final response = await _dio.request(
         path,
         queryParameters: queryParameters,
@@ -67,6 +69,7 @@ class DcService {
             validateStatus: validateStatus,
             contentType: contentType),
       );
+      print('response: $response');
       // Check if response.data is null or not the expected format
       if (response.data is Map<String, dynamic>) {
         return DcResponse.fromJson(response.data);
@@ -92,6 +95,24 @@ class DcService {
       final error = e is DioException ? e : null;
       throw Exception(error?.response?.data['msg'] ?? e.toString());
     }
+  }
+
+  Future<DcResponse?> request(DcAction action,
+      {String? info,
+      Map<String, dynamic>? queryParameters,
+      Map<String, dynamic>? data,
+      ValidateStatus? validateStatus,
+      String? contentType = 'application/json'}) async {
+    final path = _path(action, info);
+    final method = _method(action);
+    return await coreRequest(
+      path,
+      method: method,
+      queryParameters: queryParameters,
+      data: data,
+      validateStatus: validateStatus,
+      contentType: contentType,
+    );
   }
 
   Future<DcAuth> login(String host, String secureKey) async {
@@ -183,10 +204,20 @@ class DcService {
     return (response?.data);
   }
 
-  Future<String> deleteBackup(String id) async {
+  Future<String> deleteBackupV1({required String id}) async {
     final response = await request(
       DcAction.deleteBackup,
       info: id,
+      validateStatus: (status) => status == 200,
+    );
+    return response?.msg ?? '删除成功';
+  }
+
+  Future<String> deleteBackupV2({required String filename}) async {
+    final response = await coreRequest(
+      'container/backups',
+      method: 'DELETE',
+      queryParameters: {'filename': filename},
       validateStatus: (status) => status == 200,
     );
     return response?.msg ?? '删除成功';

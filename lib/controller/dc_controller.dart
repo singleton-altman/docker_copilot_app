@@ -190,14 +190,14 @@ class DcController extends GetxService {
     return;
   }
 
-  deleteBackup(String id) async {
+  deleteBackup({required String filename}) async {
     EasyLoading.show();
     try {
-      await service.deleteBackup(id);
+      await service.deleteBackupV2(filename: filename);
       getBackupList();
-      EasyLoading.showSuccess('备份$id已删除');
+      EasyLoading.showSuccess('备份$filename已删除');
     } catch (e) {
-      EasyLoading.showError('备份$id删除失败: $e');
+      EasyLoading.showError('备份$filename删除失败: $e');
     }
     return;
   }

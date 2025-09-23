@@ -29,7 +29,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
   // 添加文本控制器作为类成员
   final _hostController = TextEditingController();
   final _secretKeyController = TextEditingController();
-
+  final secretKeyDisplay = false.obs;
   @override
   void initState() {
     super.initState();
@@ -204,6 +204,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                 fontSize: 15,
                                 color: theme.textTheme.bodyLarge?.color,
                               ),
+                              autocorrect: false,
                               decoration: InputDecoration(
                                 hintText: '例如: https://your-domain.com',
                                 hintStyle: TextStyle(
@@ -243,11 +244,12 @@ class _DcMainScreenState extends State<DcMainScreen> {
                             ),
                             child: TextField(
                               controller: _secretKeyController,
-                              obscureText: true,
+                              obscureText: secretKeyDisplay.value,
                               style: TextStyle(
                                 fontSize: 15,
                                 color: theme.textTheme.bodyLarge?.color,
                               ),
+                              autocorrect: false,
                               decoration: InputDecoration(
                                 hintText: '请输入安全密钥',
                                 hintStyle: TextStyle(
@@ -258,6 +260,18 @@ class _DcMainScreenState extends State<DcMainScreen> {
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 16,
+                                ),
+                                suffix: InkWell(
+                                  onTap: () {
+                                    secretKeyDisplay.value =
+                                        !secretKeyDisplay.value;
+                                  },
+                                  child: Icon(
+                                      secretKeyDisplay.value
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                      size: 20,
+                                      color: theme.colorScheme.primary),
                                 ),
                               ),
                             ),
