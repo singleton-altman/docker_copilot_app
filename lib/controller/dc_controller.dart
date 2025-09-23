@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:docker_copilot_app/controller/dc_service.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
@@ -113,10 +114,12 @@ class DcController extends GetxService {
     }
     EasyLoading.showSuccess('登录成功');
     service.cookie = result.jwt!;
-    await channel.invokeMethod("kReloadToken", {
-      "server": host,
-      "token": result.jwt,
-    });
+    if (Platform.isIOS) {
+      await channel.invokeMethod("kReloadToken", {
+        "server": host,
+        "token": result.jwt,
+      });
+    }
     return result;
   }
 
@@ -273,16 +276,14 @@ class DcController extends GetxService {
         task.content = result.detailMsg;
         task.isDone = result.isDone;
         updateTasks.refresh();
-        channel.invokeMethod(
-          "kUpdateProgress",
-          {
-            "id": task.id,
-            "progress": task.progress,
-            "content": task.content,
-            "isDone": task.isDone,
+        if (Platform.isIOS) {
+          await channel.invokeMethod("kUpdateProgress", {
             "name": task.containerName,
-          },
-        );
+            "content": task.content,
+            "progress": task.progress,
+            "isDone": task.isDone,
+          });
+        }
         if (task.isDone) {
           getContainers();
         }
@@ -298,6 +299,9 @@ class DcController extends GetxService {
   }
 
   Future<void> setLogoPath(String logoPath) async {
+    if (!Platform.isIOS) {
+      return;
+    }
     try {
       // 保存新的logo路径
       selectedLogoPath.value = logoPath;
