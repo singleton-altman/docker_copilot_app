@@ -35,6 +35,10 @@ target 'Runner' do
 end
 
 post_install do |installer|
+  # 修复 Xcode 26 兼容性问题：将项目格式版本从 70 降级到 56
+  installer.pods_project.root_object.attributes['objectVersion'] = '56'
+  installer.pods_project.root_object.attributes['compatibilityVersion'] = 'Xcode 15.0'
+  
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
   end

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -83,14 +83,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		87C4B8F92D34AFF800266904 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		87C4B8F92D34AFF800266904 /* Exceptions for "UpList" folder in "UpListExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 87C4B8DE2D34AFF600266904 /* UpListExtension */;
 		};
-		87C4B9EE2D36421300266904 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		87C4B9EE2D36421300266904 /* Exceptions for "UpList" folder in "Runner" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				UpListAttribute.swift,
@@ -100,7 +100,19 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		87C4B8E42D34AFF700266904 /* UpList */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (87C4B9EE2D36421300266904 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 87C4B8F92D34AFF800266904 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = UpList; sourceTree = "<group>"; };
+		87C4B8E42D34AFF700266904 /* UpList */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				87C4B9EE2D36421300266904 /* Exceptions for "UpList" folder in "Runner" target */,
+				87C4B8F92D34AFF800266904 /* Exceptions for "UpList" folder in "UpListExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = UpList;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -273,7 +285,7 @@
 				};
 			};
 			buildConfigurationList = 97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */;
-			compatibilityVersion = "Xcode 9.3";
+			compatibilityVersion = "Xcode 15.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -337,13 +349,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
