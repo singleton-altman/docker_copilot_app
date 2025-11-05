@@ -23,6 +23,10 @@ class _DcContainerScreenState extends State<DcContainerScreen>
   final Map<String, AnimationController> _controllers = {};
   final Map<String, Animation<double>> _animations = {};
 
+  // 搜索控制器
+  final TextEditingController _searchController = TextEditingController();
+  final RxString _searchQuery = ''.obs;
+
   @override
   void initState() {
     super.initState();
@@ -35,7 +39,27 @@ class _DcContainerScreenState extends State<DcContainerScreen>
     for (var controller in _controllers.values) {
       controller.dispose();
     }
+    // 释放搜索控制器
+    _searchController.dispose();
     super.dispose();
+  }
+
+  // 过滤容器列表
+  List<DcContainerListModel> _filterContainers(
+    List<DcContainerListModel> containers,
+    String query,
+  ) {
+    if (query.isEmpty) {
+      return containers;
+    }
+    final lowerQuery = query.toLowerCase();
+    return containers.where((container) {
+      return container.name.toLowerCase().contains(lowerQuery) ||
+          container.id.toLowerCase().contains(lowerQuery) ||
+          container.usingImage.toLowerCase().contains(lowerQuery) ||
+          container.createImage.toLowerCase().contains(lowerQuery) ||
+          container.status.toLowerCase().contains(lowerQuery);
+    }).toList();
   }
 
   // 构建信息行
@@ -340,12 +364,82 @@ class _DcContainerScreenState extends State<DcContainerScreen>
           )
         ],
         body: Obx(
-          () => RefreshIndicator(
-            onRefresh: () => controller.getContainers(),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
+          () {
+            final filteredContainers = _filterContainers(
+              controller.containers,
+              _searchQuery.value,
+            );
+            return RefreshIndicator(
+              onRefresh: () => controller.getContainers(),
               child: CustomScrollView(
                 slivers: [
+                  // 搜索框
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: theme.cardColor,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: theme.shadowColor.withOpacity(0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Obx(
+                          () => TextField(
+                            controller: _searchController,
+                            onChanged: (value) {
+                              _searchQuery.value = value;
+                            },
+                            decoration: InputDecoration(
+                              hintText: '搜索容器名称、ID、镜像...',
+                              hintStyle: TextStyle(
+                                color: theme.textTheme.bodyMedium?.color
+                                    ?.withOpacity(0.5),
+                                fontSize: 15,
+                              ),
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: theme.textTheme.bodyMedium?.color
+                                    ?.withOpacity(0.6),
+                              ),
+                              suffixIcon: _searchQuery.value.isNotEmpty
+                                  ? IconButton(
+                                      icon: Icon(
+                                        Icons.clear,
+                                        color: theme.textTheme.bodyMedium?.color
+                                            ?.withOpacity(0.6),
+                                      ),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        _searchQuery.value = '';
+                                      },
+                                    )
+                                  : null,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide.none,
+                              ),
+                              filled: true,
+                              fillColor: theme.cardColor,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 16,
+                              ),
+                            ),
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: theme.textTheme.bodyLarge?.color,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   if (controller.containers.isEmpty)
                     SliverFillRemaining(
                       child: Center(
@@ -386,27 +480,70 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                         ),
                       ),
                     )
+                  else if (filteredContainers.isEmpty)
+                    SliverFillRemaining(
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color:
+                                    theme.colorScheme.primary.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.search_off_outlined,
+                                size: 60,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              '未找到匹配的容器',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: theme.textTheme.titleLarge?.color,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              '请尝试其他搜索关键词',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: theme.textTheme.bodyMedium?.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
                   else
-                    ...controller.containers.map(
+                    ...filteredContainers.map(
                       (item) => SliverToBoxAdapter(
-                        child: InkWell(
-                          focusColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          hoverColor: Colors.transparent,
-                          splashColor: Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () => showDetailBottomSheet(context, item),
-                          child: ClipRRect(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: InkWell(
+                            focusColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
+                            hoverColor: Colors.transparent,
+                            splashColor: Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
-                            child: _item(item),
+                            onTap: () => showDetailBottomSheet(context, item),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: _item(item),
+                            ),
                           ),
                         ),
                       ),
                     ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
