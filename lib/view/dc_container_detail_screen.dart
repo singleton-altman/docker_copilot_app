@@ -8,10 +8,9 @@ import 'package:docker_copilot_app/utils/dialog_utils.dart';
 // 静态方法用于显示底部弹出窗口
 Future<void> showDetailBottomSheet(
     BuildContext context, DcContainerListModel container) {
-  return showCupertinoSheet(
+  return showModalBottomSheet(
     context: context,
-    pageBuilder: (context) =>
-        DcContainerDetailBottomSheet(container: container),
+    builder: (context) => DcContainerDetailBottomSheet(container: container),
   );
 }
 
