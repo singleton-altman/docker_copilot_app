@@ -1,6 +1,4 @@
-import 'package:docker_copilot_app/controller/app_controller.dart';
 import 'package:docker_copilot_app/routes.dart';
-import 'package:docker_copilot_app/test_screen.dart';
 import 'package:docker_copilot_app/themes.dart';
 import 'package:docker_copilot_app/utils/shared_preferences.dart';
 import 'package:docker_copilot_app/view/welcome.dart';
@@ -9,10 +7,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'; // Add this l
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // Import ThemeController
-
-Future<void> setupSharedPreferences() async {
-  appPreferences = await SharedPreferences.getInstance();
-}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

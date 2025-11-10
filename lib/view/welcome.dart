@@ -1,9 +1,10 @@
+import 'dart:io';
+
 import 'package:docker_copilot_app/controller/app_controller.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'dart:async';
 
 class Welcome extends StatefulWidget {
   const Welcome({super.key});
@@ -25,16 +26,17 @@ class _WelcomeState extends State<Welcome> {
   autoLogin() async {
     try {
       final result = await dcController.start();
-      if (result) {
-        Get.offAndToNamed('/dc/main', arguments: {'isLoginSuccess': true});
+      final msg = result ? '自动登录成功' : '自动登录失败';
+      final arguments = {'isLoginSuccess': result ? true : false};
+      Get.snackbar('提示', '$msg，跳转中...');
+      if (Platform.isIOS || Platform.isAndroid) {
+        Get.offAndToNamed('/dc/main', arguments: arguments);
       } else {
-        Get.offAndToNamed('/dc/main', arguments: {'isLoginSuccess': false});
+        Get.toNamed('/dc/main', arguments: arguments);
       }
     } catch (e) {
       Get.snackbar('错误', '自动登录失败 $e');
-      Timer(const Duration(seconds: 2), () {
-        Get.offAndToNamed('/dc/main', arguments: {'isLoginSuccess': false});
-      });
+      Get.offAndToNamed('/dc/main', arguments: {'isLoginSuccess': false});
     }
   }
 
@@ -56,7 +58,6 @@ class _WelcomeState extends State<Welcome> {
                   height: 120,
                 )),
             const SizedBox(height: 24),
-            const CupertinoActivityIndicator(),
             const SizedBox(height: 24),
             const Text(
               'Docker Copilot',
@@ -65,6 +66,19 @@ class _WelcomeState extends State<Welcome> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            Obx(() {
+              if (dcController.isLoginSuccess.value) {
+                return TextButton(
+                  onPressed: () {
+                    Get.toNamed('/dc/main',
+                        arguments: {'isLoginSuccess': true});
+                  },
+                  child: const Text('自动登录成功, 点击跳转'),
+                );
+              } else {
+                return const CupertinoActivityIndicator();
+              }
+            }),
           ],
         ),
       ),

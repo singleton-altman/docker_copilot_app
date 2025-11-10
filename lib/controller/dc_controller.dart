@@ -31,7 +31,7 @@ class DcController extends GetxService {
 
   final updateTasks = <DcUpdateModel>[].obs;
 
-  final selectedLogoPath = 'assets/logo/icon/DockerCopilotlogo.png'.obs;
+  final selectedLogoPath = 'assets/images/icon-1024.png'.obs;
 
   Timer? progressTimer;
 
@@ -41,6 +41,9 @@ class DcController extends GetxService {
   final msUpdateAlertSwitch = false.obs;
 
   final channel = const MethodChannel('com.mediasaber.dockerCopilot/native');
+
+  final isLoginSuccess = false.obs;
+
   @override
   onReady() {
     super.onReady();
@@ -89,6 +92,7 @@ class DcController extends GetxService {
   Future<DcConfig?> getDcConfig() async {
     final host = appPreferences.getString(DcController.hostKey);
     final securityKey = appPreferences.getString(DcController.securityKey);
+    log.d("appPreferences=$appPreferences, host=$host, password=$securityKey");
     if (host == null || securityKey == null) {
       return null;
     } else {
@@ -104,13 +108,11 @@ class DcController extends GetxService {
     if (result.jwt == null) {
       throw Exception('登录失败');
     }
-    if (!autoLogin) {
-      final info = DcConfig(host: host, securityKey: securityKey);
-      config.value = info;
-      appPreferences.setString(DcController.hostKey, host);
-      appPreferences.setString(DcController.securityKey, securityKey);
-    }
-    EasyLoading.showSuccess('登录成功');
+    final info = DcConfig(host: host, securityKey: securityKey);
+    config.value = info;
+    appPreferences.setString(DcController.hostKey, host);
+    appPreferences.setString(DcController.securityKey, securityKey);
+    isLoginSuccess.value = true;
     service.cookie = result.jwt!;
     if (Platform.isIOS) {
       await channel.invokeMethod("kReloadToken", {
@@ -124,6 +126,8 @@ class DcController extends GetxService {
   deleteDcConfig() async {
     appPreferences.remove(DcController.hostKey);
     appPreferences.remove(DcController.securityKey);
+    isLoginSuccess.value = false;
+    config.value = null;
   }
 
   getVersion() async {

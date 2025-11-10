@@ -22,6 +22,13 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
   late final _securityKeyController =
       TextEditingController(text: controller.config.value?.securityKey);
 
+  @override
+  initState() {
+    super.initState();
+    _hostController.text = controller.config.value?.host ?? '';
+    _securityKeyController.text = controller.config.value?.securityKey ?? '';
+  }
+
   _done() async {
     if (_hostController.text.isEmpty) {
       DialogUtils.showErrorSnackbar('错误', '服务器地址不能为空');

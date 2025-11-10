@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'dart:async';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
-import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
 import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
 import 'package:docker_copilot_app/controller/theme_controller.dart'; // 导入主题控制器
@@ -84,9 +83,494 @@ class _DcMainScreenState extends State<DcMainScreen> {
     }
   }
 
-  _gotoLogin() {
-    // 移除了跳转到登录页面的逻辑
-    // Get.toNamed("/dc/login");
+  Widget _buildLoginSection() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          boxShadow: [
+            BoxShadow(
+              color: theme.shadowColor.withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 顶部标题行
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 左上角图标
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.settings_outlined,
+                    size: 32,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                // 右侧文字信息
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '需要配置 DC 连接',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: theme.textTheme.titleLarge?.color,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '请先配置 DC 服务器连接信息',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: theme.textTheme.bodyMedium?.color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            // 服务器地址输入框
+            Text(
+              '服务器地址',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: theme.textTheme.titleMedium?.color,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? theme.cardColor.withOpacity(0.8)
+                    : const Color(0xFFF5F7FA),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark ? Colors.transparent : const Color(0xFFE5E9F2),
+                ),
+              ),
+              child: TextField(
+                controller: _hostController,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+                autocorrect: false,
+                decoration: InputDecoration(
+                  hintText: '例如: https://your-domain.com',
+                  hintStyle: TextStyle(
+                    color: theme.hintColor,
+                    fontSize: 15,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // 安全密钥输入框
+            Text(
+              '安全密钥',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: theme.textTheme.titleMedium?.color,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? theme.cardColor.withOpacity(0.8)
+                    : const Color(0xFFF5F7FA),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark ? Colors.transparent : const Color(0xFFE5E9F2),
+                ),
+              ),
+              child: TextField(
+                controller: _secretKeyController,
+                obscureText: secretKeyDisplay.value,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+                autocorrect: false,
+                decoration: InputDecoration(
+                  hintText: '请输入安全密钥',
+                  hintStyle: TextStyle(
+                    color: theme.hintColor,
+                    fontSize: 15,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  suffix: InkWell(
+                    onTap: () {
+                      secretKeyDisplay.value = !secretKeyDisplay.value;
+                    },
+                    child: Icon(
+                        secretKeyDisplay.value
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 20,
+                        color: theme.colorScheme.primary),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            // 登录按钮
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () async {
+                  // 登录逻辑
+                  final host = _hostController.text.trim();
+                  final secretKey = _secretKeyController.text.trim();
+
+                  // 输入验证
+                  if (host.isEmpty) {
+                    DialogUtils.showErrorSnackbar(
+                      '输入错误',
+                      '请输入服务器地址',
+                    );
+                    return;
+                  }
+
+                  if (secretKey.isEmpty) {
+                    DialogUtils.showErrorSnackbar(
+                      '输入错误',
+                      '请输入安全密钥',
+                    );
+                    return;
+                  }
+
+                  // 使用现有的auth函数进行登录
+                  try {
+                    await controller.auth(host, secretKey);
+                    // 登录成功后刷新数据
+                    _reloadAllData(true);
+                  } catch (e) {
+                    DialogUtils.showErrorSnackbar(
+                      '登录失败',
+                      e.toString(),
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  '登录',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMainSection() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return RefreshIndicator(
+      onRefresh: () async {
+        _reloadAllData(true);
+      },
+      color: theme.colorScheme.primary,
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.only(
+            left: 20.0, right: 20.0, top: 20.0, bottom: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 容器、镜像和备份卡片行
+            Column(
+              children: [
+                // 第一行：容器和镜像卡片
+                Row(
+                  children: [
+                    // 容器卡片
+                    Expanded(
+                      child: _buildStatCard(
+                        title: '容器',
+                        icon: Icons.inventory_2_outlined,
+                        stats: [
+                          _buildStat('运行中',
+                              '${controller.containers.where((container) => container.status == "running").length}'),
+                          // 修改"异常"为"已停止"，统计状态不是 running 的容器
+                          _buildStat('已停止',
+                              '${controller.containers.where((container) => container.status != "running").length}'),
+                          // 修改"未使用"为"待更新
+                          _buildStat('待更新',
+                              '${controller.containers.where((container) => container.haveUpdate).length}'),
+                        ],
+                        onTap: () => Get.toNamed('/dc/container'),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    // 镜像卡片
+                    Expanded(
+                      child: _buildStatCard(
+                        title: '镜像',
+                        icon: Icons.layers_outlined,
+                        stats: [
+                          _buildStat('运行中',
+                              '${controller.imageList.where((image) => image.inUsed).length}'),
+                          // 移除异常计数
+                          _buildStat('未使用',
+                              '${controller.imageList.where((image) => !image.inUsed).length}'),
+                        ],
+                        onTap: () => Get.toNamed('/dc/image'),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                // 第二行：备份卡片
+                _buildStatCard(
+                  title: '备份',
+                  icon: Icons.backup_outlined,
+                  stats: [
+                    _buildStat('总数', '${controller.backupList.length}'),
+                    _buildStat(
+                        '最近', controller.backupList.isNotEmpty ? '有' : '无'),
+                    // 竖向排列显示 json 和 yaml 数量
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Json：',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                            ),
+                            Text(
+                              '${controller.backupList.where((item) => item.toLowerCase().endsWith('.json')).length}',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Yaml：',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                            ),
+                            Text(
+                              '${controller.backupList.where((item) => item.toLowerCase().endsWith('.yaml') || item.toLowerCase().endsWith('.yml')).length}',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                  onTap: () => Get.toNamed('/dc/backup'),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 32),
+
+            // 进行中标题、切换按钮和刷新按钮
+            Padding(
+              padding: const EdgeInsets.only(
+                  left: 0, right: 0, top: 0, bottom: 12), // Adjusted padding
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // 标题栏 (保持原有样式)
+                  Container(
+                    margin: EdgeInsets.zero,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 5,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          _getViewTitle(), // 使用动态标题
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: theme.textTheme.titleLarge?.color,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  //const Spacer(), // Removed Spacer to keep buttons together
+                  Row(
+                    children: [
+                      // 使用 CupertinoSlidingSegmentedControl 替代
+                      CupertinoSlidingSegmentedControl<_InProgressViewType>(
+                        children: {
+                          _InProgressViewType.containers: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4), // 调整内边距，使其更小
+                            child: Icon(Icons.inventory_2_outlined,
+                                size: 18, // 减小图标大小
+                                color: _selectedViewType ==
+                                        _InProgressViewType.containers
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.iconTheme.color),
+                          ),
+                          _InProgressViewType.images: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4), // 调整内边距
+                            child: Icon(Icons.layers_outlined,
+                                size: 18, // 减小图标大小
+                                color: _selectedViewType ==
+                                        _InProgressViewType.images
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.iconTheme.color),
+                          ),
+                          _InProgressViewType.backups: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4), // 调整内边距
+                            child: Icon(Icons.timeline,
+                                size: 18, // 减小图标大小
+                                color: _selectedViewType ==
+                                        _InProgressViewType.backups
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.iconTheme.color),
+                          ),
+                        },
+                        groupValue: _selectedViewType,
+                        onValueChanged: (newValue) {
+                          if (newValue == null) return; // 处理 null 情况
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) {
+                              setState(() {
+                                _selectedViewType = newValue;
+                                _refreshData();
+                              });
+                            }
+                          });
+                        },
+                        backgroundColor: isDark
+                            ? theme.cardColor
+                            : Colors.grey.shade200, // 调整背景色
+                        thumbColor: theme.colorScheme.primary, // 滑块颜色
+                        padding: const EdgeInsets.all(4), // 减小整体内边距
+                      ),
+                      const SizedBox(width: 12),
+                      // 调整刷新按钮样式
+                      Container(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12), // 统一圆角
+                        ),
+                        child: CupertinoButton(
+                          // 使用 CupertinoButton
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6), // 调整内边距
+                          minSize: 0,
+                          onPressed: _refreshData,
+                          child: Icon(
+                            Icons.refresh,
+                            size: 22,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+            // 根据选择的视图类型显示不同的列表
+            Obx(() {
+              switch (_selectedViewType) {
+                case _InProgressViewType.containers:
+                  return _buildContainerListView(controller);
+                case _InProgressViewType.images:
+                  return _buildImageListView(controller);
+                case _InProgressViewType.backups:
+                  return _buildBackupListView(controller);
+              }
+            }),
+            // 版本信息
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  'Docker Copilot ${controller.version.value?.version ?? ''}',
+                  style: TextStyle(
+                      color: theme.textTheme.bodySmall?.color,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -113,522 +597,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
         body: Obx(
           () {
             return controller.config.value == null || !isLoginSuccess.value
-                ? Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.shadowColor.withOpacity(0.1),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 顶部标题行
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // 左上角图标
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary
-                                      .withOpacity(0.1),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.settings_outlined,
-                                  size: 32,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              // 右侧文字信息
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '需要配置 DC 连接',
-                                      style: TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
-                                        color:
-                                            theme.textTheme.titleLarge?.color,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      '请先配置 DC 服务器连接信息',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        color:
-                                            theme.textTheme.bodyMedium?.color,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                          // 服务器地址输入框
-                          Text(
-                            '服务器地址',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                              color: theme.textTheme.titleMedium?.color,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? theme.cardColor.withOpacity(0.8)
-                                  : const Color(0xFFF5F7FA),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isDark
-                                    ? Colors.transparent
-                                    : const Color(0xFFE5E9F2),
-                              ),
-                            ),
-                            child: TextField(
-                              controller: _hostController,
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: theme.textTheme.bodyLarge?.color,
-                              ),
-                              autocorrect: false,
-                              decoration: InputDecoration(
-                                hintText: '例如: https://your-domain.com',
-                                hintStyle: TextStyle(
-                                  color: theme.hintColor,
-                                  fontSize: 15,
-                                ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          // 安全密钥输入框
-                          Text(
-                            '安全密钥',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                              color: theme.textTheme.titleMedium?.color,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? theme.cardColor.withOpacity(0.8)
-                                  : const Color(0xFFF5F7FA),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isDark
-                                    ? Colors.transparent
-                                    : const Color(0xFFE5E9F2),
-                              ),
-                            ),
-                            child: TextField(
-                              controller: _secretKeyController,
-                              obscureText: secretKeyDisplay.value,
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: theme.textTheme.bodyLarge?.color,
-                              ),
-                              autocorrect: false,
-                              decoration: InputDecoration(
-                                hintText: '请输入安全密钥',
-                                hintStyle: TextStyle(
-                                  color: theme.hintColor,
-                                  fontSize: 15,
-                                ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
-                                ),
-                                suffix: InkWell(
-                                  onTap: () {
-                                    secretKeyDisplay.value =
-                                        !secretKeyDisplay.value;
-                                  },
-                                  child: Icon(
-                                      secretKeyDisplay.value
-                                          ? Icons.visibility_off
-                                          : Icons.visibility,
-                                      size: 20,
-                                      color: theme.colorScheme.primary),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          // 登录按钮
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: ElevatedButton(
-                              onPressed: () async {
-                                // 登录逻辑
-                                final host = _hostController.text.trim();
-                                final secretKey =
-                                    _secretKeyController.text.trim();
-
-                                // 输入验证
-                                if (host.isEmpty) {
-                                  DialogUtils.showErrorSnackbar(
-                                    '输入错误',
-                                    '请输入服务器地址',
-                                  );
-                                  return;
-                                }
-
-                                if (secretKey.isEmpty) {
-                                  DialogUtils.showErrorSnackbar(
-                                    '输入错误',
-                                    '请输入安全密钥',
-                                  );
-                                  return;
-                                }
-
-                                // 使用现有的auth函数进行登录
-                                try {
-                                  await controller.auth(host, secretKey);
-                                  // 登录成功后刷新数据
-                                  _reloadAllData(true);
-                                } catch (e) {
-                                  DialogUtils.showErrorSnackbar(
-                                    '登录失败',
-                                    e.toString(),
-                                  );
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: theme.colorScheme.onPrimary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: const Text(
-                                '登录',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : RefreshIndicator(
-                    onRefresh: () async {
-                      _reloadAllData(true);
-                    },
-                    color: theme.colorScheme.primary,
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.only(
-                          left: 20.0, right: 20.0, top: 20.0, bottom: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 容器、镜像和备份卡片行
-                          Column(
-                            children: [
-                              // 第一行：容器和镜像卡片
-                              Row(
-                                children: [
-                                  // 容器卡片
-                                  Expanded(
-                                    child: _buildStatCard(
-                                      title: '容器',
-                                      icon: Icons.inventory_2_outlined,
-                                      stats: [
-                                        _buildStat('运行中',
-                                            '${controller.containers.where((container) => container.status == "running").length}'),
-                                        // 修改"异常"为"已停止"，统计状态不是 running 的容器
-                                        _buildStat('已停止',
-                                            '${controller.containers.where((container) => container.status != "running").length}'),
-                                        // 修改"未使用"为"待更新
-                                        _buildStat('待更新',
-                                            '${controller.containers.where((container) => container.haveUpdate).length}'),
-                                      ],
-                                      onTap: () => Get.toNamed('/dc/container'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 20),
-                                  // 镜像卡片
-                                  Expanded(
-                                    child: _buildStatCard(
-                                      title: '镜像',
-                                      icon: Icons.layers_outlined,
-                                      stats: [
-                                        _buildStat('运行中',
-                                            '${controller.imageList.where((image) => image.inUsed).length}'),
-                                        // 移除异常计数
-                                        _buildStat('未使用',
-                                            '${controller.imageList.where((image) => !image.inUsed).length}'),
-                                      ],
-                                      onTap: () => Get.toNamed('/dc/image'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 20),
-
-                              // 第二行：备份卡片
-                              _buildStatCard(
-                                title: '备份',
-                                icon: Icons.backup_outlined,
-                                stats: [
-                                  _buildStat(
-                                      '总数', '${controller.backupList.length}'),
-                                  _buildStat(
-                                      '最近',
-                                      controller.backupList.isNotEmpty
-                                          ? '有'
-                                          : '无'),
-                                  // 竖向排列显示 json 和 yaml 数量
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            'Json：',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                              color: theme
-                                                  .textTheme.bodySmall?.color,
-                                            ),
-                                          ),
-                                          Text(
-                                            '${controller.backupList.where((item) => item.toLowerCase().endsWith('.json')).length}',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                              color: theme
-                                                  .textTheme.bodySmall?.color,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            'Yaml：',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                              color: theme
-                                                  .textTheme.bodySmall?.color,
-                                            ),
-                                          ),
-                                          Text(
-                                            '${controller.backupList.where((item) => item.toLowerCase().endsWith('.yaml') || item.toLowerCase().endsWith('.yml')).length}',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                              color: theme
-                                                  .textTheme.bodySmall?.color,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                                onTap: () => Get.toNamed('/dc/backup'),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 32),
-
-                          // 进行中标题、切换按钮和刷新按钮
-                          Padding(
-                            padding: const EdgeInsets.only(
-                                left: 0,
-                                right: 0,
-                                top: 0,
-                                bottom: 12), // Adjusted padding
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                // 标题栏 (保持原有样式)
-                                Container(
-                                  margin: EdgeInsets.zero,
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 5,
-                                        height: 24,
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.primary,
-                                          borderRadius:
-                                              BorderRadius.circular(3),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        _getViewTitle(), // 使用动态标题
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                              theme.textTheme.titleLarge?.color,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                //const Spacer(), // Removed Spacer to keep buttons together
-                                Row(
-                                  children: [
-                                    // 使用 CupertinoSlidingSegmentedControl 替代
-                                    CupertinoSlidingSegmentedControl<
-                                        _InProgressViewType>(
-                                      children: {
-                                        _InProgressViewType.containers: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4), // 调整内边距，使其更小
-                                          child: Icon(
-                                              Icons.inventory_2_outlined,
-                                              size: 18, // 减小图标大小
-                                              color: _selectedViewType ==
-                                                      _InProgressViewType
-                                                          .containers
-                                                  ? theme.colorScheme.onPrimary
-                                                  : theme.iconTheme.color),
-                                        ),
-                                        _InProgressViewType.images: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4), // 调整内边距
-                                          child: Icon(Icons.layers_outlined,
-                                              size: 18, // 减小图标大小
-                                              color: _selectedViewType ==
-                                                      _InProgressViewType.images
-                                                  ? theme.colorScheme.onPrimary
-                                                  : theme.iconTheme.color),
-                                        ),
-                                        _InProgressViewType.backups: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4), // 调整内边距
-                                          child: Icon(Icons.timeline,
-                                              size: 18, // 减小图标大小
-                                              color: _selectedViewType ==
-                                                      _InProgressViewType
-                                                          .backups
-                                                  ? theme.colorScheme.onPrimary
-                                                  : theme.iconTheme.color),
-                                        ),
-                                      },
-                                      groupValue: _selectedViewType,
-                                      onValueChanged: (newValue) {
-                                        if (newValue == null)
-                                          return; // 处理 null 情况
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback((_) {
-                                          if (mounted) {
-                                            setState(() {
-                                              _selectedViewType = newValue;
-                                              _refreshData();
-                                            });
-                                          }
-                                        });
-                                      },
-                                      backgroundColor: isDark
-                                          ? theme.cardColor
-                                          : Colors.grey.shade200, // 调整背景色
-                                      thumbColor:
-                                          theme.colorScheme.primary, // 滑块颜色
-                                      padding:
-                                          const EdgeInsets.all(4), // 减小整体内边距
-                                    ),
-                                    const SizedBox(width: 12),
-                                    // 调整刷新按钮样式
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary
-                                            .withOpacity(0.15),
-                                        borderRadius:
-                                            BorderRadius.circular(12), // 统一圆角
-                                      ),
-                                      child: CupertinoButton(
-                                        // 使用 CupertinoButton
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 6), // 调整内边距
-                                        minSize: 0,
-                                        onPressed: _refreshData,
-                                        child: Icon(
-                                          Icons.refresh,
-                                          size: 22,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
-                          // 根据选择的视图类型显示不同的列表
-                          Obx(() {
-                            switch (_selectedViewType) {
-                              case _InProgressViewType.containers:
-                                return _buildContainerListView(controller);
-                              case _InProgressViewType.images:
-                                return _buildImageListView(controller);
-                              case _InProgressViewType.backups:
-                                return _buildBackupListView(controller);
-                            }
-                          }),
-                          // 版本信息
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: Text(
-                                'Docker Copilot ${controller.version.value?.version ?? ''}',
-                                style: TextStyle(
-                                    color: theme.textTheme.bodySmall?.color,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
+                ? _buildLoginSection()
+                : _buildMainSection();
           },
         ),
       ),
