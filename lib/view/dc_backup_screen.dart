@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class DcBackupScreen extends StatefulWidget {
   const DcBackupScreen({super.key});
@@ -14,7 +13,7 @@ class DcBackupScreen extends StatefulWidget {
 }
 
 class _DcBackupScreenState extends State<DcBackupScreen> {
-  final controller = Get.put(DcController());
+  final controller = Get.find<DcController>();
   bool _isTimelineView = false; // State variable for view mode
 
   @override

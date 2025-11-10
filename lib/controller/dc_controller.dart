@@ -31,8 +31,6 @@ class DcController extends GetxService {
 
   final updateTasks = <DcUpdateModel>[].obs;
 
-  final selectedLogoPath = 'assets/images/icon-1024.png'.obs;
-
   Timer? progressTimer;
 
   bool get containerHaveUpdate =>
@@ -58,29 +56,16 @@ class DcController extends GetxService {
     getTasksProgress();
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    // 加载 logo 选择
-    final logo = appPreferences.getString(logoKey);
-    if (logo != null) {
-      selectedLogoPath.value = logo;
-    }
-  }
-
-  Future<bool> start() async {
-    final info = await getDcConfig();
+  Future<bool> start(DcConfig? config) async {
+    final info = config ?? await getDcConfig();
     if (info == null) {
       return false;
     }
-    config.value = info;
     final auth = await this.auth(info.host, info.securityKey, autoLogin: true);
     if (auth == null) {
       return false;
     }
     await getVersion();
-    msUpdateAlertSwitch.value =
-        appPreferences.getBool('key_ms_update_alert') ?? false;
     return true;
   }
 
@@ -110,8 +95,10 @@ class DcController extends GetxService {
     }
     final info = DcConfig(host: host, securityKey: securityKey);
     config.value = info;
-    appPreferences.setString(DcController.hostKey, host);
-    appPreferences.setString(DcController.securityKey, securityKey);
+    if (!autoLogin) {
+      appPreferences.setString(DcController.hostKey, host);
+      appPreferences.setString(DcController.securityKey, securityKey);
+    }
     isLoginSuccess.value = true;
     service.cookie = result.jwt!;
     if (Platform.isIOS) {
@@ -325,7 +312,6 @@ class DcController extends GetxService {
     }
     try {
       // 保存新的logo路径
-      selectedLogoPath.value = logoPath;
       appPreferences.setString(logoKey, logoPath);
 
       // 确定要切换的图标名称

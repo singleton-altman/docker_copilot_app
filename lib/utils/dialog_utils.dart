@@ -4,18 +4,15 @@ import 'package:get/get.dart';
 
 class DialogUtils {
   /// 统一的 Snackbar 样式
-  static void showSnackbar({
-    required String title,
-    required String message,
-    Color? backgroundColor,
-    Color? colorText,
-    Duration duration = const Duration(seconds: 2),
-    SnackPosition position = SnackPosition.bottom,
-  }) {
+  static void showSnackbar(
+      {required String title,
+      required String message,
+      Color? backgroundColor,
+      Color? colorText,
+      Duration duration = const Duration(seconds: 2)}) {
     Get.snackbar(
       title,
       message,
-      snackPosition: position,
       backgroundColor: backgroundColor ?? Colors.blue.shade700.withOpacity(0.9),
       colorText: colorText ?? Colors.white,
       margin: const EdgeInsets.all(16),

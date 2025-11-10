@@ -8,9 +8,15 @@ import 'package:docker_copilot_app/view/dc_backup_screen.dart';
 import 'package:docker_copilot_app/view/dc_update_progress_screen.dart';
 
 final routes = [
-  GetPage(name: '/', page: () => const Welcome()),
+  GetPage(name: '/', page: () => const DcMainScreen()),
   // dc
-  GetPage(name: '/dc/main', page: () => const DcMainScreen()),
+  GetPage(
+    name: '/dc/main',
+    page: () => const DcMainScreen(),
+    canPop: false,
+    popGesture: false,
+    preventDuplicates: true,
+  ),
   GetPage(name: '/dc/container', page: () => const DcContainerScreen()),
   GetPage(name: '/dc/image', page: () => const DcImageScreen()),
   GetPage(name: '/dc/config', page: () => const DcConfigScreen()),

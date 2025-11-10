@@ -29,8 +29,8 @@ void main() async {
     themeMode: themeMode, // 使用主题控制器的值
     title: 'Docker Copilot',
     getPages: routes,
-    home: const Welcome(),
     builder: EasyLoading.init(),
+    home: const Welcome(),
     // Add localization support
     localizationsDelegates: const [
       GlobalMaterialLocalizations.delegate,
