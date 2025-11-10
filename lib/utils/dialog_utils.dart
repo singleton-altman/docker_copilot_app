@@ -10,7 +10,7 @@ class DialogUtils {
     Color? backgroundColor,
     Color? colorText,
     Duration duration = const Duration(seconds: 2),
-    SnackPosition position = SnackPosition.BOTTOM,
+    SnackPosition position = SnackPosition.bottom,
   }) {
     Get.snackbar(
       title,

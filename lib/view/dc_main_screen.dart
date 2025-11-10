@@ -8,6 +8,7 @@ import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
 import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
 import 'package:docker_copilot_app/controller/theme_controller.dart'; // 导入主题控制器
+
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
 
@@ -19,7 +20,7 @@ enum _InProgressViewType { containers, images, backups }
 
 class _DcMainScreenState extends State<DcMainScreen> {
   final controller = Get.put(DcController());
-  final themeController = Get.find<ThemeController>();
+  final themeController = Get.put(ThemeController());
 
   final isLoginSuccess = false.obs;
   Timer? _refreshTimer;

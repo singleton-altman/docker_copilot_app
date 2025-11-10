@@ -10,11 +10,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.6
-  get: ^4.6.6
+  get:
+    git:
+      url: 'https://gitcode.com/openharmony-sig/fluttertpc_get.git'
+      ref: br_4.7.2_ohos
   freezed_annotation: ^2.4.4
   json_annotation: ^4.9.0
   flutter_easyloading: ^3.0.5
-  hive_flutter: ^1.1.0
+  shared_preferences: ^2.5.3
   flutter_slidable: ^3.1.2
   flutter_keyboard_visibility: ^6.0.0
   logger: ^2.5.0
@@ -51,3 +54,14 @@ flutter_launcher_icons:
       image_path: assets/logo/icon/DockerCopilotlogo.png
       adaptive_icon_background: '#FFFFFF'
       adaptive_icon_foreground: assets/logo/icon/DockerCopilotlogo.png
+dependency_overrides:
+  path_provider:
+    git:
+      url: 'https://gitcode.com/openharmony-tpc/flutter_packages.git'
+      ref: br_path_provider-v2.1.5_ohos
+      path: packages/path_provider/path_provider
+  shared_preferences:
+    git:
+      url: 'https://gitcode.com/openharmony-tpc/flutter_packages.git'
+      ref: br_shared_preferences-v2.5.3_ohos
+      path: packages/shared_preferences/shared_preferences

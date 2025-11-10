@@ -1,6 +1,20 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001AA13ACBB3A7BD769D7CEBDC8B1AE42B544BF5704EDDB9B214963ABF57A16EB06B95B2F66B21BD",
+          "profile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p12",
+          "storePassword": "0000001AC9D0CCA29E82359246F8AF2957AE1737299F22467FD545D1A4D3222B450E47B5168CF8EDF870"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",

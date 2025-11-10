@@ -1,3 +1,4 @@
+import 'package:docker_copilot_app/controller/app_controller.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +14,8 @@ class Welcome extends StatefulWidget {
 
 class _WelcomeState extends State<Welcome> {
   // 不再手动初始化控制器，而是从 GetX 中获取
-  late final DcController dcController = Get.find<DcController>();
-
+  late final DcController dcController = Get.put(DcController());
+  final appController = Get.put(AppController());
   @override
   void initState() {
     super.initState();

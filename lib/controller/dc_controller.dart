@@ -9,7 +9,7 @@ import 'package:docker_copilot_app/model/dc_config.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
 import 'package:docker_copilot_app/model/dc_version_info.dart';
-import 'package:docker_copilot_app/utils/hive.dart';
+import 'package:docker_copilot_app/utils/shared_preferences.dart';
 import 'package:docker_copilot_app/utils/logger.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
 
@@ -59,8 +59,8 @@ class DcController extends GetxService {
   void onInit() {
     super.onInit();
     // 加载 logo 选择
-    final logo = appPrefrences.get(logoKey);
-    if (logo != null && logo is String) {
+    final logo = appPreferences.getString(logoKey);
+    if (logo != null) {
       selectedLogoPath.value = logo;
     }
   }
@@ -76,21 +76,19 @@ class DcController extends GetxService {
       return false;
     }
     await getVersion();
-    msUpdateAlertSwitch.value = appPrefrences.get(
-      'key_ms_update_alert',
-      defaultValue: false,
-    );
+    msUpdateAlertSwitch.value =
+        appPreferences.getBool('key_ms_update_alert') ?? false;
     return true;
   }
 
   switchMSUpdateAlert(bool value) {
     msUpdateAlertSwitch.value = value;
-    appPrefrences.put('key_ms_update_alert', msUpdateAlertSwitch.value);
+    appPreferences.setBool('key_ms_update_alert', msUpdateAlertSwitch.value);
   }
 
   Future<DcConfig?> getDcConfig() async {
-    final host = appPrefrences.get(DcController.hostKey);
-    final securityKey = appPrefrences.get(DcController.securityKey);
+    final host = appPreferences.getString(DcController.hostKey);
+    final securityKey = appPreferences.getString(DcController.securityKey);
     if (host == null || securityKey == null) {
       return null;
     } else {
@@ -109,8 +107,8 @@ class DcController extends GetxService {
     if (!autoLogin) {
       final info = DcConfig(host: host, securityKey: securityKey);
       config.value = info;
-      appPrefrences.put(DcController.hostKey, host);
-      appPrefrences.put(DcController.securityKey, securityKey);
+      appPreferences.setString(DcController.hostKey, host);
+      appPreferences.setString(DcController.securityKey, securityKey);
     }
     EasyLoading.showSuccess('登录成功');
     service.cookie = result.jwt!;
@@ -124,8 +122,8 @@ class DcController extends GetxService {
   }
 
   deleteDcConfig() async {
-    appPrefrences.delete(DcController.hostKey);
-    appPrefrences.delete(DcController.securityKey);
+    appPreferences.remove(DcController.hostKey);
+    appPreferences.remove(DcController.securityKey);
   }
 
   getVersion() async {
@@ -324,7 +322,7 @@ class DcController extends GetxService {
     try {
       // 保存新的logo路径
       selectedLogoPath.value = logoPath;
-      appPrefrences.put(logoKey, logoPath);
+      appPreferences.setString(logoKey, logoPath);
 
       // 确定要切换的图标名称
       String iconName;

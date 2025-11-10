@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "app_name",
-      "value": "docker_copilot_app_fos"
+      "value": "docker_copilot"
     }
   ]
 }
