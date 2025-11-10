@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.example.docker_copilot_app_fos",
+    "bundleName": "com.altman.docker",
     "vendor": "example",
     "versionCode": 1000000,
     "versionName": "1.0.0",
