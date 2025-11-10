@@ -30,10 +30,10 @@
     ],
     "products": [
       {
-        "name": "distribution",
+        "name": "default",
         "signingConfig": "distribution",
         "compatibleSdkVersion": "5.1.0(18)",
-        "runtimeOS": "HarmonyOS",
+        "runtimeOS": "HarmonyOS"
       }
     ],
     "buildModeSet": [
@@ -56,7 +56,7 @@
         {
           "name": "default",
           "applyToProducts": [
-            "distribution"
+            "default"
           ]
         }
       ]
