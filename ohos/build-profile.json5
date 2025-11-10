@@ -7,11 +7,11 @@
         "material": {
           "certpath": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001AA13ACBB3A7BD769D7CEBDC8B1AE42B544BF5704EDDB9B214963ABF57A16EB06B95B2F66B21BD",
+          "keyPassword": "0000001B8CA6E13CEBD9F02F813E51D98D3AA5A1F81FD590E6958653749D3E90A06FFC1EB85EF8941E8628",
           "profile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p12",
-          "storePassword": "0000001AC9D0CCA29E82359246F8AF2957AE1737299F22467FD545D1A4D3222B450E47B5168CF8EDF870"
+          "storePassword": "0000001B318C765B75954AC78DF1C803495AAC3DBACA604BF16BCE7D80C49C64EB032862E64D1D5F7FF0FC"
         }
       }
     ],

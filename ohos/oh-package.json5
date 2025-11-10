@@ -1,10 +1,10 @@
 {
   "modelVersion": "5.1.0",
-  "name": "docker_copilot_app_fos",
+  "name": "Docker Copilot",
   "version": "1.0.0",
-  "description": "Please describe the basic information.",
+  "description": "把终端里的容器世界，装进你的指尖。",
   "main": "",
-  "author": "",
+  "author": "俊臣",
   "license": "",
   "dependencies": {},
   "devDependencies": {
