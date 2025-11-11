@@ -1,5 +1,5 @@
 {
   "layered-image": {
-    "background" : "$media:app_icon",
-    "foreground" : "$media:app_icon"}
+    "background" : "$media:app_icon_bg",
+    "foreground" : "$media:app_icon_f"}
 }
