@@ -138,7 +138,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Docker Copilot 连接设置',
+                '连接设置',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

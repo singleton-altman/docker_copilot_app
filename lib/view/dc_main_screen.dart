@@ -579,7 +579,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  'Docker Copilot ${controller.version.value?.version ?? ''}',
+                  '服务端版本 ${controller.version.value?.version ?? ''}',
                   style: TextStyle(
                       color: theme.textTheme.bodySmall?.color,
                       fontSize: 14,
@@ -611,7 +611,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
               backgroundColor: isDark
                   ? theme.appBarTheme.backgroundColor?.withOpacity(0.9)
                   : Colors.white.withOpacity(0.9),
-              largeTitle: Text('Docker Copilot',
+              largeTitle: Text('主页',
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 24,
