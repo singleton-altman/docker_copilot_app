@@ -7,33 +7,34 @@
         "material": {
           "certpath": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B7F0188A919BF3447688E0B20C327CC5755BD71EB0DF441C7A3F179CF714EAB8BE1B952B9B21C68",
+          "keyPassword": "000000197E39E163060073E528D362B7C7744B5B88A5354355D0C396A745465E6852DB8F3BA08140A6",
           "profile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p12",
-          "storePassword": "0000001B32E5964B9AAD1E22233AFC70F6BC07F39E12AC1FEBF472B727E8C68B47D0C2AEE29AD2976437DD"
+          "storePassword": "000000198190856B41D6BFE9EF3B97348BDC66ED2026C8F3DB5BC2C87EE6BC105400B37F988742F9B7"
         }
       },
       {
         "name": "distribution",
         "type": "HarmonyOS",
         "material": {
-          "storeFile": "/Users/samaliu/Desktop/OhMSKeys/p12/dc.p12",
-          "storePassword": "000000197E012A4D16143403D7D83365CAEE6844B6AF27E50B1B288369BAB624AA645D26AADECA01B8",
+          "certpath": "/Users/samaliu/Desktop/OhMSKeys/cer/distr.cer",
           "keyAlias": "dcp12",
-          "keyPassword": "00000019C28C3EB10F356CBCA4FD59EF03413C94506704CC0BC4C7E8B145C874357FD87B6EF8D6FC2A",
-          "signAlg": "SHA256withECDSA",
+          "keyPassword": "0000001900059C1CFA8B50EE6C148E6F0E7DEAB641611C2AD17A9D7162FE1BD8D7B247294325E8C546",
           "profile": "/Users/samaliu/Desktop/OhMSKeys/p7b/dc/dc_disRelease.p7b",
-          "certpath": "/Users/samaliu/Desktop/OhMSKeys/cer/distr.cer"
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/samaliu/Desktop/OhMSKeys/p12/dc.p12",
+          "storePassword": "000000198032F2A1EA516B30D6C28DDD3849ED6DE8D205DD174AF22E7D4D6E5CB3517760531C91E865"
         }
       }
     ],
     "products": [
       {
         "name": "default",
-        "signingConfig": "distribution",
-        "compatibleSdkVersion": "5.1.0(18)",
-        "runtimeOS": "HarmonyOS"
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "targetSdkVersion": "5.0.0(12)"
       }
     ],
     "buildModeSet": [

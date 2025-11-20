@@ -34,7 +34,153 @@ class _DcContainerDetailBottomSheetState
 
   bool switchStatus = true;
 
+  // 检查是否是 Docker Copilot 自身容器
+  bool _isDockerCopilotContainer() {
+    final imageName = widget.container.usingImage.toLowerCase();
+    return imageName.contains('0nlylty/dockercopilot') ||
+        imageName.contains('dockercopilot');
+  }
+
+  // 显示 Docker Copilot 容器操作警告
+  Future<bool> _showDockerCopilotWarning(String action) async {
+    final theme = Theme.of(context);
+
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Row(
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.orange,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    '重要提示',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '您正在对 Docker Copilot 服务器容器执行"$action"操作。',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Colors.orange.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 16,
+                              color: Colors.orange[700],
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '执行此操作可能导致：',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.orange[700],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          '• App 暂时无法连接到服务器',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '• 出现连接超时或无响应',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '• 需要等待 Docker 容器重启完成',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '请在 Docker 容器${action}完成后，再次使用本应用。',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: theme.textTheme.bodyMedium?.color,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(
+                    '取消',
+                    style: TextStyle(
+                      color: theme.textTheme.bodyMedium?.color,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    '我知道了，继续',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
+  }
+
   Future<void> _onStop() async {
+    // 如果是 Docker Copilot 容器，先显示警告
+    if (_isDockerCopilotContainer()) {
+      final warningConfirmed = await _showDockerCopilotWarning('停止');
+      if (!warningConfirmed) return;
+    }
     final confirmed = await DialogUtils.showCupertinoConfirmDialog(
       context: context,
       title: '确认停止',
@@ -48,6 +194,12 @@ class _DcContainerDetailBottomSheetState
   }
 
   Future<void> _onStart() async {
+    // 如果是 Docker Copilot 容器，先显示警告
+    if (_isDockerCopilotContainer()) {
+      final warningConfirmed = await _showDockerCopilotWarning('启动');
+      if (!warningConfirmed) return;
+    }
+
     final confirmed = await DialogUtils.showCupertinoConfirmDialog(
       context: context,
       title: '确认启动',
@@ -61,6 +213,12 @@ class _DcContainerDetailBottomSheetState
   }
 
   Future<void> _onRestart() async {
+    // 如果是 Docker Copilot 容器，先显示警告
+    if (_isDockerCopilotContainer()) {
+      final warningConfirmed = await _showDockerCopilotWarning('重启');
+      if (!warningConfirmed) return;
+    }
+
     final confirmed = await DialogUtils.showCupertinoConfirmDialog(
       context: context,
       title: '确认重启',
@@ -189,6 +347,12 @@ class _DcContainerDetailBottomSheetState
       return;
     }
     FocusScope.of(context).requestFocus(FocusNode());
+
+    // 如果是 Docker Copilot 容器，先显示警告
+    if (_isDockerCopilotContainer()) {
+      final warningConfirmed = await _showDockerCopilotWarning('更新');
+      if (!warningConfirmed) return;
+    }
 
     // 使用统一的确认对话框
     final confirmed = await DialogUtils.showCupertinoConfirmDialog(

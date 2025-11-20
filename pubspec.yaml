@@ -3,7 +3,7 @@ description: A new Flutter project.
 publish_to: none
 version: 1.2.3
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.5.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
@@ -42,6 +42,7 @@ flutter:
   assets:
   - assets/images/
   - assets/logo/icon/
+  - assets/privacy_policy.md
 flutter_launcher_icons:
   android: true
   ios: true

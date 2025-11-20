@@ -7,6 +7,7 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
 import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
 import 'package:docker_copilot_app/controller/theme_controller.dart'; // 导入主题控制器
+import 'package:docker_copilot_app/utils/shared_preferences.dart';
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -32,11 +33,17 @@ class _DcMainScreenState extends State<DcMainScreen> {
   final _hostController = TextEditingController();
   final _secretKeyController = TextEditingController();
   final secretKeyDisplay = false.obs;
+  final _privacyAgreed = false.obs; // 隐私协议确认状态
 
   @override
   void initState() {
     super.initState();
+    _loadPrivacyAgreement();
     startLogin();
+  }
+
+  void _loadPrivacyAgreement() {
+    _privacyAgreed.value = appPreferences.getBool('privacy_agreed') ?? false;
   }
 
   startLogin() async {
@@ -89,6 +96,162 @@ class _DcMainScreenState extends State<DcMainScreen> {
     // 清理定时器
     _refreshTimer?.cancel();
     super.dispose();
+  }
+
+  // 显示隐私协议弹窗
+  void _showPrivacyPolicyDialog() {
+    final theme = Theme.of(context);
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                Icons.privacy_tip_outlined,
+                color: theme.colorScheme.primary,
+                size: 24,
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                '隐私政策',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '在使用本应用前，请您仔细阅读并同意《隐私政策》。',
+                style: TextStyle(fontSize: 15),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '• 本应用基于您自主部署的服务器',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '• 所有数据存储在本地，不上传第三方',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '• 不进行任何第三方数据分析',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                  Get.toNamed('/dc/privacy');
+                },
+                child: Text(
+                  '点击查看完整《隐私政策》',
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                '暂不同意',
+                style: TextStyle(
+                  color: theme.textTheme.bodyMedium?.color,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.pop(context);
+                _privacyAgreed.value = true;
+                appPreferences.setBool('privacy_agreed', true);
+                // 同意后自动执行登录
+                await _performLogin();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                '同意并继续',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // 执行登录
+  Future<void> _performLogin() async {
+    final host = _hostController.text.trim();
+    final secretKey = _secretKeyController.text.trim();
+
+    // 输入验证
+    if (host.isEmpty) {
+      DialogUtils.showErrorSnackbar(
+        '输入错误',
+        '请输入服务器地址',
+      );
+      return;
+    }
+
+    if (secretKey.isEmpty) {
+      DialogUtils.showErrorSnackbar(
+        '输入错误',
+        '请输入安全密钥',
+      );
+      return;
+    }
+
+    // 使用现有的auth函数进行登录
+    try {
+      await controller.auth(host, secretKey);
+      // 登录成功后刷新数据
+      _reloadAllData(LoginStatus.loginSuccess);
+    } catch (e) {
+      DialogUtils.showErrorSnackbar(
+        '登录失败',
+        e.toString(),
+      );
+    }
   }
 
   // 根据选择的视图类型获取标题
@@ -263,18 +426,89 @@ class _DcMainScreenState extends State<DcMainScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+
+            // 隐私协议确认区域
+            Obx(() => Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          _privacyAgreed.value = !_privacyAgreed.value;
+                          appPreferences.setBool(
+                              'privacy_agreed', _privacyAgreed.value);
+                        },
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          margin: const EdgeInsets.only(top: 2),
+                          decoration: BoxDecoration(
+                            color: _privacyAgreed.value
+                                ? theme.colorScheme.primary
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: _privacyAgreed.value
+                                  ? theme.colorScheme.primary
+                                  : theme.dividerColor,
+                              width: 2,
+                            ),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: _privacyAgreed.value
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: Colors.white,
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              '我已阅读并同意',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: theme.textTheme.bodyMedium?.color,
+                                height: 1.5,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => Get.toNamed('/dc/privacy'),
+                              child: Text(
+                                '《隐私政策》',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )),
+            const SizedBox(height: 12),
+
             // 登录按钮
             SizedBox(
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
                 onPressed: () async {
-                  // 登录逻辑
+                  // 输入验证
                   final host = _hostController.text.trim();
                   final secretKey = _secretKeyController.text.trim();
 
-                  // 输入验证
                   if (host.isEmpty) {
                     DialogUtils.showErrorSnackbar(
                       '输入错误',
@@ -291,17 +525,14 @@ class _DcMainScreenState extends State<DcMainScreen> {
                     return;
                   }
 
-                  // 使用现有的auth函数进行登录
-                  try {
-                    await controller.auth(host, secretKey);
-                    // 登录成功后刷新数据
-                    _reloadAllData(LoginStatus.loginSuccess);
-                  } catch (e) {
-                    DialogUtils.showErrorSnackbar(
-                      '登录失败',
-                      e.toString(),
-                    );
+                  // 检查是否已同意隐私协议
+                  if (!_privacyAgreed.value) {
+                    _showPrivacyPolicyDialog();
+                    return;
                   }
+
+                  // 执行登录
+                  await _performLogin();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,

@@ -4,8 +4,7 @@ import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:docker_copilot_app/utils/shared_preferences.dart';
 
 class DcConfigScreen extends StatefulWidget {
   const DcConfigScreen({super.key});
@@ -27,6 +26,13 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
     super.initState();
     _hostController.text = controller.config.value?.host ?? '';
     _securityKeyController.text = controller.config.value?.securityKey ?? '';
+    _loadPrivacyAgreement();
+  }
+
+  void _loadPrivacyAgreement() {
+    setState(() {
+      _privacyAgreed = appPreferences.getBool('privacy_agreed') ?? false;
+    });
   }
 
   _done() async {
@@ -38,12 +44,146 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
       DialogUtils.showErrorSnackbar('错误', '安全密钥不能为空');
       return;
     }
+
+    // 检查是否已同意隐私协议
+    if (!_privacyAgreed) {
+      _showPrivacyPolicyDialog();
+      return;
+    }
+
+    // 执行登录
+    _performLogin();
+  }
+
+  void _performLogin() {
     controller
         .auth(_hostController.text, _securityKeyController.text)
         .then((value) {
       Get.back(result: {'isLoginSuccess': true});
       controller.getVersion();
     });
+  }
+
+  void _showPrivacyPolicyDialog() {
+    final theme = Theme.of(context);
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                Icons.privacy_tip_outlined,
+                color: theme.colorScheme.primary,
+                size: 24,
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                '隐私政策',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '在使用本应用前，请您仔细阅读并同意《隐私政策》。',
+                style: TextStyle(fontSize: 15),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '• 本应用基于您自主部署的服务器',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '• 所有数据存储在本地，不上传第三方',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '• 不进行任何第三方数据分析',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                  Get.toNamed('/dc/privacy');
+                },
+                child: Text(
+                  '点击查看完整《隐私政策》',
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                '暂不同意',
+                style: TextStyle(
+                  color: theme.textTheme.bodyMedium?.color,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                setState(() {
+                  _privacyAgreed = true;
+                });
+                appPreferences.setBool('privacy_agreed', true);
+                // 同意后自动执行登录
+                _performLogin();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                '同意并继续',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   // Copied from DcLoginScreen
@@ -116,6 +256,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
 
   bool isSecurityInput = true;
   bool _isSensitiveInfoVisible = false; // State for sensitive info visibility
+  bool _privacyAgreed = false; // 隐私协议确认状态
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +451,79 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+
+        // 隐私协议确认区域
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _privacyAgreed = !_privacyAgreed;
+                  });
+                  appPreferences.setBool('privacy_agreed', _privacyAgreed);
+                },
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.only(top: 2),
+                  decoration: BoxDecoration(
+                    color: _privacyAgreed
+                        ? theme.colorScheme.primary
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: _privacyAgreed
+                          ? theme.colorScheme.primary
+                          : theme.dividerColor,
+                      width: 2,
+                    ),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: _privacyAgreed
+                      ? const Icon(
+                          Icons.check,
+                          size: 14,
+                          color: Colors.white,
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      '我已阅读并同意',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: theme.textTheme.bodyMedium?.color,
+                        height: 1.5,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => Get.toNamed('/dc/privacy'),
+                      child: Text(
+                        '《隐私政策》',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
@@ -324,7 +537,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: const Text(
-              '完成',
+              '登录',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -633,6 +846,37 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
+
+                // 隐私政策按钮
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Get.toNamed('/dc/privacy'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: theme.colorScheme.primary,
+                      side: BorderSide(
+                        color: theme.dividerColor,
+                        width: 1,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    icon: Icon(
+                      Icons.privacy_tip_outlined,
+                      size: 20,
+                    ),
+                    label: const Text(
+                      '隐私政策',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
 
                 // 注销按钮
                 SizedBox(
