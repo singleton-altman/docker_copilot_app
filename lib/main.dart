@@ -27,7 +27,7 @@ void main() async {
     theme: lightTheme,
     darkTheme: darkTheme,
     themeMode: themeMode, // 使用主题控制器的值
-    title: 'Docker Copilot',
+    title: 'DCPilot',
     getPages: routes,
     builder: EasyLoading.init(),
     home: const Welcome(),
