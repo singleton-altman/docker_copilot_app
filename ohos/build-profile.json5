@@ -7,11 +7,11 @@
         "material": {
           "certpath": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "000000197E39E163060073E528D362B7C7744B5B88A5354355D0C396A745465E6852DB8F3BA08140A6",
+          "keyPassword": "0000001910E83964F5912455E103754061E3178436AC24BA5CAE8482483C47278A0E7206BAFAF2976C",
           "profile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "/Users/samaliu/.ohos/config/default_ohos_AkKz28DYFNpTKlT3JlcocOYKQgJb_7p24iOVcpeS3gM=.p12",
-          "storePassword": "000000198190856B41D6BFE9EF3B97348BDC66ED2026C8F3DB5BC2C87EE6BC105400B37F988742F9B7"
+          "storePassword": "00000019CA5C79B739B261FD8BD352E4A726167CAF3FA5DDBB2FB3C2B2D8BC065A1F8CF6F22FABB4A3"
         }
       },
       {
@@ -20,18 +20,18 @@
         "material": {
           "certpath": "/Users/samaliu/Desktop/OhMSKeys/cer/distr.cer",
           "keyAlias": "dcp12",
-          "keyPassword": "0000001900059C1CFA8B50EE6C148E6F0E7DEAB641611C2AD17A9D7162FE1BD8D7B247294325E8C546",
+          "keyPassword": "000000192489183282F779CA51D4077F66331455F9D9B0DEA26F871D0175001F0B7E7B92E8DE2F1B26",
           "profile": "/Users/samaliu/Desktop/OhMSKeys/p7b/dc/dc_disRelease.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "/Users/samaliu/Desktop/OhMSKeys/p12/dc.p12",
-          "storePassword": "000000198032F2A1EA516B30D6C28DDD3849ED6DE8D205DD174AF22E7D4D6E5CB3517760531C91E865"
+          "storePassword": "00000019B9ED7E3F8A111C8A864EAB8114F38C64ECA2A8A52A43EA5187818A81051777B8CA9D163C11"
         }
       }
     ],
     "products": [
       {
         "name": "default",
-        "signingConfig": "distribution",
+        "signingConfig": "default",
         "compatibleSdkVersion": "5.0.0(12)",
         "runtimeOS": "HarmonyOS",
         "targetSdkVersion": "5.0.0(12)"
