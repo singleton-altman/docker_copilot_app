@@ -1,7 +1,6 @@
 import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 
@@ -15,11 +14,12 @@ class DcBackupScreen extends StatefulWidget {
 class _DcBackupScreenState extends State<DcBackupScreen> {
   final controller = Get.find<DcController>();
   bool _isTimelineView = false; // State variable for view mode
+  final Set<String> _expandedItems = {}; // 跟踪展开的项目
 
   @override
   void initState() {
     super.initState();
-    controller.getBackupList();
+    controller.getBackupList().then((_) {});
   }
 
   @override
@@ -152,7 +152,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 12.0, top: 4.0),
                     child: Text(
-                      '向左滑动条目可进行删除或恢复操作。',
+                      '点击展开条目可进行删除或恢复操作。',
                       style: TextStyle(
                           color: theme.textTheme.bodySmall?.color,
                           fontSize: 14),
@@ -177,7 +177,20 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final item = list[index];
-          return _BackupListItem(item: item, controller: controller);
+          return _BackupListItem(
+            item: item,
+            controller: controller,
+            isExpanded: _expandedItems.contains(item),
+            onToggle: () {
+              setState(() {
+                if (_expandedItems.contains(item)) {
+                  _expandedItems.remove(item);
+                } else {
+                  _expandedItems.add(item);
+                }
+              });
+            },
+          );
         },
         childCount: list.length,
       ),
@@ -275,7 +288,19 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                         ...itemsForDate.map((item) => Padding(
                               padding: const EdgeInsets.only(bottom: 8.0),
                               child: _BackupListItem(
-                                  item: item, controller: controller),
+                                item: item,
+                                controller: controller,
+                                isExpanded: _expandedItems.contains(item),
+                                onToggle: () {
+                                  setState(() {
+                                    if (_expandedItems.contains(item)) {
+                                      _expandedItems.remove(item);
+                                    } else {
+                                      _expandedItems.add(item);
+                                    }
+                                  });
+                                },
+                              ),
                             )),
                       ],
                     ),
@@ -318,85 +343,213 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
 }
 
 // Helper widget for backup list item card
-class _BackupListItem extends StatelessWidget {
+class _BackupListItem extends StatefulWidget {
   final String item;
   final DcController controller;
+  final bool isExpanded;
+  final VoidCallback onToggle;
 
-  const _BackupListItem({required this.item, required this.controller});
+  const _BackupListItem({
+    required this.item,
+    required this.controller,
+    required this.isExpanded,
+    required this.onToggle,
+  });
+
+  @override
+  State<_BackupListItem> createState() => _BackupListItemState();
+}
+
+class _BackupListItemState extends State<_BackupListItem>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _animation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
+    if (widget.isExpanded) {
+      _animationController.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_BackupListItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isExpanded != oldWidget.isExpanded) {
+      if (widget.isExpanded) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0), // Add spacing between cards
-      child: Slidable(
-        key: Key(item),
-        endActionPane: ActionPane(
-          motion: const ScrollMotion(),
-          extentRatio: 0.5, // Adjust width of action pane
-          children: [
-            SlidableAction(
-              backgroundColor: theme.colorScheme.error,
-              foregroundColor: theme.colorScheme.onError,
-              icon: Icons.delete,
-              label: '删除',
-              onPressed: (context) {
-                showDelDialog(context, () {
-                  controller.deleteBackup(filename: item);
-                });
-              },
-              borderRadius:
-                  BorderRadius.circular(12), // Rounded corners for action
-            ),
-            const SizedBox(width: 8), // Spacing between actions
-            SlidableAction(
-              onPressed: (_) {
-                showDelDialog(context, () {
-                  controller.restoreBackup(item);
-                }, okText: '恢复', message: '确定要恢复此备份吗？');
-              },
-              icon: Icons.restore,
-              label: '恢复',
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              borderRadius:
-                  BorderRadius.circular(12), // Rounded corners for action
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: theme.shadowColor.withOpacity(0.1),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(12.0),
-            boxShadow: [
-              BoxShadow(
-                color: theme.shadowColor.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.archive_outlined,
-                  color: theme.colorScheme.primary.withOpacity(0.7)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  item,
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: theme.textTheme.bodyLarge?.color),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 主要信息行
+            InkWell(
+              onTap: widget.onToggle,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  children: [
+                    // 备份图标容器
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withOpacity(0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.archive_outlined,
+                        size: 24,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // 备份文件名
+                    Expanded(
+                      child: Text(
+                        widget.item,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: theme.textTheme.titleLarge?.color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // 展开/收起图标
+                    Icon(
+                      widget.isExpanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: theme.iconTheme.color,
+                      size: 24,
+                    ),
+                  ],
                 ),
               ),
-              Icon(Icons.chevron_left,
-                  color: theme.iconTheme.color?.withOpacity(0.5)),
-            ],
-          ),
+            ),
+            // 展开的操作按钮
+            SizeTransition(
+              sizeFactor: _animation,
+              axisAlignment: -1.0,
+              child: _buildExpandedContent(theme, isDark),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpandedContent(ThemeData theme, bool isDark) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      decoration: BoxDecoration(
+        color:
+            isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.dividerColor.withOpacity(0.5),
+          width: 0.5,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextButton.icon(
+                onPressed: () {
+                  showDelDialog(context, () {
+                    widget.controller.restoreBackup(widget.item);
+                  }, okText: '恢复', message: '确定要恢复此备份吗？');
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                icon: const Icon(Icons.restore, size: 16),
+                label: const Text(
+                  '恢复',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              width: 1,
+              height: 16,
+              color: theme.dividerColor.withOpacity(0.3),
+            ),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: () {
+                  showDelDialog(context, () {
+                    widget.controller.deleteBackup(filename: widget.item);
+                  });
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                icon: const Icon(Icons.delete_outline, size: 16),
+                label: const Text(
+                  '删除',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

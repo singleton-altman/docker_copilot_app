@@ -1,7 +1,6 @@
 import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
@@ -13,20 +12,21 @@ class DcImageScreen extends StatefulWidget {
   State<DcImageScreen> createState() => _DcImageScreenState();
 }
 
-class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateMixin {
+class _DcImageScreenState extends State<DcImageScreen>
+    with TickerProviderStateMixin {
   final controller = Get.find<DcController>();
-  
+
   // 用于跟踪哪些项目是展开的
   final Set<String> _expandedItems = {};
-  
+
   // 动画控制器映射
   final Map<String, AnimationController> _controllers = {};
   final Map<String, Animation<double>> _animations = {};
-  
+
   @override
   void initState() {
     super.initState();
-    controller.getImageList();
+    controller.getImageList().then((_) {});
   }
 
   @override
@@ -91,7 +91,15 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
         ],
         body: Obx(
           () => RefreshIndicator(
-            onRefresh: () => controller.getImageList(),
+            onRefresh: () async {
+              await controller.getImageList();
+              // 如果当前没有展开的item且列表不为空，展开第一个
+              if (_expandedItems.isEmpty && controller.imageList.isNotEmpty) {
+                setState(() {
+                  _expandedItems.add(controller.imageList.first.id);
+                });
+              }
+            },
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
@@ -106,42 +114,7 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
                         final item = controller.imageList[index];
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 12.0),
-                          child: Slidable(
-                            key: Key(item.name),
-                            endActionPane: ActionPane(
-                              motion: const ScrollMotion(),
-                              extentRatio: 0.35,
-                              children: [
-                                SlidableAction(
-                                  backgroundColor:
-                                      theme.colorScheme.error.withOpacity(0.9),
-                                  foregroundColor: theme.colorScheme.onError,
-                                  icon: Icons.delete_outline,
-                                  borderRadius: BorderRadius.circular(16),
-                                  label: '删除',
-                                  onPressed: (context) {
-                                    showDelDialog(context, () {
-                                      controller.deleteImage(item.id);
-                                    });
-                                  },
-                                ),
-                                SlidableAction(
-                                  backgroundColor: theme.colorScheme.error,
-                                  foregroundColor: theme.colorScheme.onError,
-                                  icon: Icons.delete_forever,
-                                  label: '强制\n删除',
-                                  borderRadius: BorderRadius.circular(16),
-                                  onPressed: (context) {
-                                    showDelDialog(context, () {
-                                      controller.deleteImage(item.id,
-                                          forcus: true);
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-                            child: _buildListItem(item, theme),
-                          ),
+                          child: _buildListItem(item, theme),
                         );
                       },
                       childCount: controller.imageList.length,
@@ -159,7 +132,7 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
   Widget _buildListItem(DcImgaeListModel item, ThemeData theme) {
     final isExpanded = _expandedItems.contains(item.id);
     final isDark = theme.brightness == Brightness.dark;
-    
+
     // 初始化动画控制器（如果尚未创建）
     if (!_controllers.containsKey(item.id)) {
       _controllers[item.id] = AnimationController(
@@ -171,14 +144,14 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
         curve: Curves.easeInOut,
       );
     }
-    
+
     // 根据展开状态更新动画
     if (isExpanded) {
       _controllers[item.id]!.forward();
     } else {
       _controllers[item.id]!.reverse();
     }
-    
+
     return Container(
       decoration: BoxDecoration(
         color: theme.cardColor,
@@ -253,8 +226,8 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
                   ),
                   // 状态标签
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: item.inUsed
                           ? Colors.green.withOpacity(0.15)
@@ -271,7 +244,9 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          item.inUsed ? Icons.check_circle : Icons.info_outlined,
+                          item.inUsed
+                              ? Icons.check_circle
+                              : Icons.info_outlined,
                           size: 14,
                           color: item.inUsed
                               ? Colors.green
@@ -315,11 +290,13 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
     );
   }
 
-  Widget _buildExpandedContent(DcImgaeListModel item, ThemeData theme, bool isDark) {
+  Widget _buildExpandedContent(
+      DcImgaeListModel item, ThemeData theme, bool isDark) {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       decoration: BoxDecoration(
-        color: isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
+        color:
+            isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: theme.dividerColor.withOpacity(0.5),
@@ -360,6 +337,75 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
             label: '镜像大小',
             value: item.size,
             theme: theme,
+          ),
+          Divider(
+            height: 1,
+            thickness: 0.5,
+            indent: 16,
+            endIndent: 16,
+            color: theme.dividerColor.withOpacity(0.3),
+          ),
+          // 操作按钮
+          Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () {
+                      showDelDialog(context, () {
+                        controller.deleteImage(item.id);
+                      });
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.delete_outline, size: 16),
+                    label: const Text(
+                      '删除',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 1,
+                  height: 16,
+                  color: theme.dividerColor.withOpacity(0.3),
+                ),
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () {
+                      showDelDialog(context, () {
+                        controller.deleteImage(item.id, forcus: true);
+                      });
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.delete_forever, size: 16),
+                    label: const Text(
+                      '强制删除',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

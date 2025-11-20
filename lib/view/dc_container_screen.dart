@@ -119,7 +119,6 @@ class _DcContainerScreenState extends State<DcContainerScreen>
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: theme.cardColor,
         boxShadow: [
@@ -135,7 +134,7 @@ class _DcContainerScreenState extends State<DcContainerScreen>
         children: [
           // 顶部容器信息行
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: theme.cardColor,
             ),
@@ -369,15 +368,16 @@ class _DcContainerScreenState extends State<DcContainerScreen>
               controller.containers,
               _searchQuery.value,
             );
-            return RefreshIndicator(
-              onRefresh: () => controller.getContainers(),
-              child: CustomScrollView(
-                slivers: [
-                  // 搜索框
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: RefreshIndicator(
+                onRefresh: () => controller.getContainers(),
+                child: CustomScrollView(
+                  slivers: [
+                    // 搜索框
+                    SliverToBoxAdapter(
                       child: Container(
+                        margin: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: theme.cardColor,
                           borderRadius: BorderRadius.circular(16),
@@ -439,108 +439,108 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                         ),
                       ),
                     ),
-                  ),
-                  if (controller.containers.isEmpty)
-                    SliverFillRemaining(
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color:
-                                    theme.colorScheme.primary.withOpacity(0.1),
-                                shape: BoxShape.circle,
+                    if (controller.containers.isEmpty)
+                      SliverFillRemaining(
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary
+                                      .withOpacity(0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 60,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.inventory_2_outlined,
-                                size: 60,
-                                color: theme.colorScheme.primary,
+                              const SizedBox(height: 24),
+                              Text(
+                                '暂无容器',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.textTheme.titleLarge?.color,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 24),
-                            Text(
-                              '暂无容器',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: theme.textTheme.titleLarge?.color,
+                              const SizedBox(height: 12),
+                              Text(
+                                '当前没有运行或停止的容器',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: theme.textTheme.bodyMedium?.color,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              '当前没有运行或停止的容器',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: theme.textTheme.bodyMedium?.color,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    )
-                  else if (filteredContainers.isEmpty)
-                    SliverFillRemaining(
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color:
-                                    theme.colorScheme.primary.withOpacity(0.1),
-                                shape: BoxShape.circle,
+                      )
+                    else if (filteredContainers.isEmpty)
+                      SliverFillRemaining(
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary
+                                      .withOpacity(0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.search_off_outlined,
+                                  size: 60,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.search_off_outlined,
-                                size: 60,
-                                color: theme.colorScheme.primary,
+                              const SizedBox(height: 24),
+                              Text(
+                                '未找到匹配的容器',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.textTheme.titleLarge?.color,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 24),
-                            Text(
-                              '未找到匹配的容器',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: theme.textTheme.titleLarge?.color,
+                              const SizedBox(height: 12),
+                              Text(
+                                '请尝试其他搜索关键词',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: theme.textTheme.bodyMedium?.color,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              '请尝试其他搜索关键词',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: theme.textTheme.bodyMedium?.color,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    )
-                  else
-                    ...filteredContainers.map(
-                      (item) => SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: InkWell(
-                            focusColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            splashColor: Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => showDetailBottomSheet(context, item),
-                            child: ClipRRect(
+                      )
+                    else
+                      ...filteredContainers.map(
+                        (item) => SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: InkWell(
+                              focusColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              splashColor: Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
-                              child: _item(item),
+                              onTap: () => showDetailBottomSheet(context, item),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: _item(item),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             );
           },
