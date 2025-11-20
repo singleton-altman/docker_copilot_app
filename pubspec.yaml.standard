@@ -1,0 +1,63 @@
+name: docker_copilot_app
+description: A new Flutter project.
+publish_to: none
+version: 1.2.5
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  
+  # 标准版本依赖 - 适用于 Android/iOS
+  get: ^4.6.6
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+  flutter_easyloading: ^3.0.5
+  shared_preferences: ^2.5.3
+  flutter_slidable: ^3.1.2
+  flutter_keyboard_visibility: ^6.0.0
+  logger: ^2.5.0
+  dio: ^5.7.0
+  path_provider: ^2.1.5
+  flutter_svg: ^2.0.10
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.11
+  freezed: ^2.5.2
+  json_serializable: ^6.8.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+  - assets/images/
+  - assets/logo/icon/
+  - assets/privacy_policy.md
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/logo/icon/icon-1024.png
+  adaptive_icon_background: '#FFFFFF'
+  adaptive_icon_foreground: assets/logo/icon/icon-1024.png
+  remove_alpha_ios: true
+  icons:
+    main_icon:
+      image_path: assets/logo/icon/icon-1024.png
+      adaptive_icon_background: '#FFFFFF'
+      adaptive_icon_foreground: assets/logo/icon/icon-1024.png
+    docker_copilot_icon:
+      image_path: assets/logo/icon/DockerCopilotlogo.png
+      adaptive_icon_background: '#FFFFFF'
+      adaptive_icon_foreground: assets/logo/icon/DockerCopilotlogo.png
+
+# 标准平台不需要 dependency_overrides
+

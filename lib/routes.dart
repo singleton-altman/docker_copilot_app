@@ -14,7 +14,6 @@ final routes = [
   GetPage(
     name: '/dc/main',
     page: () => const DcMainScreen(),
-    canPop: false,
     popGesture: false,
     preventDuplicates: true,
   ),
