@@ -46,6 +46,7 @@ app.*.map.json
 # Platform specific backup files
 pubspec.yaml.backup
 *.backup
+.pubspec.yaml.original
 
 # Current platform indicator
 .current_platform

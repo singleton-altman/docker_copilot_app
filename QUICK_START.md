@@ -44,6 +44,14 @@ Docker Copilot 多平台构建快速指南。
 ./scripts/build.sh <platform>
 ```
 
+## 💡 环境切换
+
+构建脚本会自动切换 Flutter 环境：
+- **Android/iOS**: 自动切换到标准 Flutter (`fs 1`)
+- **鸿蒙**: 自动切换到鸿蒙 Flutter (`fs 2`)
+
+如果没有安装 `fs` 工具，脚本会跳过环境切换，但仍会正常构建。
+
 ## 📚 详细文档
 
 - **[PLATFORM_GUIDE.md](PLATFORM_GUIDE.md)** - 完整平台管理指南

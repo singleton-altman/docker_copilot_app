@@ -2,6 +2,31 @@
 
 本文档记录 Docker Copilot 应用的所有重要更改。
 
+## [1.2.6] - 2025-11-20
+
+### 🚀 功能增强
+
+#### 自动 Flutter 环境切换
+- **智能环境切换**: 构建脚本现在会根据目标平台自动切换 Flutter 环境
+  - Android/iOS 构建时自动执行 `fs 1` 切换到标准 Flutter SDK
+  - 鸿蒙构建时自动执行 `fs 2` 切换到鸿蒙 Flutter SDK
+- **环境信息显示**: 构建时显示当前 Flutter 版本和路径信息
+- **兼容性处理**: 如果未安装 `fs` 工具，会显示警告但继续构建
+
+### 📝 文档更新
+- 更新 `scripts/README.md` - 添加环境切换说明
+- 更新 `PLATFORM_GUIDE.md` - 添加 Flutter 环境管理章节
+- 更新 `QUICK_START.md` - 添加环境切换提示
+
+### 🔧 脚本优化
+- `scripts/build.sh` 增强:
+  - 新增 `switch_flutter_standard()` 函数 - 切换到标准 Flutter
+  - 新增 `switch_flutter_ohos()` 函数 - 切换到鸿蒙 Flutter
+  - 新增 `show_flutter_info()` 函数 - 显示环境信息
+  - 改进错误提示和用户引导
+
+---
+
 ## [1.2.5] - 2025-11-20
 
 ### ✨ 新增功能

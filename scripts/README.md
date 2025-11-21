@@ -46,7 +46,9 @@
 
 1. **Android/iOS**:
    ```
-   切换到 pubspec.yaml.standard
+   切换 Flutter 环境 (fs 1)
+   → 切换到 pubspec.yaml.standard
+   → 显示环境信息
    → 清理依赖
    → 获取依赖
    → 构建应用
@@ -54,12 +56,20 @@
 
 2. **鸿蒙**:
    ```
-   切换到 pubspec.yaml.ohos
+   切换 Flutter 环境 (fs 2)
+   → 切换到 pubspec.yaml.ohos
+   → 显示环境信息
    → 清理依赖
    → 获取依赖
    → 应用鸿蒙修复
    → 构建应用
    ```
+
+**环境切换说明:**
+- 脚本会自动检测 `fs` 命令（Flutter 环境切换工具）
+- Android/iOS 构建时自动切换到标准 Flutter 环境 (`fs 1`)
+- 鸿蒙构建时自动切换到鸿蒙 Flutter 环境 (`fs 2`)
+- 如果未安装 `fs` 工具，会跳过环境切换并显示警告
 
 ---
 

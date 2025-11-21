@@ -115,24 +115,42 @@ Docker Copilot 支持 Android、iOS 和鸿蒙三个平台，使用统一的构�
 
 ```mermaid
 graph LR
-    A[开始] --> B[切换到 standard 配置]
-    B --> C[清理依赖]
-    C --> D[获取依赖]
-    D --> E[构建应用]
-    E --> F[完成]
+    A[开始] --> B[切换 Flutter 环境 fs 1]
+    B --> C[切换到 standard 配置]
+    C --> D[显示环境信息]
+    D --> E[清理依赖]
+    E --> F[获取依赖]
+    F --> G[构建应用]
+    G --> H[完成]
 ```
 
 #### 鸿蒙构建
 
 ```mermaid
 graph LR
-    A[开始] --> B[切换到 ohos 配置]
-    B --> C[清理依赖]
-    C --> D[获取依赖]
-    D --> E[应用鸿蒙修复]
-    E --> F[构建应用]
-    F --> G[完成]
+    A[开始] --> B[切换 Flutter 环境 fs 2]
+    B --> C[切换到 ohos 配置]
+    C --> D[显示环境信息]
+    D --> E[清理依赖]
+    E --> F[获取依赖]
+    F --> G[应用鸿蒙修复]
+    G --> H[构建应用]
+    H --> I[完成]
 ```
+
+### Flutter 环境管理
+
+项目支持多个 Flutter 环境，使用 `fs` 工具自动切换：
+
+| 环境 | 命令 | 用途 | 平台 |
+|------|------|------|------|
+| 标准环境 | `fs 1` | 标准 Flutter SDK | Android、iOS |
+| 鸿蒙环境 | `fs 2` | 鸿蒙 Flutter SDK | OpenHarmony |
+
+**自动切换:**
+- 构建 Android/iOS 时，脚本自动执行 `fs 1`
+- 构建鸿蒙时，脚本自动执行 `fs 2`
+- 如果未安装 `fs` 工具，会跳过环境切换
 
 ### 自动化特性
 
@@ -315,6 +333,49 @@ jobs:
 
 ---
 
+## 🔧 环境配置
+
+### 安装 fs 工具（可选）
+
+如果需要自动切换 Flutter 环境，需要安装 `fs` 工具。
+
+**什么是 fs？**
+- `fs` 是 Flutter 环境快速切换工具
+- 可以在多个 Flutter SDK 版本之间快速切换
+- 类似于 fvm (Flutter Version Management)
+
+**安装方法:**
+
+参考你使用的 Flutter 版本管理工具文档，通常是：
+- FVM: https://fvm.app
+- 或自定义的 `fs` 脚本
+
+**配置环境:**
+
+```bash
+# 配置标准 Flutter 环境为环境 1
+fs use 1 /path/to/standard/flutter
+
+# 配置鸿蒙 Flutter 环境为环境 2
+fs use 2 /path/to/ohos/flutter
+```
+
+**验证配置:**
+
+```bash
+# 切换到环境 1
+fs 1
+flutter --version
+
+# 切换到环境 2
+fs 2
+flutter --version
+```
+
+**注意:** 如果不使用 `fs` 工具，构建脚本会跳过环境切换步骤，但仍会切换配置文件和正常构建。
+
+---
+
 ## ❓ 常见问题
 
 ### Q: 为什么需要两个配置文件？
@@ -343,6 +404,33 @@ cp pubspec.yaml.standard pubspec.yaml
 # 推荐使用脚本
 ./scripts/build.sh android
 ```
+
+### Q: 没有 fs 工具可以构建吗？
+
+**A:** 可以。如果没有安装 `fs` 工具：
+- 脚本会显示警告但继续执行
+- 仍会切换配置文件和正常构建
+- 只是不会自动切换 Flutter 环境
+
+**手动切换环境:**
+```bash
+# 如果你使用 fvm
+fvm use <version>
+
+# 或手动设置 PATH
+export PATH=/path/to/flutter/bin:$PATH
+
+# 然后运行构建
+./scripts/build.sh <platform>
+```
+
+### Q: fs 1 和 fs 2 分别对应什么？
+
+**A:** 
+- `fs 1` - 标准 Flutter SDK（用于 Android/iOS）
+- `fs 2` - 鸿蒙 Flutter SDK（用于 OpenHarmony）
+
+这是项目约定，你可以根据实际情况配置不同的环境编号。
 
 ---
 
