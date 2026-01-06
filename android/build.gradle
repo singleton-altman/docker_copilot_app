@@ -1,5 +1,5 @@
 buildscript {
-    ext.kotlin_version = '1.9.20'
+    ext.kotlin_version = '2.1.0'
     repositories {
         // 优先使用阿里云镜像
         maven { 
@@ -24,7 +24,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.3.0'
+        classpath 'com.android.tools.build:gradle:8.6.0'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -58,6 +58,32 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    
+    // 确保所有子项目都使用镜像仓库（在配置阶段设置）
+    repositories {
+        // 优先使用阿里云镜像
+        maven { 
+            url 'https://maven.aliyun.com/repository/public'
+            allowInsecureProtocol = false
+        }
+        maven { 
+            url 'https://maven.aliyun.com/repository/google'
+            allowInsecureProtocol = false
+        }
+        maven { 
+            url 'https://maven.aliyun.com/repository/central'
+            allowInsecureProtocol = false
+        }
+        // 备用：腾讯云镜像
+        maven { 
+            url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
+            allowInsecureProtocol = false
+        }
+        // 原始仓库作为最后备选
+        google()
+        mavenCentral()
+    }
+    
     afterEvaluate { project ->
         if (project.hasProperty('android')) {
             android {
@@ -77,7 +103,10 @@ subprojects {
     }
 }
 subprojects {
-    project.evaluationDependsOn(":app")
+    // 排除 app 项目本身，避免循环依赖
+    if (project.name != 'app') {
+        project.evaluationDependsOn(":app")
+    }
 }
 
 tasks.register("clean", Delete) {
