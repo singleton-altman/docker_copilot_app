@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - master
+      - main
   schedule:
     # 每天 03:00 UTC（北京时间 11:00）
     - cron: "0 3 * * *"
@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout Swift 主仓库
-      - name: Checkout Swift Repo
+      # 1️⃣ Checkout 当前仓库的 main 分支
+      - name: Checkout Current Repo
         uses: actions/checkout@v4
         with:
-          ref: master
+          ref: main
           fetch-depth: 0
 
       # 2️⃣ Checkout React 仓库
@@ -113,7 +113,7 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          base: master
+          base: main
           branch: sync-web-assets
           delete-branch: true
 
