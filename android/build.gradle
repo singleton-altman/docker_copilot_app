@@ -35,12 +35,17 @@ subprojects {
             }
         }
 
-        // 确保 Android 扩展也使用 Java 17
+        // 确保 Android 扩展也使用 Java 17 和正确的 compileSdk
         if (project.hasProperty('android')) {
             project.android {
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_17
                     targetCompatibility = JavaVersion.VERSION_17
+                }
+                
+                // 确保所有子项目使用正确的 compileSdk（如果未设置）
+                if (compileSdk == null || compileSdk == 0) {
+                    compileSdk = 31
                 }
             }
         }
