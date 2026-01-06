@@ -354,7 +354,7 @@ class _DcImageScreenState extends State<DcImageScreen>
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: theme.textTheme.titleLarge?.color,
                   ),

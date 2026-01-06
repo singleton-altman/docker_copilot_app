@@ -40,7 +40,7 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
             largeTitle: Text('更新进度',
                 style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 24,
+                    fontSize: 18,
                     color: theme.appBarTheme.foregroundColor)),
             trailing: Container(
               decoration: BoxDecoration(
@@ -95,13 +95,13 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.update_outlined,
-                          size: 56, color: theme.colorScheme.primary),
+                          size: 30, color: theme.colorScheme.primary),
                     ),
                     const SizedBox(height: 24),
                     Text(
                       '暂无更新任务',
                       style: TextStyle(
-                        fontSize: 22,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: theme.textTheme.titleLarge?.color,
                       ),
@@ -115,19 +115,6 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 24, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: Icon(
-                        Icons.arrow_downward,
-                        size: 24,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
                   ],
                 ),
               ),

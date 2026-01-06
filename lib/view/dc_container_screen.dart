@@ -517,7 +517,7 @@ class _DcContainerScreenState extends State<DcContainerScreen>
               // 搜索框
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Container(
                     decoration: BoxDecoration(
                       color: theme.cardColor,
@@ -612,10 +612,13 @@ class _DcContainerScreenState extends State<DcContainerScreen>
               ]);
             }
 
-            return RefreshIndicator(
-              onRefresh: () => controller.getContainers(),
-              child: CustomScrollView(
-                slivers: slivers,
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: RefreshIndicator(
+                onRefresh: () => controller.getContainers(),
+                child: CustomScrollView(
+                  slivers: slivers,
+                ),
               ),
             );
           },

@@ -99,18 +99,6 @@ class _DcMainScreenState extends State<DcMainScreen> {
     super.dispose();
   }
 
-  // 根据选择的视图类型获取标题
-  String _getViewTitle() {
-    switch (_selectedViewType) {
-      case _InProgressViewType.containers:
-        return '容器列表';
-      case _InProgressViewType.images:
-        return '镜像列表';
-      case _InProgressViewType.backups:
-        return '时间线备份';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

@@ -55,16 +55,14 @@ class AppBindings extends Bindings {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  print('准备初始化 Hive...');
   await setupHiveBox();
-  print('Hive 初始化完成，准备 runApp');
 
   // 初始化主题控制器
   final themeController = Get.put(ThemeController());
 
   runApp(GetMaterialApp(
     initialBinding: AppBindings(), // 这里才注入 DcController
-    theme: ThemeData.light(useMaterial3: true).copyWith(
+    theme: ThemeData.light(useMaterial3: false).copyWith(
       scaffoldBackgroundColor: Colors.white,
       cardColor: Colors.white,
       appBarTheme: const AppBarTheme(
@@ -104,7 +102,7 @@ void main() async {
         ),
       ),
     ),
-    darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
+    darkTheme: ThemeData.dark(useMaterial3: false).copyWith(
       // iOS 风格的纯黑背景，兼容 Cupertino AppBar
       scaffoldBackgroundColor: const Color(0xFF000000),
       cardColor: const Color(0xFF1C1C1E), // iOS 风格的卡片背景
@@ -120,7 +118,7 @@ void main() async {
         primary: Color(0xFF0A84FF), // iOS 系统蓝色
         secondary: Color(0xFF5E5CE6), // iOS 紫色
         surface: Color(0xFF1C1C1E), // iOS 表面色
-        surfaceVariant: Color(0xFF2C2C2E), // iOS 变体表面色
+        surfaceContainerHighest: Color(0xFF2C2C2E), // iOS 变体表面色
         error: Color(0xFFFF453A), // iOS 红色
         onPrimary: Colors.white,
         onSecondary: Colors.white,
@@ -197,18 +195,6 @@ void main() async {
         color: Colors.white,
         size: 24,
       ),
-      // iOS 风格的卡片主题
-      cardTheme: CardTheme(
-        color: const Color(0xFF1C1C1E),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: Colors.white.withOpacity(0.1),
-            width: 0.5,
-          ),
-        ),
-      ),
       // iOS 风格的对话框背景
       dialogBackgroundColor: const Color(0xFF1C1C1E),
       // iOS 风格的底部导航栏
@@ -218,7 +204,7 @@ void main() async {
         unselectedItemColor: Color(0xFFEBEBF5), // iOS 次要文本色
       ),
     ),
-    themeMode: themeController.themeMode.value, // 使用主题控制器的值
+    themeMode: ThemeMode.system, // 使用主题控制器的值
     title: 'Docker Copilot',
     getPages: routes,
     home: const Welcome(),
