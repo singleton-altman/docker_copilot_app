@@ -88,7 +88,7 @@ class ContainerLogoWidget extends StatelessWidget {
       height: size * 0.6,
       fit: BoxFit.contain,
       colorFilter: ColorFilter.mode(
-        theme.colorScheme.primary,
+        theme.colorScheme.primary.withOpacity(0.6),
         BlendMode.srcIn,
       ),
       placeholderBuilder: (context) => _buildErrorWidget(theme),

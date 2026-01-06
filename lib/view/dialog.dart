@@ -9,38 +9,25 @@ showDelDialog(
   String? message,
   String okText = '删除',
 }) {
-  showCupertinoDialog(
-    context: context,
-    builder: (context) {
-      return CupertinoAlertDialog(
-        title: Text(title ?? '警告'),
-        content: Text(message ?? '是否删除?'),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(
-              '取消',
-              style: Get.textTheme.titleMedium?.copyWith(
-                color: Colors.grey[700],
-              ),
-            ),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-          CupertinoDialogAction(
-            onPressed: () {
-              Navigator.of(context).pop();
-              onOk?.call();
-            },
-            child: Text(
-              okText,
-              style: Get.textTheme.titleMedium?.copyWith(
-                color: Colors.red,
-              ),
-            ),
-          ),
-        ],
-      );
-    },
+  final theme = Theme.of(context);
+  Get.snackbar(
+    title ?? '警告',
+    message ?? '是否删除?',
+    backgroundColor: theme.colorScheme.primary.withOpacity(0.9),
+    colorText: Colors.white,
+    duration: const Duration(seconds: 5),
+    snackPosition: SnackPosition.BOTTOM,
+    mainButton: TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      onPressed: () {
+        onOk?.call();
+      },
+      child: Text(okText),
+    ),
   );
 }

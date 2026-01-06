@@ -1,5 +1,6 @@
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
+import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -47,7 +48,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 child: Text(
                   '一键清除',
                   style: TextStyle(
@@ -57,36 +59,9 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                   ),
                 ),
                 onPressed: () {
-                  // Show confirmation dialog
-                  showCupertinoDialog(
-                    context: context,
-                    builder: (context) => CupertinoAlertDialog(
-                      title: const Text('确认清除'),
-                      content: const Text('确定要清除所有已完成的更新记录吗？'),
-                      actions: [
-                        CupertinoDialogAction(
-                          child: Text('取消',
-                              style: TextStyle(
-                                  color: theme.colorScheme.primary)),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                        CupertinoDialogAction(
-                          isDestructiveAction: true,
-                          child: const Text('清除'),
-                          onPressed: () {
-                            controller
-                                .clearCompletedUpdateTasks(); // Call controller method
-                            Navigator.pop(context);
-                            // 添加清除成功的提示
-                            DialogUtils.showSuccessSnackbar(
-                              '清除成功',
-                              '已完成的更新记录已清除',
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  );
+                  showDelDialog(context, () async {
+                    controller.clearCompletedUpdateTasks();
+                  }, title: '确认清除', message: '确定要清除所有已完成的更新记录吗？', okText: '清除');
                 },
               ),
             ),
@@ -212,7 +187,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withOpacity(0.1),
+                                  color: theme.colorScheme.primary
+                                      .withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
@@ -231,7 +207,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                                       style: TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.w700,
-                                        color: theme.textTheme.titleLarge?.color,
+                                        color:
+                                            theme.textTheme.titleLarge?.color,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -254,7 +231,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                                       ? Colors.red.withOpacity(0.15)
                                       : (isSuccess
                                           ? Colors.green.withOpacity(0.15)
-                                          : theme.colorScheme.primary.withOpacity(0.15)),
+                                          : theme.colorScheme.primary
+                                              .withOpacity(0.15)),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Row(
@@ -318,7 +296,8 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                               ),
                               const SizedBox(height: 8),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     '更新进度',

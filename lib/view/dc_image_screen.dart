@@ -1,10 +1,10 @@
 import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
+import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 
 class DcImageScreen extends StatefulWidget {
   const DcImageScreen({super.key});
@@ -13,20 +13,208 @@ class DcImageScreen extends StatefulWidget {
   State<DcImageScreen> createState() => _DcImageScreenState();
 }
 
-class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateMixin {
+class _DcImageScreenState extends State<DcImageScreen>
+    with TickerProviderStateMixin {
   final controller = Get.find<DcController>();
-  
+
   // 用于跟踪哪些项目是展开的
   final Set<String> _expandedItems = {};
-  
+
   // 动画控制器映射
   final Map<String, AnimationController> _controllers = {};
   final Map<String, Animation<double>> _animations = {};
-  
+
   @override
   void initState() {
     super.initState();
     controller.getImageList();
+  }
+
+  Widget _buildStatusChip(ThemeData theme, bool inUse) {
+    final color = inUse ? Colors.green : theme.colorScheme.secondary;
+    final bg = inUse
+        ? Colors.green.withOpacity(0.12)
+        : theme.colorScheme.secondary.withOpacity(0.12);
+    final border = inUse
+        ? Colors.green.withOpacity(0.3)
+        : theme.colorScheme.secondary.withOpacity(0.3);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border, width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            inUse ? Icons.check_circle : Icons.info_outline,
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            inUse ? '已使用' : '未使用',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItemPopupMenu(ThemeData theme, DcImgaeListModel item) {
+    return PopupMenuButton<String>(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      color:
+          theme.brightness == Brightness.dark ? theme.cardColor : Colors.white,
+      elevation: 8,
+      offset: const Offset(0, 8),
+      tooltip: '更多操作',
+      onSelected: (value) {
+        switch (value) {
+          case 'delete':
+            showDelDialog(context, () {
+              controller.deleteImage(item.id);
+            });
+            break;
+          case 'forceDelete':
+            showDelDialog(context, () {
+              controller.deleteImage(item.id, forcus: true);
+            });
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          value: 'delete',
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.error.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: theme.colorScheme.error,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '删除镜像',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '删除此镜像',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:
+                            theme.textTheme.bodyMedium?.color?.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'forceDelete',
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.error.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.delete_forever,
+                  size: 18,
+                  color: theme.colorScheme.error,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '强制删除',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '强制删除镜像（即使正在使用）',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:
+                            theme.textTheme.bodyMedium?.color?.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primary.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: theme.colorScheme.primary.withOpacity(0.2),
+            width: 0.8,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.more_vert,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '操作',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -54,104 +242,168 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
             largeTitle: Text('镜像列表',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 26,
+                    fontSize: 18,
                     color: theme.appBarTheme.foregroundColor)),
-            trailing: Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.error.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text('一键清理',
-                    style: TextStyle(
-                        color: theme.colorScheme.error,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15)),
-                onPressed: () {
-                  showDelDialog(context, () {
-                    final ids = controller.imageList
-                        .where((el) =>
-                            el.tag == null || el.tag!.toLowerCase() == 'none')
-                        .map((el) => el.id)
-                        .toList();
-                    controller.deleteImages(ids);
-                  }, okText: '清理', message: '确定要清理所有无 tag 镜像吗？');
-                },
-              ),
-            ),
-          )
-        ],
-        body: Obx(
-          () => RefreshIndicator(
-            onRefresh: () => controller.getImageList(),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              child: CustomScrollView(
-                slivers: [
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 12),
-                  ),
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = controller.imageList[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12.0),
-                          child: Slidable(
-                            key: Key(item.name),
-                            endActionPane: ActionPane(
-                              motion: const ScrollMotion(),
-                              extentRatio: 0.35,
-                              children: [
-                                SlidableAction(
-                                  backgroundColor:
-                                      theme.colorScheme.error.withOpacity(0.9),
-                                  foregroundColor: theme.colorScheme.onError,
-                                  icon: Icons.delete_outline,
-                                  borderRadius: BorderRadius.circular(16),
-                                  label: '删除',
-                                  onPressed: (context) {
-                                    showDelDialog(context, () {
-                                      controller.deleteImage(item.id);
-                                    });
-                                  },
-                                ),
-                                SlidableAction(
-                                  backgroundColor: theme.colorScheme.error,
-                                  foregroundColor: theme.colorScheme.onError,
-                                  icon: Icons.delete_forever,
-                                  label: '强制\n删除',
-                                  borderRadius: BorderRadius.circular(16),
-                                  onPressed: (context) {
-                                    showDelDialog(context, () {
-                                      controller.deleteImage(item.id,
-                                          forcus: true);
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-                            child: _buildListItem(item, theme),
-                          ),
-                        );
-                      },
-                      childCount: controller.imageList.length,
-                    ),
-                  ),
-                ],
-              ),
+            trailing: IconButton(
+              icon: Icon(Icons.delete_forever_outlined,
+                  size: 26, color: theme.colorScheme.primary),
+              onPressed: () {
+                showDelDialog(context, () {
+                  final ids = controller.imageList
+                      .where((el) =>
+                          el.tag == null || el.tag!.toLowerCase() == 'none')
+                      .map((el) => el.id)
+                      .toList();
+                  controller.deleteImages(ids);
+                });
+              },
             ),
           ),
+        ],
+        body: Obx(
+          () {
+            // 按使用状态分组镜像
+            final usedImages =
+                controller.imageList.where((item) => item.inUsed).toList();
+            final unusedImages =
+                controller.imageList.where((item) => !item.inUsed).toList();
+
+            return RefreshIndicator(
+              onRefresh: () => controller.getImageList(),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
+                child: CustomScrollView(
+                  slivers: [
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 12),
+                    ),
+                    // 已使用镜像分组
+                    if (usedImages.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: _buildImageGroupCard(
+                          theme,
+                          isDark,
+                          '已使用镜像',
+                          usedImages,
+                          theme.colorScheme.primary,
+                        ),
+                      ),
+                    // 未使用镜像分组
+                    if (unusedImages.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: _buildImageGroupCard(
+                          theme,
+                          isDark,
+                          '未使用镜像',
+                          unusedImages,
+                          theme.colorScheme.secondary,
+                        ),
+                      ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 12),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
+      ),
+    );
+  }
+
+  /// 构建镜像分组卡片
+  Widget _buildImageGroupCard(
+    ThemeData theme,
+    bool isDark,
+    String title,
+    List<DcImgaeListModel> images,
+    Color accentColor,
+  ) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 分组标题
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: accentColor.withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: accentColor,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: theme.textTheme.titleLarge?.color,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${images.length}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // 镜像列表
+          ...images.asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
+            final isLast = index == images.length - 1;
+
+            return Column(
+              children: [
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: _buildListItem(item, theme),
+                ),
+                if (!isLast)
+                  Divider(
+                    height: 1,
+                    thickness: 0.5,
+                    indent: 16,
+                    endIndent: 16,
+                    color: theme.dividerColor.withOpacity(0.3),
+                  ),
+              ],
+            );
+          }),
+        ],
       ),
     );
   }
@@ -159,7 +411,7 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
   Widget _buildListItem(DcImgaeListModel item, ThemeData theme) {
     final isExpanded = _expandedItems.contains(item.id);
     final isDark = theme.brightness == Brightness.dark;
-    
+
     // 初始化动画控制器（如果尚未创建）
     if (!_controllers.containsKey(item.id)) {
       _controllers[item.id] = AnimationController(
@@ -171,25 +423,17 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
         curve: Curves.easeInOut,
       );
     }
-    
+
     // 根据展开状态更新动画
     if (isExpanded) {
       _controllers[item.id]!.forward();
     } else {
       _controllers[item.id]!.reverse();
     }
-    
+
     return Container(
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadowColor.withOpacity(0.1),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+      decoration: const BoxDecoration(
+        color: Colors.transparent,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,99 +450,84 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
               });
             },
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 镜像图标容器
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.layers_outlined,
-                      size: 24,
-                      color: theme.colorScheme.primary,
-                    ),
+                  // 镜像 Logo
+                  ContainerLogoWidget(
+                    containerName: null,
+                    imageName: item.name,
+                    size: 52,
+                    backgroundOpacity: 0.12,
                   ),
-                  const SizedBox(width: 16),
-                  // 镜像名称和标签
+                  const SizedBox(width: 14),
+                  // 名称 + 标签 + 简要信息
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: theme.textTheme.titleLarge?.color,
-                          ),
+                        // 第一行：镜像名称 + 状态
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textTheme.titleLarge?.color,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildStatusChip(theme, item.inUsed),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.tag ?? '-',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: theme.textTheme.bodyMedium?.color,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // 状态标签
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: item.inUsed
-                          ? Colors.green.withOpacity(0.15)
-                          : theme.colorScheme.secondary.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: item.inUsed
-                            ? Colors.green.withOpacity(0.3)
-                            : theme.colorScheme.secondary.withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          item.inUsed ? Icons.check_circle : Icons.info_outlined,
-                          size: 14,
-                          color: item.inUsed
-                              ? Colors.green
-                              : theme.colorScheme.secondary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          item.inUsed ? '已使用' : '未使用',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: item.inUsed
-                                ? Colors.green
-                                : theme.colorScheme.secondary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        const SizedBox(height: 8),
+                        // 第二行：Tag + 展开箭头
+                        Row(
+                          children: [
+                            // Tag 标签（与容器列表统一风格）
+                            if (item.tag != null && item.tag!.isNotEmpty)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? Colors.white.withOpacity(0.08)
+                                      : Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: theme.dividerColor.withOpacity(0.3),
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Text(
+                                  item.tag!,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            const Spacer(),
+                            Icon(
+                              isExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: theme.iconTheme.color,
+                              size: 22,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  // 展开/收起图标
-                  Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: theme.iconTheme.color,
-                    size: 24,
                   ),
                 ],
               ),
@@ -315,11 +544,13 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
     );
   }
 
-  Widget _buildExpandedContent(DcImgaeListModel item, ThemeData theme, bool isDark) {
+  Widget _buildExpandedContent(
+      DcImgaeListModel item, ThemeData theme, bool isDark) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 0),
       decoration: BoxDecoration(
-        color: isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
+        color:
+            isDark ? theme.cardColor.withOpacity(0.7) : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: theme.dividerColor.withOpacity(0.5),
@@ -360,6 +591,15 @@ class _DcImageScreenState extends State<DcImageScreen> with TickerProviderStateM
             label: '镜像大小',
             value: item.size,
             theme: theme,
+          ),
+          const SizedBox(height: 8),
+          // 操作菜单（底部右下角）
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 0, 12, 12),
+              child: _buildItemPopupMenu(theme, item),
+            ),
           ),
         ],
       ),

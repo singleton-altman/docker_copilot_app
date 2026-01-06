@@ -1,3 +1,4 @@
+import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -48,101 +49,21 @@ class _DcContainerDetailBottomSheetState
   String? _tagError;
 
   Future<void> _onStop() async {
-    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
-      context: context,
-      title: '确认停止',
-      content: '确定要停止该容器吗？',
-      confirmText: '停止',
-      cancelText: '取消',
-    );
-    if (confirmed == true) {
+    showDelDialog(context, () async {
       await controller.stopContainer(widget.container.id);
-    }
+    }, title: '确认停止', message: '确定要停止该容器吗？', okText: '停止');
   }
 
   Future<void> _onStart() async {
-    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
-      context: context,
-      title: '确认启动',
-      content: '确定要启动该容器吗？',
-      confirmText: '启动',
-      cancelText: '取消',
-    );
-    if (confirmed == true) {
+    showDelDialog(context, () async {
       await controller.startContainer(widget.container.id);
-    }
+    }, title: '确认启动', message: '确定要启动该容器吗？', okText: '启动');
   }
 
   Future<void> _onRestart() async {
-    final confirmed = await DialogUtils.showCupertinoConfirmDialog(
-      context: context,
-      title: '确认重启',
-      content: '确定要重启该容器吗？',
-      confirmText: '重启',
-      cancelText: '取消',
-    );
-    if (confirmed == true) {
+    showDelDialog(context, () async {
       await controller.restartContainer(widget.container.id);
-    }
-  }
-
-  Widget _buildControlButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onPressed,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? color.withOpacity(0.15) : color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withOpacity(0.3),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: CupertinoButton(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        minSize: 0,
-        onPressed: onPressed,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              constraints: const BoxConstraints(
-                minWidth: 40,
-                minHeight: 40,
-              ),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, size: 22, color: color),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    }, title: '确认重启', message: '确定要重启该容器吗？', okText: '重启');
   }
 
   /// 构建头部区域（Logo + 容器信息）
@@ -1509,8 +1430,8 @@ class _DcContainerDetailBottomSheetState
                   child: SingleChildScrollView(
                     controller: scrollController,
                     padding: EdgeInsets.only(
-                      left: 20,
-                      right: 20,
+                      left: 8,
+                      right: 8,
                       bottom: keyboardHeight > 0 ? keyboardHeight + 20 : 20,
                     ),
                     child: Container(

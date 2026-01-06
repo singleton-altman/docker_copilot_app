@@ -87,7 +87,6 @@ void main() async {
         primary: Colors.blue.shade600,
         secondary: Colors.blueAccent.shade400,
         surface: Colors.white,
-        background: Colors.white,
         error: Colors.red.shade600,
       ),
       textTheme: const TextTheme(
@@ -117,7 +116,7 @@ void main() async {
       ),
     ),
     darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
-      scaffoldBackgroundColor: const Color(0xFF121212),
+      scaffoldBackgroundColor: const Color.fromARGB(255, 75, 68, 68),
       cardColor: const Color(0xFF1E1E1E),
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF1E1E1E),
@@ -128,7 +127,6 @@ void main() async {
         primary: Colors.blue.shade300,
         secondary: Colors.blueAccent.shade200,
         surface: const Color(0xFF1E1E1E),
-        background: const Color(0xFF121212),
         error: Colors.red.shade300,
       ),
       textTheme: const TextTheme(
