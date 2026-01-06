@@ -7,6 +7,7 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
 import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
+import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -798,14 +799,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                 child: ListTile(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(Icons.inventory_2_outlined,
-                        color: theme.colorScheme.primary, size: 24),
+                  leading: ContainerLogoWidget(
+                    containerName: container.name,
+                    imageName: container.usingImage,
+                    size: 48,
+                    defaultIcon: Icons.inventory_2_outlined,
                   ),
                   title: Text(container.name,
                       style: TextStyle(

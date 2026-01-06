@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart';
+import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 
 class DcContainerScreen extends StatefulWidget {
   const DcContainerScreen({super.key});
@@ -144,17 +145,11 @@ class _DcContainerScreenState extends State<DcContainerScreen>
               children: [
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.dns_outlined,
-                        size: 24,
-                        color: theme.colorScheme.primary,
-                      ),
+                    ContainerLogoWidget(
+                      containerName: item.name,
+                      imageName: item.usingImage,
+                      size: 48,
+                      defaultIcon: Icons.dns_outlined,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
