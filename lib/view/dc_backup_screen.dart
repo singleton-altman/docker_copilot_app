@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class DcBackupScreen extends StatefulWidget {
   const DcBackupScreen({super.key});
@@ -15,7 +14,7 @@ class DcBackupScreen extends StatefulWidget {
 
 class _DcBackupScreenState extends State<DcBackupScreen> {
   final controller = Get.put(DcController());
-  bool _isTimelineView = false; // State variable for view mode
+  final bool _isTimelineView = true; // State variable for view mode
 
   @override
   void initState() {
@@ -39,6 +38,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                 : Colors.white.withOpacity(0.8), // 根据主题调整导航栏背景
             largeTitle: Text('备份',
                 style: TextStyle(
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
                     color: theme.appBarTheme.foregroundColor)), // 使用主题前景色
             trailing: Row(
@@ -96,20 +96,6 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                         color: theme.colorScheme.primary, // 使用主题主色
                       ),
                     ),
-                  ),
-                ),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  minSize: 30, // Adjust size as needed
-                  onPressed: () {
-                    setState(() {
-                      _isTimelineView = !_isTimelineView;
-                    });
-                  },
-                  child: Icon(
-                    _isTimelineView ? Icons.list : Icons.timeline,
-                    color: theme.colorScheme.primary, // 使用主题主色
-                    size: 26, // Adjust icon size
                   ),
                 ),
               ],

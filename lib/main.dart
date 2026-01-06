@@ -1,6 +1,5 @@
 import 'package:docker_copilot_app/view/dc_backup_screen.dart';
 import 'package:docker_copilot_app/view/dc_config_screen.dart';
-import 'package:docker_copilot_app/view/dc_container_detail_screen.dart';
 import 'package:docker_copilot_app/view/dc_container_screen.dart';
 import 'package:docker_copilot_app/view/dc_image_screen.dart';
 import 'package:docker_copilot_app/view/dc_main_screen.dart';
@@ -18,16 +17,6 @@ import 'package:docker_copilot_app/controller/dc_controller.dart'; // Import DcC
 class ThemeController extends GetxController {
   final _box = Hive.box('appPrefrences');
   final themeMode = ThemeMode.system.obs;
-
-  @override
-  void onInit() {
-    super.onInit();
-    // 从本地存储加载主题设置
-    final savedThemeMode = _box.get('themeMode');
-    if (savedThemeMode != null) {
-      themeMode.value = ThemeMode.values[savedThemeMode];
-    }
-  }
 
   // 切换主题模式
   void changeThemeMode(ThemeMode mode) {
@@ -116,43 +105,117 @@ void main() async {
       ),
     ),
     darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
-      scaffoldBackgroundColor: const Color.fromARGB(255, 75, 68, 68),
-      cardColor: const Color(0xFF1E1E1E),
+      // iOS 风格的纯黑背景，兼容 Cupertino AppBar
+      scaffoldBackgroundColor: const Color(0xFF000000),
+      cardColor: const Color(0xFF1C1C1E), // iOS 风格的卡片背景
+      // 兼容 Cupertino AppBar 的配置
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1E1E1E),
+        backgroundColor: Color(0xFF000000), // 纯黑背景，与 Cupertino 风格一致
         foregroundColor: Colors.white,
         elevation: 0,
+        systemOverlayStyle: null, // 让系统自动处理状态栏
       ),
+      // iOS 风格的配色方案
       colorScheme: ColorScheme.dark(
-        primary: Colors.blue.shade300,
-        secondary: Colors.blueAccent.shade200,
-        surface: const Color(0xFF1E1E1E),
-        error: Colors.red.shade300,
+        primary: const Color(0xFF0A84FF), // iOS 系统蓝色
+        secondary: const Color(0xFF5E5CE6), // iOS 紫色
+        surface: const Color(0xFF1C1C1E), // iOS 表面色
+        surfaceVariant: const Color(0xFF2C2C2E), // iOS 变体表面色
+        error: const Color(0xFFFF453A), // iOS 红色
+        onPrimary: Colors.white,
+        onSecondary: Colors.white,
+        onSurface: Colors.white,
+        onError: Colors.white,
+        brightness: Brightness.dark,
       ),
-      textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Colors.white),
-        bodyMedium: TextStyle(color: Colors.white70),
-        titleLarge: TextStyle(color: Colors.white),
-        titleMedium: TextStyle(color: Colors.white),
-        titleSmall: TextStyle(color: Colors.white70),
+      // 优化的文本主题，使用 iOS 风格的文本颜色
+      textTheme: TextTheme(
+        displayLarge: const TextStyle(color: Colors.white),
+        displayMedium: const TextStyle(color: Colors.white),
+        displaySmall: const TextStyle(color: Colors.white),
+        headlineLarge: const TextStyle(color: Colors.white),
+        headlineMedium: const TextStyle(color: Colors.white),
+        headlineSmall: const TextStyle(color: Colors.white),
+        titleLarge: const TextStyle(color: Colors.white),
+        titleMedium: const TextStyle(color: Colors.white),
+        titleSmall: TextStyle(
+            color: const Color(0xFFEBEBF5).withOpacity(0.6)), // iOS 次要文本色
+        bodyLarge: const TextStyle(color: Colors.white),
+        bodyMedium: TextStyle(
+            color: const Color(0xFFEBEBF5).withOpacity(0.6)), // iOS 次要文本色
+        bodySmall: TextStyle(color: const Color(0xFFEBEBF5).withOpacity(0.6)),
+        labelLarge: const TextStyle(color: Colors.white),
+        labelMedium: TextStyle(color: const Color(0xFFEBEBF5).withOpacity(0.6)),
+        labelSmall: TextStyle(color: const Color(0xFFEBEBF5).withOpacity(0.6)),
       ),
+      // iOS 风格的输入框
       inputDecorationTheme: InputDecorationTheme(
-        fillColor: const Color(0xFF2C2C2C),
+        fillColor: const Color(0xFF1C1C1E), // iOS 输入框背景
         filled: true,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Colors.white.withOpacity(0.1),
+            width: 1,
+          ),
+        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue.shade300),
+          borderSide: const BorderSide(
+            color: Color(0xFF0A84FF), // iOS 蓝色
+            width: 2,
+          ),
+        ),
+        hintStyle: TextStyle(
+          color: Colors.white.withOpacity(0.3),
         ),
       ),
+      // iOS 风格的按钮
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue.shade700,
+          backgroundColor: const Color(0xFF0A84FF), // iOS 蓝色
           foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
+      ),
+      // iOS 风格的分隔线
+      dividerColor: Colors.white.withOpacity(0.1),
+      dividerTheme: DividerThemeData(
+        color: Colors.white.withOpacity(0.1),
+        thickness: 0.5,
+        space: 1,
+      ),
+      // iOS 风格的图标主题
+      iconTheme: const IconThemeData(
+        color: Colors.white,
+        size: 24,
+      ),
+      // iOS 风格的卡片主题
+      cardTheme: CardTheme(
+        color: const Color(0xFF1C1C1E),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: Colors.white.withOpacity(0.1),
+            width: 0.5,
+          ),
+        ),
+      ),
+      // iOS 风格的对话框背景
+      dialogBackgroundColor: const Color(0xFF1C1C1E),
+      // iOS 风格的底部导航栏
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: Color(0xFF1C1C1E),
+        selectedItemColor: Color(0xFF0A84FF),
+        unselectedItemColor: Color(0xFFEBEBF5), // iOS 次要文本色
       ),
     ),
     themeMode: themeController.themeMode.value, // 使用主题控制器的值
