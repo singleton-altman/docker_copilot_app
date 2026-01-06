@@ -10,10 +10,29 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/central' }
-        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
+        // 优先使用阿里云镜像
+        maven { 
+            url 'https://maven.aliyun.com/repository/public'
+            allowInsecureProtocol = false
+        }
+        maven { 
+            url 'https://maven.aliyun.com/repository/google'
+            allowInsecureProtocol = false
+        }
+        maven { 
+            url 'https://maven.aliyun.com/repository/central'
+            allowInsecureProtocol = false
+        }
+        maven { 
+            url 'https://maven.aliyun.com/repository/gradle-plugin'
+            allowInsecureProtocol = false
+        }
+        // 备用：腾讯云镜像
+        maven { 
+            url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
+            allowInsecureProtocol = false
+        }
+        // 原始仓库作为最后备选
         google()
         mavenCentral()
         gradlePluginPortal()
