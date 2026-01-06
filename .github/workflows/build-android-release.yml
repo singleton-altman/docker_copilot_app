@@ -1,0 +1,215 @@
+name: Build Android Release
+
+on:
+    push:
+        tags:
+            - "v*" # 当推送以 v 开头的 tag 时触发
+    workflow_dispatch: # 允许手动触发
+
+permissions:
+    contents: write # 需要创建和上传 release
+
+jobs:
+    build-android:
+        runs-on: ubuntu-latest
+
+        steps:
+            # 1. Checkout 代码
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            # 2. 设置 Flutter 环境
+            - name: Setup Flutter
+              uses: subosito/flutter-action@v2
+              with:
+                  flutter-version: "3.32.8"
+                  channel: "stable"
+                  cache: true
+
+            # 3. 获取依赖
+            - name: Get dependencies
+              run: flutter pub get
+
+            # 4. 从 pubspec.yaml 读取版本号
+            - name: Extract version from pubspec.yaml
+              id: version
+              run: |
+                  VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //' | tr -d ' ')
+                  # 提取版本号部分（去掉构建号）
+                  VERSION_NAME=$(echo $VERSION | cut -d'+' -f1)
+                  echo "version=$VERSION" >> $GITHUB_OUTPUT
+                  echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+                  echo "📦 Version: $VERSION"
+                  echo "📦 Version Name: $VERSION_NAME"
+
+            # 5. 构建 Android Release APK
+            - name: Build Android Release APK
+              run: |
+                  flutter build apk --release
+                  echo "✅ APK built successfully"
+
+            # 6. 查找 APK 文件
+            - name: Find APK file
+              id: apk
+              run: |
+                  APK_PATH=$(find build/app/outputs/flutter-apk -name "*.apk" | head -1)
+                  if [ -z "$APK_PATH" ]; then
+                    echo "❌ APK file not found!"
+                    exit 1
+                  fi
+                  APK_NAME=$(basename "$APK_PATH")
+                  echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+                  echo "apk_name=$APK_NAME" >> $GITHUB_OUTPUT
+                  echo "📦 APK: $APK_NAME"
+                  ls -lh "$APK_PATH"
+
+            # 7. 检查是否存在相同版本的 Release
+            - name: Check existing release
+              id: check_release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  VERSION_NAME="${{ steps.version.outputs.version_name }}"
+                  TAG_NAME="v$VERSION_NAME"
+
+                  # 如果是通过 tag 触发的，使用该 tag
+                  if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+                    TAG_NAME="${GITHUB_REF#refs/tags/}"
+                  fi
+
+                  echo "🔍 Checking for existing release with tag: $TAG_NAME"
+
+                  # 获取所有 releases
+                  RELEASES=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
+                    "https://api.github.com/repos/${{ github.repository }}/releases")
+
+                  # 查找相同 tag 的 release
+                  EXISTING_RELEASE_ID=$(echo "$RELEASES" | \
+                    jq -r ".[] | select(.tag_name == \"$TAG_NAME\") | .id")
+
+                  if [ -n "$EXISTING_RELEASE_ID" ] && [ "$EXISTING_RELEASE_ID" != "null" ]; then
+                    echo "found=true" >> $GITHUB_OUTPUT
+                    echo "release_id=$EXISTING_RELEASE_ID" >> $GITHUB_OUTPUT
+                    echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+                    echo "⚠️ Found existing release with ID: $EXISTING_RELEASE_ID"
+                  else
+                    echo "found=false" >> $GITHUB_OUTPUT
+                    echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+                    echo "✅ No existing release found"
+                  fi
+
+            # 8. 删除旧的 Release（如果存在）
+            - name: Delete existing release
+              if: steps.check_release.outputs.found == 'true'
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  RELEASE_ID="${{ steps.check_release.outputs.release_id }}"
+                  echo "🗑️ Deleting existing release: $RELEASE_ID"
+                  curl -X DELETE \
+                    -H "Authorization: token $GITHUB_TOKEN" \
+                    "https://api.github.com/repos/${{ github.repository }}/releases/$RELEASE_ID"
+                  echo "✅ Old release deleted"
+
+            # 9. 删除旧的 Tag（如果存在且不是通过 tag 触发的）
+            - name: Delete existing tag
+              if: steps.check_release.outputs.found == 'true'
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  TAG_NAME="${{ steps.check_release.outputs.tag_name }}"
+                  CURRENT_REF="${{ github.ref }}"
+
+                  # 只有在不是通过该 tag 触发时才删除
+                  if [[ "$CURRENT_REF" != "refs/tags/$TAG_NAME" ]]; then
+                    echo "🗑️ Deleting existing tag: $TAG_NAME"
+                    curl -X DELETE \
+                      -H "Authorization: token $GITHUB_TOKEN" \
+                      "https://api.github.com/repos/${{ github.repository }}/git/refs/tags/$TAG_NAME" || \
+                    echo "⚠️ Tag may not exist, continuing..."
+                    echo "✅ Tag deletion attempted"
+                  else
+                    echo "ℹ️ Skipping tag deletion (triggered by this tag)"
+                  fi
+
+            # 10. 创建新的 Release
+            - name: Create Release
+              id: create_release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  VERSION_NAME="${{ steps.version.outputs.version_name }}"
+
+                  # 如果是通过 tag 触发的，使用该 tag；否则创建新 tag
+                  if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+                    TAG_NAME="${GITHUB_REF#refs/tags/}"
+                  else
+                    TAG_NAME="v$VERSION_NAME"
+                    # 创建 tag（如果不存在）
+                    echo "🏷️ Creating tag: $TAG_NAME"
+                    git config user.name "github-actions[bot]"
+                    git config user.email "github-actions[bot]@users.noreply.github.com"
+                    git tag -a "$TAG_NAME" -m "Release $VERSION_NAME" || echo "Tag may already exist"
+                    git push origin "$TAG_NAME" || echo "Tag push may have failed (may already exist)"
+                  fi
+
+                  echo "📦 Creating release: $TAG_NAME"
+
+                  RESPONSE=$(curl -s -X POST \
+                    -H "Authorization: token $GITHUB_TOKEN" \
+                    -H "Content-Type: application/json" \
+                    "https://api.github.com/repos/${{ github.repository }}/releases" \
+                    -d "{
+                      \"tag_name\": \"$TAG_NAME\",
+                      \"name\": \"Docker Copilot $VERSION_NAME\",
+                      \"body\": \"## Docker Copilot $VERSION_NAME\n\n### 📦 Build Information\n- **Version**: ${{ steps.version.outputs.version }}\n- **Build Date**: $(date -u +'%Y-%m-%d %H:%M:%S UTC')\n- **Commit**: ${{ github.sha }}\n- **Flutter Version**: 3.32.8\n\n### 📥 Download\nDownload the APK from the assets below.\",
+                      \"draft\": false,
+                      \"prerelease\": false
+                    }")
+
+                  RELEASE_ID=$(echo "$RESPONSE" | jq -r '.id')
+                  UPLOAD_URL=$(echo "$RESPONSE" | jq -r '.upload_url' | sed 's/{?name,label}//')
+
+                  if [ "$RELEASE_ID" == "null" ] || [ -z "$RELEASE_ID" ]; then
+                    echo "❌ Failed to create release"
+                    echo "$RESPONSE" | jq '.'
+                    exit 1
+                  fi
+
+                  echo "release_id=$RELEASE_ID" >> $GITHUB_OUTPUT
+                  echo "upload_url=$UPLOAD_URL" >> $GITHUB_OUTPUT
+                  echo "✅ Release created: $RELEASE_ID"
+
+            # 11. 上传 APK 到 Release
+            - name: Upload APK to Release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  APK_PATH="${{ steps.apk.outputs.apk_path }}"
+                  APK_NAME="${{ steps.apk.outputs.apk_name }}"
+                  UPLOAD_URL="${{ steps.create_release.outputs.upload_url }}"
+
+                  echo "📤 Uploading $APK_NAME to release..."
+
+                  curl -X POST \
+                    -H "Authorization: token $GITHUB_TOKEN" \
+                    -H "Content-Type: application/vnd.android.package-archive" \
+                    --data-binary "@$APK_PATH" \
+                    "$UPLOAD_URL?name=$APK_NAME"
+
+                  echo "✅ APK uploaded successfully"
+
+            # 12. 输出总结
+            - name: Summary
+              if: always()
+              run: |
+                  echo "## 📊 Build Summary" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Version**: ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Version Name**: ${{ steps.version.outputs.version_name }}" >> $GITHUB_STEP_SUMMARY
+                  echo "- **APK**: ${{ steps.apk.outputs.apk_name }}" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Release ID**: ${{ steps.create_release.outputs.release_id }}" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Flutter Version**: 3.32.8" >> $GITHUB_STEP_SUMMARY
+                  if [ "${{ steps.check_release.outputs.found }}" == "true" ]; then
+                    echo "- **Old Release Deleted**: ✅" >> $GITHUB_STEP_SUMMARY
+                  fi
