@@ -111,11 +111,6 @@ class _DcMainScreenState extends State<DcMainScreen> {
     }
   }
 
-  _gotoLogin() {
-    // 移除了跳转到登录页面的逻辑
-    // Get.toNamed("/dc/login");
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1092,7 +1087,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
         const SizedBox(height: 16),
         // 1+3 布局
         SizedBox(
-          height: 250,
+          height: 230,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

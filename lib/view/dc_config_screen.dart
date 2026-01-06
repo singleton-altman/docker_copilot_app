@@ -117,13 +117,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text('连接设置',
-            style: TextStyle(
-                color: theme.appBarTheme.foregroundColor, fontSize: 15)),
-        backgroundColor: theme.appBarTheme.backgroundColor,
-        elevation: 0,
-      ),
+      appBar: AppBar(),
       body: KeyboardDismissOnTap(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
