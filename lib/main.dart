@@ -116,12 +116,12 @@ void main() async {
         systemOverlayStyle: null, // 让系统自动处理状态栏
       ),
       // iOS 风格的配色方案
-      colorScheme: ColorScheme.dark(
-        primary: const Color(0xFF0A84FF), // iOS 系统蓝色
-        secondary: const Color(0xFF5E5CE6), // iOS 紫色
-        surface: const Color(0xFF1C1C1E), // iOS 表面色
-        surfaceVariant: const Color(0xFF2C2C2E), // iOS 变体表面色
-        error: const Color(0xFFFF453A), // iOS 红色
+      colorScheme: const ColorScheme.dark(
+        primary: Color(0xFF0A84FF), // iOS 系统蓝色
+        secondary: Color(0xFF5E5CE6), // iOS 紫色
+        surface: Color(0xFF1C1C1E), // iOS 表面色
+        surfaceVariant: Color(0xFF2C2C2E), // iOS 变体表面色
+        error: Color(0xFFFF453A), // iOS 红色
         onPrimary: Colors.white,
         onSecondary: Colors.white,
         onSurface: Colors.white,
