@@ -47,6 +47,7 @@ class _DcContainerDetailBottomSheetState
   String? _selectedTag;
   bool _isLoadingTags = false;
   String? _tagError;
+  final tagController = TextEditingController();
 
   Future<void> _onStop() async {
     showDelDialog(context, () async {
@@ -758,162 +759,89 @@ class _DcContainerDetailBottomSheetState
 
   /// 构建 Tag 选择器
   Widget _buildTagSelector(ThemeData theme, bool isDark) {
-    if (_isLoadingTags) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color:
-              isDark ? theme.cardColor.withOpacity(0.8) : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(8.0),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  theme.colorScheme.primary,
+    // 使用输入框 + 可选的下拉按钮
+    return Row(
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              _buildStyledTextField(
+                controller: tagController,
+                placeholder: '输入标签 (例如: latest)',
+                theme: theme,
+                isDark: isDark,
+                prefixIcon: Icons.label_outline,
+                onChanged: (value) {
+                  _selectedTag = value.trim().isEmpty ? null : value.trim();
+                  _updateFullImageName();
+                },
+              ),
+              // 显示加载状态
+              if (_isLoadingTags)
+                Positioned(
+                  right: 12,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              '正在加载标签...',
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.textTheme.bodyMedium?.color,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_tagError != null) {
-      return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.error.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: theme.colorScheme.error.withOpacity(0.3),
+              // 显示错误状态
+              if (_tagError != null && !_isLoadingTags)
+                Positioned(
+                  right: 12,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 18,
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 16,
-              color: theme.colorScheme.error,
+        // 如果加载到了 tag 列表，显示选择按钮
+        if (_availableTags.isNotEmpty && !_isLoadingTags) ...[
+          const SizedBox(width: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: theme.colorScheme.primary.withOpacity(0.3),
+                width: 1.5,
+              ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '加载标签失败: ${_tagError!.length > 50 ? _tagError!.substring(0, 50) + "..." : _tagError!}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: theme.colorScheme.error,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _showTagPicker(theme, isDark),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  child: Icon(
+                    Icons.arrow_drop_down,
+                    size: 20,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
             ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              minSize: 0,
-              onPressed: _loadTags,
-              child: Text(
-                '重试',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_availableTags.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color:
-              isDark ? theme.cardColor.withOpacity(0.8) : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(8.0),
-        ),
-        child: Text(
-          '暂无可用标签',
-          style: TextStyle(
-            fontSize: 14,
-            color: theme.textTheme.bodyMedium?.color,
           ),
-        ),
-      );
-    }
-
-    // 使用可点击的选择器（Chip 风格）
-    return GestureDetector(
-      onTap: () => _showTagPicker(theme, isDark),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        decoration: BoxDecoration(
-          color:
-              isDark ? theme.cardColor.withOpacity(0.6) : Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: theme.colorScheme.primary.withOpacity(0.3),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.label_outline,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                _selectedTag ?? 'latest',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: isDark ? Colors.white : Colors.black87,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.arrow_drop_down,
-                size: 20,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
+        ],
+      ],
     );
   }
 
@@ -1102,6 +1030,7 @@ class _DcContainerDetailBottomSheetState
                             onTap: () {
                               setState(() {
                                 _selectedTag = tag;
+                                tagController.text = tag; // 更新输入框
                                 _updateFullImageName();
                               });
                               Navigator.pop(context);
@@ -1211,6 +1140,16 @@ class _DcContainerDetailBottomSheetState
     _loadTags();
   }
 
+  @override
+  void dispose() {
+    tagController.dispose();
+    nameController.dispose();
+    imageNameController.dispose();
+    imageBaseController.dispose();
+    nameFocusNode.dispose();
+    super.dispose();
+  }
+
   /// 解析镜像名称，分离出基础镜像名和 tag
   void _parseImageName(String fullImageName) {
     // 移除可能的仓库前缀（如 docker.io/, registry.hub.docker.com/）
@@ -1229,9 +1168,11 @@ class _DcContainerDetailBottomSheetState
       final parts = imageName.split(':');
       imageBaseController.text = parts[0];
       _selectedTag = parts[1];
+      tagController.text = parts[1]; // 设置输入框的值
     } else {
       imageBaseController.text = imageName;
       _selectedTag = 'latest';
+      tagController.text = 'latest'; // 设置输入框的值
     }
 
     // 更新完整的镜像名称
@@ -1241,7 +1182,10 @@ class _DcContainerDetailBottomSheetState
   /// 更新完整的镜像名称
   void _updateFullImageName() {
     final base = imageBaseController.text.trim();
-    final tag = _selectedTag ?? 'latest';
+    final tag = tagController.text.trim().isEmpty
+        ? (_selectedTag ?? 'latest')
+        : tagController.text.trim();
+    _selectedTag = tag.isEmpty ? null : tag;
     imageNameController.text = '$base:$tag';
   }
 
