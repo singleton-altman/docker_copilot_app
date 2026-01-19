@@ -8,6 +8,7 @@ import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导
 import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
 import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
+import 'package:docker_copilot_app/model/dc_update_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -523,15 +524,23 @@ class _DcMainScreenState extends State<DcMainScreen> {
                     ),
                     const SizedBox(height: 8),
                     Expanded(
-                      child: _buildCompactHorizontalCard(
-                        theme: theme,
-                        title: '任务',
-                        value: '0', // TODO: 从更新进度获取
-                        icon: Icons.update,
-                        color: Colors.green,
-                        badge: null,
-                        onTap: () => Get.toNamed('/dc/update'),
-                      ),
+                      child: Obx(() {
+                        final activeTasks = controller.updateTasks
+                            .where((task) => !task.isDone)
+                            .toList();
+                        final totalTasks = controller.updateTasks.length;
+                        return _buildCompactHorizontalCard(
+                          theme: theme,
+                          title: '任务',
+                          value: '$totalTasks',
+                          icon: Icons.update,
+                          color: Colors.green,
+                          badge: activeTasks.isNotEmpty
+                              ? '${activeTasks.length}'
+                              : null,
+                          onTap: () => Get.toNamed('/dc/update'),
+                        );
+                      }),
                     ),
                     const SizedBox(height: 8),
                     Expanded(
@@ -752,109 +761,117 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
   // MARK: - Pending Updates Section
   Widget _buildPendingUpdatesSection(ThemeData theme, bool isDark) {
-    final updateContainers = controller.containers
-        .where((container) => container.haveUpdate)
-        .toList();
-    final hasUpdates = updateContainers.isNotEmpty;
-    final displayedContainers = hasUpdates
-        ? updateContainers.take(3).toList()
-        : controller.containers.take(3).toList();
+    return Obx(() {
+      final updateContainers = controller.containers
+          .where((container) => container.haveUpdate)
+          .toList();
+      final hasUpdates = updateContainers.isNotEmpty;
+      final displayedContainers = hasUpdates
+          ? updateContainers.take(3).toList()
+          : controller.containers.take(3).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              hasUpdates ? '待更新容器' : '常用',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: theme.textTheme.titleLarge?.color,
-              ),
-            ),
-            TextButton(
-              onPressed: () => Get.toNamed('/dc/container'),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '查看全部',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: theme.colorScheme.primary,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.brightness == Brightness.dark
-                ? theme.cardColor
-                : Colors.grey.shade50,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: theme.dividerColor.withOpacity(0.1),
-              width: 1,
-            ),
-          ),
-          child: Column(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ...displayedContainers.map((container) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                  ),
-                  child: _buildCompactContainerCard(
-                    theme: theme,
-                    container: container,
-                    showUpdateBadge: hasUpdates,
-                    onTap: () => showDetailBottomSheet(context, container),
-                  ),
-                );
-              }),
-              if (displayedContainers.length <
-                  (hasUpdates
-                      ? updateContainers.length
-                      : controller.containers.length))
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(
-                    children: [
-                      Text(
-                        '还有 ${(hasUpdates ? updateContainers.length : controller.containers.length) - displayedContainers.length} 个容器',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 12,
+              Text(
+                hasUpdates ? '待更新容器' : '常用',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: theme.textTheme.titleLarge?.color,
+                ),
+              ),
+              TextButton(
+                onPressed: () => Get.toNamed('/dc/container'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '查看全部',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                         color: theme.colorScheme.primary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ],
                 ),
+              ),
             ],
           ),
-        ),
-      ],
-    );
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.brightness == Brightness.dark
+                  ? theme.cardColor
+                  : Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: theme.dividerColor.withOpacity(0.1),
+                width: 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                ...displayedContainers.map((container) {
+                  // 查找该容器是否有正在进行的更新任务
+                  final activeTask = controller.updateTasks.firstWhereOrNull(
+                    (task) =>
+                        task.containerName == container.name && !task.isDone,
+                  );
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                    ),
+                    child: _buildCompactContainerCard(
+                      theme: theme,
+                      container: container,
+                      showUpdateBadge: hasUpdates,
+                      activeTask: activeTask,
+                      onTap: () => showDetailBottomSheet(context, container),
+                    ),
+                  );
+                }),
+                if (displayedContainers.length <
+                    (hasUpdates
+                        ? updateContainers.length
+                        : controller.containers.length))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Text(
+                          '还有 ${(hasUpdates ? updateContainers.length : controller.containers.length) - displayedContainers.length} 个容器',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 12,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
   }
 
   // MARK: - Compact Container Card
@@ -862,63 +879,113 @@ class _DcMainScreenState extends State<DcMainScreen> {
     required ThemeData theme,
     required DcContainerListModel container,
     required bool showUpdateBadge,
+    DcUpdateModel? activeTask,
     required VoidCallback onTap,
   }) {
+    final hasActiveTask = activeTask != null;
+
     return GestureDetector(
       onTap: onTap,
-      child: Row(
+      child: Column(
         children: [
-          ContainerLogoWidget(
-            containerName: container.name,
-            imageName: container.usingImage,
-            size: 55,
-            defaultIcon: Icons.dns_outlined,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  container.name,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: theme.textTheme.titleLarge?.color,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  container.usingImage,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.textTheme.bodySmall?.color,
-                    fontFamily: 'monospace',
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          if (showUpdateBadge)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(8),
+          Row(
+            children: [
+              ContainerLogoWidget(
+                containerName: container.name,
+                imageName: container.usingImage,
+                size: 55,
+                defaultIcon: Icons.dns_outlined,
               ),
-              child: const Text(
-                '更新',
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      container.name,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.titleLarge?.color,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      container.usingImage,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.textTheme.bodySmall?.color,
+                        fontFamily: 'monospace',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (hasActiveTask)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${activeTask.progress}%',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              else if (showUpdateBadge)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.orange,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    '更新',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          // 如果有正在进行的任务，显示进度条
+          if (hasActiveTask) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: activeTask.progress / 100.0,
+                backgroundColor: theme.colorScheme.primary.withOpacity(0.15),
+                color: theme.colorScheme.primary,
+                minHeight: 4,
+              ),
+            ),
+            if (activeTask.content.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                activeTask.content,
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: theme.textTheme.bodySmall?.color,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
+            ],
+          ],
         ],
       ),
     );

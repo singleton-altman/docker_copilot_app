@@ -7,7 +7,6 @@ import 'package:docker_copilot_app/view/dc_update_progress_screen.dart';
 import 'package:docker_copilot_app/view/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'; // Add this line
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -58,7 +57,6 @@ void main() async {
   await setupHiveBox();
 
   // 初始化主题控制器
-  final themeController = Get.put(ThemeController());
 
   runApp(GetMaterialApp(
     initialBinding: AppBindings(), // 这里才注入 DcController
@@ -208,7 +206,6 @@ void main() async {
     title: 'Docker Copilot',
     getPages: routes,
     home: const Welcome(),
-    builder: EasyLoading.init(),
     // Add localization support
     localizationsDelegates: const [
       GlobalMaterialLocalizations.delegate,

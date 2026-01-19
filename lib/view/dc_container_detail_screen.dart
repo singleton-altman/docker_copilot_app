@@ -1152,25 +1152,17 @@ class _DcContainerDetailBottomSheetState
 
   /// 解析镜像名称，分离出基础镜像名和 tag
   void _parseImageName(String fullImageName) {
-    // 移除可能的仓库前缀（如 docker.io/, registry.hub.docker.com/）
-    String imageName = fullImageName;
-    if (imageName.contains('/')) {
-      final parts = imageName.split('/');
-      // 如果包含仓库地址，取最后两部分
-      if (parts.length > 2 &&
-          (parts[0].contains('.') || parts[0] == 'docker.io')) {
-        imageName = parts.sublist(parts.length - 2).join('/');
-      }
-    }
-
-    // 分离 image 和 tag
-    if (imageName.contains(':')) {
-      final parts = imageName.split(':');
+    // 保留完整的镜像名称（包括仓库地址），只分离 tag
+    // 例如：xxx.xyz/dc/imageName:tag -> base: xxx.xyz/dc/imageName, tag: tag
+    if (fullImageName.contains(':')) {
+      final parts = fullImageName.split(':');
+      // 保留完整的镜像名称（包括仓库地址），只移除 tag
       imageBaseController.text = parts[0];
       _selectedTag = parts[1];
       tagController.text = parts[1]; // 设置输入框的值
     } else {
-      imageBaseController.text = imageName;
+      // 没有 tag，保留完整的镜像名称
+      imageBaseController.text = fullImageName;
       _selectedTag = 'latest';
       tagController.text = 'latest'; // 设置输入框的值
     }
@@ -1200,7 +1192,23 @@ class _DcContainerDetailBottomSheetState
     });
 
     try {
-      final tags = await _tagService.fetchDockerHubTags(baseImage);
+      // 从完整的镜像名称中提取用于查询的部分
+      // 例如：xxx.xyz/dc/imageName -> dc/imageName (移除仓库地址)
+      // 例如：docker.io/library/nginx -> library/nginx (保留 Docker Hub 格式)
+      String queryImageName = baseImage;
+
+      // 如果包含仓库地址（包含点或包含 docker.io），提取镜像名称部分
+      if (baseImage.contains('/')) {
+        final parts = baseImage.split('/');
+        // 如果第一部分包含点（如 xxx.xyz）或者是 docker.io，说明是仓库地址
+        if (parts.length > 2 &&
+            (parts[0].contains('.') || parts[0] == 'docker.io')) {
+          // 移除仓库地址，保留镜像名称部分
+          queryImageName = parts.sublist(1).join('/');
+        }
+      }
+
+      final tags = await _tagService.fetchDockerHubTags(queryImageName);
       setState(() {
         _availableTags = tags.map((t) => t.name).toList();
         // 如果当前 tag 不在列表中，添加到列表开头

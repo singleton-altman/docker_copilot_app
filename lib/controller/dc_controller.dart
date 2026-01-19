@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:docker_copilot_app/controller/dc_service.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/model/dc_config.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
@@ -112,7 +111,7 @@ class DcController extends GetxService {
       appPrefrences.put(DcController.hostKey, host);
       appPrefrences.put(DcController.securityKey, securityKey);
     }
-    EasyLoading.showSuccess('登录成功');
+    DialogUtils.showSuccessSnackbar('提示', '登录成功');
     service.cookie = result.jwt!;
     if (Platform.isIOS) {
       await channel.invokeMethod("kReloadToken", {
@@ -150,11 +149,11 @@ class DcController extends GetxService {
     try {
       final result = ids.map((id) => service.deleteImage(id, force: true));
       await Future.wait(result);
-      EasyLoading.showSuccess('清理中...');
+      DialogUtils.showSuccessSnackbar('提示', '清理中...');
       getImageList();
-      EasyLoading.showSuccess('清理完成');
+      DialogUtils.showSuccessSnackbar('提示', '清理完成');
     } catch (e) {
-      EasyLoading.showError('删除失败: $e');
+      DialogUtils.showErrorSnackbar('提示', '删除失败: $e');
     }
   }
 
@@ -165,65 +164,60 @@ class DcController extends GetxService {
   }
 
   createBackup() async {
-    EasyLoading.show();
     try {
       final result = await service.backupContainer();
       getBackupList();
-      EasyLoading.showSuccess('Yaml备份成功');
+      DialogUtils.showSuccessSnackbar('提示', 'Yaml备份成功');
       return result;
     } catch (e) {
-      EasyLoading.showError('Yaml备份失败: $e');
+      DialogUtils.showErrorSnackbar('提示', 'Yaml备份失败: $e');
     }
     return;
   }
 
   createBackup2compose() async {
-    EasyLoading.show();
     try {
       final result = await service.backupContainer2compose();
       getBackupList();
-      EasyLoading.showSuccess('Compose备份成功');
+      DialogUtils.showSuccessSnackbar('提示', 'Compose备份成功');
       return result;
     } catch (e) {
-      EasyLoading.showError('Compose备份失败: $e');
+      DialogUtils.showErrorSnackbar('提示', 'Compose备份失败: $e');
     }
     return;
   }
 
   deleteBackup({required String filename}) async {
-    EasyLoading.show();
     try {
       await service.deleteBackupV2(filename: filename);
       getBackupList();
-      EasyLoading.showSuccess('备份$filename已删除');
+      DialogUtils.showSuccessSnackbar('提示', '备份$filename已删除');
     } catch (e) {
-      EasyLoading.showError('备份$filename删除失败: $e');
+      DialogUtils.showErrorSnackbar('提示', '备份$filename删除失败: $e');
     }
     return;
   }
 
   restoreBackup(String id) async {
-    EasyLoading.show();
     try {
       final result = await service.restoreBackup(id);
       getBackupList();
-      EasyLoading.showSuccess('备份$id已恢复');
+      DialogUtils.showSuccessSnackbar('提示', '备份$id已恢复');
       return result;
     } catch (e) {
-      EasyLoading.showError('备份$id恢复失败: $e');
+      DialogUtils.showErrorSnackbar('提示', '备份$id恢复失败: $e');
     }
     return;
   }
 
   deleteImage(String id, {bool? forcus}) async {
-    EasyLoading.show();
     try {
       final result = await service.deleteImage(id, force: forcus ?? false);
       getImageList();
-      EasyLoading.showSuccess('删除成功');
+      DialogUtils.showSuccessSnackbar('提示', '删除成功');
       return result;
     } catch (e) {
-      EasyLoading.showError('删除失败: $e');
+      DialogUtils.showErrorSnackbar('提示', '删除失败: $e');
     }
     return;
   }
@@ -257,26 +251,23 @@ class DcController extends GetxService {
   }
 
   Future<String> stopContainer(String id) async {
-    EasyLoading.show();
     final result = await service.stopContainer(id);
     getContainers();
-    EasyLoading.showSuccess(result);
+    DialogUtils.showSuccessSnackbar('提示', '停止成功');
     return result;
   }
 
   Future<String> startContainer(String id) async {
-    EasyLoading.show();
     final result = await service.startContainer(id);
     getContainers();
-    EasyLoading.showSuccess(result);
+    DialogUtils.showSuccessSnackbar('提示', '启动成功');
     return result;
   }
 
   Future<String> restartContainer(String id) async {
-    EasyLoading.show();
     final result = await service.restartContainer(id);
     getContainers();
-    EasyLoading.showSuccess(result);
+    DialogUtils.showSuccessSnackbar('提示', '重启成功');
     return result;
   }
 
@@ -291,6 +282,7 @@ class DcController extends GetxService {
         if (task.progress > result.percentage) {
           return;
         }
+        final wasDone = task.isDone;
         task.progress = result.percentage;
         task.content = result.detailMsg;
         task.isDone = result.isDone;
@@ -303,8 +295,12 @@ class DcController extends GetxService {
             "isDone": task.isDone,
           });
         }
-        if (task.isDone) {
+        // 如果任务刚刚完成，刷新容器列表和镜像列表
+        if (task.isDone && !wasDone) {
+          // 延迟一点时间，确保服务器已经处理完成
+          await Future.delayed(const Duration(milliseconds: 500));
           getContainers();
+          getImageList();
         }
       }
     });

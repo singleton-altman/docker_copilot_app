@@ -1,7 +1,7 @@
 name: docker_copilot_app
 description: A new Flutter project.
 publish_to: none
-version: 2.0.0+10001
+version: 2.0.1+10002
 environment:
   sdk: '>=3.4.0 <4.0.0'
 dependencies:
@@ -13,7 +13,6 @@ dependencies:
   get: ^4.6.6
   freezed_annotation: ^2.4.4
   json_annotation: ^4.9.0
-  flutter_easyloading: ^3.0.5
   hive_flutter: ^1.1.0
   flutter_slidable: ^3.1.2
   logger: ^2.5.0
@@ -21,7 +20,7 @@ dependencies:
   path_provider: ^2.1.5
   flutter_svg: ^2.0.10
   url_launcher: ^6.3.0
-  package_info_plus:  ^8.1.1
+  package_info_plus: ^8.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
