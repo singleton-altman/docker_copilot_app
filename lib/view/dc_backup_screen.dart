@@ -13,7 +13,8 @@ class DcBackupScreen extends StatefulWidget {
 
 class _DcBackupScreenState extends State<DcBackupScreen> {
   final controller = Get.put(DcController());
-  final bool _isTimelineView = true; // State variable for view mode
+  final bool _isTimelineView = true;
+  final Set<String> _expandedItems = {};
 
   @override
   void initState() {

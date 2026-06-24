@@ -20,14 +20,10 @@ class DcMainScreen extends StatefulWidget {
 }
 
 class _DcMainScreenState extends State<DcMainScreen> {
-  final controller = Get.put(DcController());
-  final themeController = Get.find<ThemeController>();
-
-class _DcMainScreenState extends State<DcMainScreen> {
   final controller = Get.put(DcController(), permanent: true);
   final themeController = Get.put(ThemeController());
 
-  final loginStatus = LoginStatus.notLogin.obs;
+  final isLoginSuccess = false.obs;
   Timer? _refreshTimer;
 
   // 添加文本控制器作为类成员
@@ -71,7 +67,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
     _loadAppVersion();
     this.isLoginSuccess.value = isLoginSuccess;
     setState(() {});
-    if (status == LoginStatus.loginSuccess) {
+    if (isLoginSuccess) {
       controller.getContainers();
       controller.getImageList();
       controller.getBackupList();
@@ -123,19 +119,11 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       fontWeight: FontWeight.w700,
                       fontSize: 24,
                       color: theme.appBarTheme.foregroundColor)),
-              trailing: _appBarActions(),
+              trailing: Obx(() => _appBarActions()),
               leading: const SizedBox.shrink(),
             ),
           ],
           body: Obx(
-            () {
-              return loginStatus.value != LoginStatus.loginSuccess
-                  ? _buildLoginSection()
-                  : _buildMainSection();
-            },
-          ),
-        ],
-        body: Obx(
           () {
             return controller.config.value == null || !isLoginSuccess.value
                 ? Center(
@@ -399,6 +387,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
           },
         ),
       ),
+    ),
     );
   }
 
