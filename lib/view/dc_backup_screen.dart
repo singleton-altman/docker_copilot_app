@@ -12,9 +12,8 @@ class DcBackupScreen extends StatefulWidget {
 }
 
 class _DcBackupScreenState extends State<DcBackupScreen> {
-  final controller = Get.find<DcController>();
-  bool _isTimelineView = false; // State variable for view mode
-  final Set<String> _expandedItems = {}; // 跟踪展开的项目
+  final controller = Get.put(DcController());
+  final bool _isTimelineView = true; // State variable for view mode
 
   @override
   void initState() {
@@ -38,6 +37,7 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                 : Colors.white.withOpacity(0.8), // 根据主题调整导航栏背景
             largeTitle: Text('备份',
                 style: TextStyle(
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
                     color: theme.appBarTheme.foregroundColor)), // 使用主题前景色
             trailing: Row(
@@ -95,20 +95,6 @@ class _DcBackupScreenState extends State<DcBackupScreen> {
                         color: theme.colorScheme.primary, // 使用主题主色
                       ),
                     ),
-                  ),
-                ),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  minSize: 30, // Adjust size as needed
-                  onPressed: () {
-                    setState(() {
-                      _isTimelineView = !_isTimelineView;
-                    });
-                  },
-                  child: Icon(
-                    _isTimelineView ? Icons.list : Icons.timeline,
-                    color: theme.colorScheme.primary, // 使用主题主色
-                    size: 26, // Adjust icon size
                   ),
                 ),
               ],

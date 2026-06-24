@@ -6,8 +6,8 @@ import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
 import 'package:docker_copilot_app/model/dc_response.dart';
 import 'package:docker_copilot_app/model/dc_update_result.dart';
 import 'package:docker_copilot_app/model/dc_version_info.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 import 'package:docker_copilot_app/utils/logger.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 
@@ -69,7 +69,7 @@ class DcService {
             validateStatus: validateStatus,
             contentType: contentType),
       );
-      print('response: $response');
+      log.d('response: $response');
       // Check if response.data is null or not the expected format
       if (response.data is Map<String, dynamic>) {
         return DcResponse.fromJson(response.data);
@@ -157,7 +157,7 @@ class DcService {
       contentType: 'application/x-www-form-urlencoded',
     );
     if (resp?.code != 200) {
-      EasyLoading.showError(resp?.msg ?? '更新失败');
+      DialogUtils.showErrorSnackbar('提示', '更新失败');
       throw Exception(resp?.msg);
     }
     return (resp?.data as Map<String, dynamic>)['taskID'];

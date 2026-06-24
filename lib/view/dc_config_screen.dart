@@ -1,10 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
-import 'package:docker_copilot_app/utils/shared_preferences.dart';
 
 class DcConfigScreen extends StatefulWidget {
   const DcConfigScreen({super.key});
@@ -265,41 +263,33 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text('连接设置',
-            style: TextStyle(
-                color: theme.appBarTheme.foregroundColor, fontSize: 15)),
-        backgroundColor: theme.appBarTheme.backgroundColor,
-        elevation: 0,
-      ),
-      body: KeyboardDismissOnTap(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '连接设置',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: theme.textTheme.titleLarge?.color,
-                ),
+      appBar: AppBar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Docker Copilot 连接设置',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: theme.textTheme.titleLarge?.color,
               ),
-              const SizedBox(height: 6),
-              Text(
-                '配置您的 Docker 服务器连接信息',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.textTheme.bodyMedium?.color,
-                ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '配置您的 Docker 服务器连接信息',
+              style: TextStyle(
+                fontSize: 14,
+                color: theme.textTheme.bodyMedium?.color,
               ),
-              const SizedBox(height: 20),
-              Obx(() => controller.config.value != null
-                  ? _buildLoggedInState(theme, isDark)
-                  : _buildLoginSection(theme, isDark)),
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+            Obx(() => controller.config.value != null
+                ? _buildLoggedInState(theme, isDark)
+                : _buildLoginSection(theme, isDark)),
+          ],
         ),
       ),
     );

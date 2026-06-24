@@ -1,4 +1,3 @@
-import 'package:logger/logger.dart';
 import 'package:dio/dio.dart';
 
 class Log extends Interceptor {

@@ -3,10 +3,52 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        // 华为开源镜像：https://mirrors.huaweicloud.com
+        maven { url 'https://repo.huaweicloud.com/repository/maven' }
+        maven {
+            url "https://mvn.zztfly.com/android"
+        }
+        maven { url 'https://repo.huaweicloud.com/repository/maven/' }
+        maven { url 'https://developer.huawei.com/repo/' }
+        // JitPack 远程仓库：https://jitpack.io
+        maven { url 'https://jitpack.io' }
     }
+
     dependencies {
         classpath 'com.android.tools.build:gradle:8.3.0'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+subprojects {
+    afterEvaluate { project ->
+        // 确保所有 Java 编译任务使用 Java 17
+        project.tasks.withType(JavaCompile).configureEach {
+            sourceCompatibility = JavaVersion.VERSION_17
+            targetCompatibility = JavaVersion.VERSION_17
+        }
+
+        // 确保所有 Kotlin 编译任务使用 Java 17
+        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+            kotlinOptions {
+                jvmTarget = "17"
+            }
+        }
+
+        // 确保 Android 扩展也使用 Java 17 和正确的 compileSdk
+        if (project.hasProperty('android')) {
+            project.android {
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+                
+                // 确保所有子项目使用正确的 compileSdk（如果未设置）
+                if (compileSdk == null || compileSdk == 0) {
+                    compileSdk = 31
+                }
+            }
+        }
     }
 }
 
@@ -14,29 +56,22 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/nexus/content/repositories/jcenter' }
+        // 华为开源镜像：https://mirrors.huaweicloud.com
+        maven { url 'https://repo.huaweicloud.com/repository/maven' }
+        maven { url "https://mvn.mob.com/android" }
+        maven { url 'https://developer.huawei.com/repo/' }
+        // JitPack 远程仓库：https://jitpack.io
+        maven { url 'https://jitpack.io' }
     }
 }
 
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
-    afterEvaluate { project ->
-        if (project.hasProperty('android')) {
-            android {
-                if (project.name == 'app') {
-                    namespace = "com.example.docker_copilot_app"
-                } else if (project.name == 'flutter_keyboard_visibility') {
-                    namespace = "com.jrai.flutter_keyboard_visibility"
-                } else if (project.name == 'path_provider_android') {
-                    namespace = "io.flutter.plugins.pathprovider"
-                } else if (project.name == 'url_launcher_android') {
-                    namespace = "io.flutter.plugins.urllauncher"
-                } else {
-                    namespace = "com.example.docker_copilot_app.${project.name}"
-                }
-            }
-        }
-    }
 }
 subprojects {
     project.evaluationDependsOn(":app")
@@ -45,3 +80,4 @@ subprojects {
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
+
