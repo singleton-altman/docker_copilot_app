@@ -10,8 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart'; // Import ThemeCont
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-      // final appController = Get.put(AppController());
+  // final appController = Get.put(AppController());
   await setupSharedPreferences();
   // await appController.themeController.setupTheme();
   final theme = await SharedPreferences.getInstance();
@@ -22,9 +21,7 @@ void main() async {
   } else {
     themeMode = ThemeMode.system;
   }
-  } catch (e) {
-    print('11111error: $e');
-  }
+
   // 初始化主题
   runApp(GetMaterialApp(
     // initialBinding: AppBindings(), // 这里才注入 DcController
@@ -34,7 +31,7 @@ void main() async {
     title: 'DCPilot',
     getPages: routes,
     builder: EasyLoading.init(),
-    home: const Welcome(),
+    // home: const Welcome(),
     // Add localization support
     localizationsDelegates: const [
       GlobalMaterialLocalizations.delegate,
