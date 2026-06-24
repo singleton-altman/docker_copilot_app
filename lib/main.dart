@@ -10,7 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart'; // Import ThemeCont
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // final appController = Get.put(AppController());
+  try {
+      // final appController = Get.put(AppController());
   await setupSharedPreferences();
   // await appController.themeController.setupTheme();
   final theme = await SharedPreferences.getInstance();
@@ -20,6 +21,9 @@ void main() async {
     themeMode = ThemeMode.values[savedThemeMode];
   } else {
     themeMode = ThemeMode.system;
+  }
+  } catch (e) {
+    print('11111error: $e');
   }
   // 初始化主题
   runApp(GetMaterialApp(
