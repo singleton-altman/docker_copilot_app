@@ -536,11 +536,12 @@ packages:
   package_info_plus:
     dependency: "direct main"
     description:
-      name: package_info_plus
-      sha256: "16eee997588c60225bda0488b6dcfac69280a6b7a3cf02c741895dd370a02968"
-      url: "https://pub.dev"
-    source: hosted
-    version: "8.3.1"
+      path: "packages/package_info_plus/package_info_plus"
+      ref: "br_package_info_plus-v8.1.0_ohos"
+      resolved-ref: "88701b5127dd2ad8f78924dfb758e27567499791"
+      url: "https://gitcode.com/openharmony-sig/flutter_plus_plugins.git"
+    source: git
+    version: "8.1.0"
   package_info_plus_platform_interface:
     dependency: transitive
     description:

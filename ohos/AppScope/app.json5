@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.altman.docker",
     "vendor": "docker",
-    "versionCode": 1000000,
-    "versionName": "1.0.0",
+    "versionCode": 20002,
+    "versionName": "2.0.1",
     "icon": "$media:app_icon_x",
     "label": "$string:app_name"
   }
