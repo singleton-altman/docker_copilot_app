@@ -39,7 +39,8 @@ class _DcMainScreenState extends State<DcMainScreen> {
     super.initState();
     _hostController.text = controller.config.value?.host ?? '';
     _secretKeyController.text = controller.config.value?.securityKey ?? '';
-    final isLoginSuccess = Get.arguments['isLoginSuccess'];
+    final args = Get.arguments;
+    final isLoginSuccess = args is Map ? args['isLoginSuccess'] == true : false;
     _reloadAllData(isLoginSuccess);
     _loadAppVersion();
   }

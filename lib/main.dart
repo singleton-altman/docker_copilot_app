@@ -1,3 +1,4 @@
+import 'package:docker_copilot_app/utils/shared_preferences.dart';
 import 'package:docker_copilot_app/view/dc_backup_screen.dart';
 import 'package:docker_copilot_app/view/dc_config_screen.dart';
 import 'package:docker_copilot_app/view/dc_container_screen.dart';
@@ -54,8 +55,8 @@ class AppBindings extends Bindings {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await setupSharedPreferences();
   await setupHiveBox();
-
   // 初始化主题控制器
 
   // 初始化主题
@@ -206,7 +207,7 @@ void main() async {
     themeMode: ThemeMode.system, // 使用主题控制器的值
     title: 'Docker Copilot',
     getPages: routes,
-    home: const Welcome(),
+    // home: const Welcome(),
     // Add localization support
     localizationsDelegates: const [
       GlobalMaterialLocalizations.delegate,

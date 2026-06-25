@@ -74,6 +74,7 @@ class DcController extends GetxService {
   }
 
   Future<DcConfig?> getDcConfig() async {
+    await ensureAppPreferences();
     final host = appPreferences.getString(DcController.hostKey);
     final securityKey = appPreferences.getString(DcController.securityKey);
     log.d("appPreferences=$appPreferences, host=$host, password=$securityKey");
@@ -88,6 +89,7 @@ class DcController extends GetxService {
   }
 
   auth(String host, String securityKey, {bool autoLogin = false}) async {
+    await ensureAppPreferences();
     final result = await service.login(host, securityKey);
     if (result.jwt == null) {
       throw Exception('登录失败');
