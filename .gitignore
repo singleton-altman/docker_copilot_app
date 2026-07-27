@@ -33,6 +33,13 @@ migrate_working_dir/
 .pub/
 /build/
 
+# OpenHarmony/ArkTS generated output
+ohos/.hvigor/
+ohos/**/build/
+ohos/**/node_modules/
+ohos/**/oh_modules/
+ohos/entry/src/main/resources/rawfile/flutter_assets/
+
 # Symbolication related
 app.*.symbols
 
