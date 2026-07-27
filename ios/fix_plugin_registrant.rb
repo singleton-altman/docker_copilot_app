@@ -27,34 +27,16 @@ end
 contents = File.read(registrant)
 original = contents.dup
 
-# These plugins are Swift-only in current releases and do not expose the
-# old Objective-C plugin headers. Always import their modules instead.
+# url_launcher_ios is Swift-only in current releases and does not expose the
+# old Objective-C plugin header. Always import its module instead.
 contents = contents.gsub(
   /#if __has_include\(<url_launcher_ios\/URLLauncherPlugin\.h>\)\s*\n#import <url_launcher_ios\/URLLauncherPlugin\.h>\s*\n#else\s*\n@import url_launcher_ios;\s*\n#endif/m,
   '@import url_launcher_ios;'
 )
-contents = contents.gsub(
-  /#if __has_include\(<path_provider_foundation\/PathProviderPlugin\.h>\)\s*\n#import <path_provider_foundation\/PathProviderPlugin\.h>\s*\n#else\s*\n@import path_provider_foundation;\s*\n#endif/m,
-  '@import path_provider_foundation;'
-)
-
 # Also handle registrants that already contain the legacy direct imports.
 contents = contents.gsub(
   '#import <url_launcher_ios/URLLauncherPlugin.h>',
   '@import url_launcher_ios;'
 )
-contents = contents.gsub(
-  '#import <path_provider_foundation/PathProviderPlugin.h>',
-  '@import path_provider_foundation;'
-)
-
-contents = contents.gsub(
-  /#if __has_include\((<[^>]+>)\)\s*\n#import \1\s*\n#else\s*\n(?:@import [\w_]+;|#import \1)\s*\n#endif/m,
-  '#import \1'
-)
-
-contents = contents.gsub(/@import ([\w_]+);/) do
-  resolve_plugin_header(Regexp.last_match(1)) || Regexp.last_match(0)
-end
 
 File.write(registrant, contents) if contents != original
