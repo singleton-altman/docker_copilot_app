@@ -4,6 +4,9 @@ platform :ios, '15.0'
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
+require 'json'
+require 'uri'
+
 project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,
@@ -23,12 +26,45 @@ def flutter_root
   raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
 end
 
+# Some Xcode Cloud environments resolve the Dart packages correctly but omit
+# Flutter's plugin pods from flutter_install_all_ios_pods. Resolve these two
+# Swift plugins directly from package_config.json so they are always present.
+def resolved_plugin_path(package_name, platform_directory)
+  package_config_path = File.expand_path('../.dart_tool/package_config.json', __dir__)
+  return nil unless File.file?(package_config_path)
+
+  package_config = JSON.parse(File.read(package_config_path))
+  package = package_config.fetch('packages').find { |item| item['name'] == package_name }
+  return nil unless package && package['rootUri']
+
+  root_uri = URI.parse(package['rootUri'])
+  root_path = if root_uri.scheme == 'file'
+    URI.decode_www_form_component(root_uri.path)
+  else
+    File.expand_path(package['rootUri'], File.dirname(package_config_path))
+  end
+  plugin_path = File.join(root_path, platform_directory)
+  Dir.exist?(plugin_path) ? plugin_path : nil
+rescue JSON::ParserError, URI::InvalidURIError
+  nil
+end
+
+def install_resolved_plugin_pod(package_name, pod_name, platform_directory)
+  symlink_path = File.join(__dir__, '.symlinks', 'plugins', package_name, platform_directory)
+  return if Dir.exist?(symlink_path)
+
+  plugin_path = resolved_plugin_path(package_name, platform_directory)
+  pod pod_name, :path => plugin_path if plugin_path
+end
+
 require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
 
 flutter_ios_podfile_setup
 
 target 'Runner' do
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  install_resolved_plugin_pod('path_provider_foundation', 'path_provider_foundation', 'darwin')
+  install_resolved_plugin_pod('url_launcher_ios', 'url_launcher_ios', 'ios')
 end
 
 def fix_plugin_registrant!
