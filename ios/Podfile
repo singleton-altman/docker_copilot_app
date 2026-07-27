@@ -50,17 +50,12 @@ rescue JSON::ParserError, URI::InvalidURIError
 end
 
 def install_resolved_plugin_pod(package_name, pod_name, platform_directory)
-  plugin_metadata_path = File.expand_path('../.flutter-plugins-dependencies', __dir__)
-  if File.file?(plugin_metadata_path)
-    plugin_metadata = JSON.parse(File.read(plugin_metadata_path))
-    ios_plugins = plugin_metadata.dig('plugins', 'ios') || []
-    return if ios_plugins.any? { |plugin| plugin['name'] == package_name }
+  symlink_path = File.join('.symlinks', 'plugins', package_name, platform_directory)
+  plugin_path = if Dir.exist?(File.join(__dir__, symlink_path))
+    symlink_path
+  else
+    resolved_plugin_path(package_name, platform_directory)
   end
-
-  plugin_path = resolved_plugin_path(package_name, platform_directory)
-  pod pod_name, :path => plugin_path if plugin_path
-rescue JSON::ParserError
-  plugin_path = resolved_plugin_path(package_name, platform_directory)
   pod pod_name, :path => plugin_path if plugin_path
 end
 
