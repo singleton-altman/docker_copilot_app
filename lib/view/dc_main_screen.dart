@@ -10,7 +10,8 @@ import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+
+const _appVersion = '2.0.1+10002';
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -31,9 +32,6 @@ class _DcMainScreenState extends State<DcMainScreen> {
   final _secretKeyController = TextEditingController();
   final secretKeyDisplay = false.obs;
 
-  // App 版本信息
-  String _appVersion = 'unknown';
-
   @override
   void initState() {
     super.initState();
@@ -41,30 +39,9 @@ class _DcMainScreenState extends State<DcMainScreen> {
     _secretKeyController.text = controller.config.value?.securityKey ?? '';
     final isLoginSuccess = Get.arguments['isLoginSuccess'];
     _reloadAllData(isLoginSuccess);
-    _loadAppVersion();
-  }
-
-  // 加载 App 版本信息
-  Future<void> _loadAppVersion() async {
-    try {
-      final packageInfo = await PackageInfo.fromPlatform();
-      setState(() {
-        _appVersion = packageInfo.version;
-        // 如果有 buildNumber，可以显示为 version+buildNumber
-        if (packageInfo.buildNumber.isNotEmpty) {
-          _appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
-        }
-      });
-    } catch (e) {
-      // 如果获取失败，保持默认值
-      setState(() {
-        _appVersion = 'unknown';
-      });
-    }
   }
 
   _reloadAllData(bool isLoginSuccess) {
-    _loadAppVersion();
     this.isLoginSuccess.value = isLoginSuccess;
     setState(() {});
     if (isLoginSuccess) {
