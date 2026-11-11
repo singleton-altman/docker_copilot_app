@@ -36,6 +36,12 @@ mixin _$DcContainerListModel {
   String get runningTime => throw _privateConstructorUsedError;
   @JsonKey(name: "haveUpdate")
   bool get haveUpdate => throw _privateConstructorUsedError;
+  @JsonKey(name: "usingImageIsID")
+  bool get usingImageIsID => throw _privateConstructorUsedError;
+  @JsonKey(name: "composeProject")
+  String get composeProject => throw _privateConstructorUsedError;
+  @JsonKey(name: "composeService")
+  String get composeService => throw _privateConstructorUsedError;
 
   /// Serializes this DcContainerListModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -61,7 +67,10 @@ abstract class $DcContainerListModelCopyWith<$Res> {
       @JsonKey(name: "createImage") String createImage,
       @JsonKey(name: "createTime") String createTime,
       @JsonKey(name: "runningTime") String runningTime,
-      @JsonKey(name: "haveUpdate") bool haveUpdate});
+      @JsonKey(name: "haveUpdate") bool haveUpdate,
+      @JsonKey(name: "usingImageIsID") bool usingImageIsID,
+      @JsonKey(name: "composeProject") String composeProject,
+      @JsonKey(name: "composeService") String composeService});
 }
 
 /// @nodoc
@@ -88,6 +97,9 @@ class _$DcContainerListModelCopyWithImpl<$Res,
     Object? createTime = null,
     Object? runningTime = null,
     Object? haveUpdate = null,
+    Object? usingImageIsID = null,
+    Object? composeProject = null,
+    Object? composeService = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -122,6 +134,18 @@ class _$DcContainerListModelCopyWithImpl<$Res,
           ? _value.haveUpdate
           : haveUpdate // ignore: cast_nullable_to_non_nullable
               as bool,
+      usingImageIsID: null == usingImageIsID
+          ? _value.usingImageIsID
+          : usingImageIsID // ignore: cast_nullable_to_non_nullable
+              as bool,
+      composeProject: null == composeProject
+          ? _value.composeProject
+          : composeProject // ignore: cast_nullable_to_non_nullable
+              as String,
+      composeService: null == composeService
+          ? _value.composeService
+          : composeService // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 }
@@ -142,7 +166,10 @@ abstract class _$$DcContainerListModelImplCopyWith<$Res>
       @JsonKey(name: "createImage") String createImage,
       @JsonKey(name: "createTime") String createTime,
       @JsonKey(name: "runningTime") String runningTime,
-      @JsonKey(name: "haveUpdate") bool haveUpdate});
+      @JsonKey(name: "haveUpdate") bool haveUpdate,
+      @JsonKey(name: "usingImageIsID") bool usingImageIsID,
+      @JsonKey(name: "composeProject") String composeProject,
+      @JsonKey(name: "composeService") String composeService});
 }
 
 /// @nodoc
@@ -166,6 +193,9 @@ class __$$DcContainerListModelImplCopyWithImpl<$Res>
     Object? createTime = null,
     Object? runningTime = null,
     Object? haveUpdate = null,
+    Object? usingImageIsID = null,
+    Object? composeProject = null,
+    Object? composeService = null,
   }) {
     return _then(_$DcContainerListModelImpl(
       id: null == id
@@ -200,6 +230,18 @@ class __$$DcContainerListModelImplCopyWithImpl<$Res>
           ? _value.haveUpdate
           : haveUpdate // ignore: cast_nullable_to_non_nullable
               as bool,
+      usingImageIsID: null == usingImageIsID
+          ? _value.usingImageIsID
+          : usingImageIsID // ignore: cast_nullable_to_non_nullable
+              as bool,
+      composeProject: null == composeProject
+          ? _value.composeProject
+          : composeProject // ignore: cast_nullable_to_non_nullable
+              as String,
+      composeService: null == composeService
+          ? _value.composeService
+          : composeService // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -215,7 +257,10 @@ class _$DcContainerListModelImpl implements _DcContainerListModel {
       @JsonKey(name: "createImage") required this.createImage,
       @JsonKey(name: "createTime") required this.createTime,
       @JsonKey(name: "runningTime") required this.runningTime,
-      @JsonKey(name: "haveUpdate") required this.haveUpdate});
+      @JsonKey(name: "haveUpdate") required this.haveUpdate,
+      @JsonKey(name: "usingImageIsID") this.usingImageIsID = false,
+      @JsonKey(name: "composeProject") this.composeProject = '',
+      @JsonKey(name: "composeService") this.composeService = ''});
 
   factory _$DcContainerListModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$DcContainerListModelImplFromJson(json);
@@ -244,10 +289,19 @@ class _$DcContainerListModelImpl implements _DcContainerListModel {
   @override
   @JsonKey(name: "haveUpdate")
   final bool haveUpdate;
+  @override
+  @JsonKey(name: "usingImageIsID")
+  final bool usingImageIsID;
+  @override
+  @JsonKey(name: "composeProject")
+  final String composeProject;
+  @override
+  @JsonKey(name: "composeService")
+  final String composeService;
 
   @override
   String toString() {
-    return 'DcContainerListModel(id: $id, status: $status, name: $name, usingImage: $usingImage, createImage: $createImage, createTime: $createTime, runningTime: $runningTime, haveUpdate: $haveUpdate)';
+    return 'DcContainerListModel(id: $id, status: $status, name: $name, usingImage: $usingImage, createImage: $createImage, createTime: $createTime, runningTime: $runningTime, haveUpdate: $haveUpdate, usingImageIsID: $usingImageIsID, composeProject: $composeProject, composeService: $composeService)';
   }
 
   @override
@@ -267,13 +321,30 @@ class _$DcContainerListModelImpl implements _DcContainerListModel {
             (identical(other.runningTime, runningTime) ||
                 other.runningTime == runningTime) &&
             (identical(other.haveUpdate, haveUpdate) ||
-                other.haveUpdate == haveUpdate));
+                other.haveUpdate == haveUpdate) &&
+            (identical(other.usingImageIsID, usingImageIsID) ||
+                other.usingImageIsID == usingImageIsID) &&
+            (identical(other.composeProject, composeProject) ||
+                other.composeProject == composeProject) &&
+            (identical(other.composeService, composeService) ||
+                other.composeService == composeService));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, status, name, usingImage,
-      createImage, createTime, runningTime, haveUpdate);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      status,
+      name,
+      usingImage,
+      createImage,
+      createTime,
+      runningTime,
+      haveUpdate,
+      usingImageIsID,
+      composeProject,
+      composeService);
 
   /// Create a copy of DcContainerListModel
   /// with the given fields replaced by the non-null parameter values.
@@ -302,7 +373,10 @@ abstract class _DcContainerListModel implements DcContainerListModel {
           @JsonKey(name: "createImage") required final String createImage,
           @JsonKey(name: "createTime") required final String createTime,
           @JsonKey(name: "runningTime") required final String runningTime,
-          @JsonKey(name: "haveUpdate") required final bool haveUpdate}) =
+          @JsonKey(name: "haveUpdate") required final bool haveUpdate,
+          @JsonKey(name: "usingImageIsID") final bool usingImageIsID,
+          @JsonKey(name: "composeProject") final String composeProject,
+          @JsonKey(name: "composeService") final String composeService}) =
       _$DcContainerListModelImpl;
 
   factory _DcContainerListModel.fromJson(Map<String, dynamic> json) =
@@ -332,6 +406,15 @@ abstract class _DcContainerListModel implements DcContainerListModel {
   @override
   @JsonKey(name: "haveUpdate")
   bool get haveUpdate;
+  @override
+  @JsonKey(name: "usingImageIsID")
+  bool get usingImageIsID;
+  @override
+  @JsonKey(name: "composeProject")
+  String get composeProject;
+  @override
+  @JsonKey(name: "composeService")
+  String get composeService;
 
   /// Create a copy of DcContainerListModel
   /// with the given fields replaced by the non-null parameter values.

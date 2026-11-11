@@ -17,6 +17,9 @@ _$DcContainerListModelImpl _$$DcContainerListModelImplFromJson(
       createTime: json['createTime'] as String,
       runningTime: json['runningTime'] as String,
       haveUpdate: json['haveUpdate'] as bool,
+      usingImageIsID: json['usingImageIsID'] as bool? ?? false,
+      composeProject: json['composeProject'] as String? ?? '',
+      composeService: json['composeService'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$DcContainerListModelImplToJson(
@@ -30,4 +33,7 @@ Map<String, dynamic> _$$DcContainerListModelImplToJson(
       'createTime': instance.createTime,
       'runningTime': instance.runningTime,
       'haveUpdate': instance.haveUpdate,
+      'usingImageIsID': instance.usingImageIsID,
+      'composeProject': instance.composeProject,
+      'composeService': instance.composeService,
     };

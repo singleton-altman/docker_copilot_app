@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/model/dc_imgae_list_model.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 
 class DcImageScreen extends StatefulWidget {
@@ -244,19 +245,24 @@ class _DcImageScreenState extends State<DcImageScreen>
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                     color: theme.appBarTheme.foregroundColor)),
-            trailing: IconButton(
-              icon: Icon(Icons.delete_forever_outlined,
-                  size: 26, color: theme.colorScheme.primary),
-              onPressed: () {
-                showDelDialog(context, () {
-                  final ids = controller.imageList
-                      .where((el) =>
-                          el.tag == null || el.tag!.toLowerCase() == 'none')
-                      .map((el) => el.id)
-                      .toList();
-                  controller.deleteImages(ids);
-                });
-              },
+            trailing: PopupMenuButton<String>(
+              tooltip: '批量清理',
+              onSelected: (value) => _cleanupImages(value),
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'untagged',
+                  child: Text('清理无标签镜像'),
+                ),
+                PopupMenuItem(
+                  value: 'unused',
+                  child: Text('清理未使用镜像'),
+                ),
+              ],
+              icon: Icon(
+                Icons.delete_forever_outlined,
+                size: 26,
+                color: theme.colorScheme.primary,
+              ),
             ),
           ),
         ],
@@ -310,6 +316,30 @@ class _DcImageScreenState extends State<DcImageScreen>
           },
         ),
       ),
+    );
+  }
+
+  void _cleanupImages(String mode) {
+    final images = controller.imageList;
+    final ids = mode == 'untagged'
+        ? images
+            .where((el) => el.tag == null || el.tag!.toLowerCase() == 'none')
+            .map((el) => el.id)
+            .toList()
+        : images.where((el) => !el.inUsed).map((el) => el.id).toList();
+    if (ids.isEmpty) {
+      DialogUtils.showWarningSnackbar(
+        '无需清理',
+        mode == 'untagged' ? '没有无标签镜像' : '没有未使用镜像',
+      );
+      return;
+    }
+    showDelDialog(
+      context,
+      () => controller.deleteImages(ids),
+      title: mode == 'untagged' ? '清理无标签镜像' : '清理未使用镜像',
+      message: '将强制删除 ${ids.length} 个镜像，无法撤销。',
+      okText: '清理',
     );
   }
 

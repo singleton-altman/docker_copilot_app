@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'dart:async';
-import 'package:docker_copilot_app/main.dart'; // 导入 ThemeController
+import 'package:docker_copilot_app/controller/theme_controller.dart';
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart'; // 导入容器详情底部弹窗
+import 'package:docker_copilot_app/view/dc_servers_screen.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart'; // 导入统一弹窗工具类
+import 'package:docker_copilot_app/utils/freshness_format.dart';
+import 'package:docker_copilot_app/utils/privacy_consent.dart';
 import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/model/dc_update_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const _appVersion = '2.0.1+10002';
+const _appVersion = '2.10.0+10002';
 
 class DcMainScreen extends StatefulWidget {
   const DcMainScreen({super.key});
@@ -38,16 +41,14 @@ class _DcMainScreenState extends State<DcMainScreen> {
     _hostController.text = controller.config.value?.host ?? '';
     _secretKeyController.text = controller.config.value?.securityKey ?? '';
     final isLoginSuccess = Get.arguments['isLoginSuccess'];
-    _reloadAllData(isLoginSuccess);
+    unawaited(_reloadAllData(isLoginSuccess));
   }
 
-  _reloadAllData(bool isLoginSuccess) {
+  Future<void> _reloadAllData(bool isLoginSuccess) async {
     this.isLoginSuccess.value = isLoginSuccess;
     setState(() {});
     if (isLoginSuccess) {
-      controller.getContainers();
-      controller.getImageList();
-      controller.getBackupList();
+      await controller.refreshData();
     }
     _refreshTimer?.cancel();
     // 设置定时刷新数据（每30秒刷新一次）
@@ -56,10 +57,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
         // 使用 addPostFrameCallback 确保更新在构建帧之后进行
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            // 检查 widget 是否仍然挂载
-            controller.getContainers();
-            controller.getImageList();
-            controller.getBackupList();
+            controller.refreshData();
           }
         });
       }
@@ -160,6 +158,20 @@ class _DcMainScreenState extends State<DcMainScreen> {
                               ),
                             ],
                           ),
+                          if (controller.servers.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: () =>
+                                    Get.to(() => const DcServersScreen()),
+                                icon: const Icon(Icons.dns_outlined, size: 18),
+                                label: Text(
+                                  '选择已保存服务器（${controller.servers.length}）',
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           // 服务器地址输入框
                           Text(
@@ -292,6 +304,15 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
                                 // 使用现有的auth函数进行登录
                                 try {
+                                  if (!await ensurePrivacyConsent(context)) {
+                                    if (mounted) {
+                                      DialogUtils.showWarningSnackbar(
+                                        '未同意隐私政策',
+                                        '无法连接服务器',
+                                      );
+                                    }
+                                    return;
+                                  }
                                   await controller.auth(host, secretKey);
                                   // 登录成功后刷新数据
                                   _reloadAllData(true);
@@ -324,7 +345,7 @@ class _DcMainScreenState extends State<DcMainScreen> {
                   )
                 : RefreshIndicator(
                     onRefresh: () async {
-                      _reloadAllData(true);
+                      await _reloadAllData(true);
                     },
                     color: theme.colorScheme.primary,
                     child: SingleChildScrollView(
@@ -334,10 +355,16 @@ class _DcMainScreenState extends State<DcMainScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          _buildFreshnessBanner(theme),
+                          if (controller.lastSuccessfulAt.value != null ||
+                              controller.lastErrorMessage.value.isNotEmpty)
+                            const SizedBox(height: 16),
                           // 统计概览区域 - 1+3 布局
                           _buildStatsOverviewSection(theme, isDark),
 
                           const SizedBox(height: 24),
+
+                          _buildWatchedContainersSection(theme),
 
                           // 待更新容器或常用容器区域
                           _buildPendingUpdatesSection(theme, isDark),
@@ -406,6 +433,56 @@ class _DcMainScreenState extends State<DcMainScreen> {
     );
   }
 
+  Widget _buildFreshnessBanner(ThemeData theme) {
+    final last = controller.lastSuccessfulAt.value;
+    final error = controller.lastErrorMessage.value;
+    if (last == null && error.isEmpty) return const SizedBox.shrink();
+
+    final hasError = error.isNotEmpty;
+    final color = hasError ? Colors.orange : theme.colorScheme.primary;
+    final text = hasError
+        ? last == null
+            ? '刷新失败：$error'
+            : '刷新失败：$error。当前显示 ${formatFreshnessTime(last)} 的数据'
+        : '数据更新于 ${formatFreshnessTime(last)}';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            hasError ? Icons.cloud_off_outlined : Icons.schedule,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 11, color: color),
+            ),
+          ),
+          if (hasError)
+            TextButton(
+              onPressed: () {
+                _reloadAllData(true);
+              },
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: const Text('重试', style: TextStyle(fontSize: 11)),
+            ),
+        ],
+      ),
+    );
+  }
+
   _appBarActions() {
     final theme = Theme.of(context);
     if (isLoginSuccess.value == false) {
@@ -448,8 +525,13 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
   // MARK: - Stats Overview Section (1+3 布局)
   Widget _buildStatsOverviewSection(ThemeData theme, bool isDark) {
-    final updateCount =
-        controller.containers.where((container) => container.haveUpdate).length;
+    final updateCount = controller.containers
+        .where(
+          (container) =>
+              container.haveUpdate &&
+              !controller.isContainerUpdateIgnored(container.id),
+        )
+        .length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -550,101 +632,107 @@ class _DcMainScreenState extends State<DcMainScreen> {
     required bool hasUpdate,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 250, // 固定高度，避免布局冲突
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              color.withOpacity(0.12),
-              color.withOpacity(0.06),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: color.withOpacity(0.2),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.12),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+    final semanticLabel = '$title $value，$subtitle';
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 250, // 固定高度，避免布局冲突
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                color.withOpacity(0.12),
+                color.withOpacity(0.06),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        color.withOpacity(0.3),
-                        color.withOpacity(0.15),
-                      ],
-                    ),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.inventory_2_outlined,
-                    size: 24,
-                    color: color,
-                  ),
-                ),
-                const Spacer(),
-                if (hasUpdate)
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: color.withOpacity(0.2),
+              width: 0.8,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.12),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Row(
+                children: [
                   Container(
-                    width: 8,
-                    height: 8,
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.orange,
+                      gradient: LinearGradient(
+                        colors: [
+                          color.withOpacity(0.3),
+                          color.withOpacity(0.15),
+                        ],
+                      ),
                       shape: BoxShape.circle,
                     ),
+                    child: Icon(
+                      Icons.inventory_2_outlined,
+                      size: 24,
+                      color: color,
+                    ),
                   ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 38,
-                fontWeight: FontWeight.bold,
-                color: theme.textTheme.titleLarge?.color,
-                letterSpacing: -1,
+                  const Spacer(),
+                  if (hasUpdate)
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: Colors.orange,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: theme.textTheme.titleMedium?.color,
+              const Spacer(),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.bold,
+                  color: theme.textTheme.titleLarge?.color,
+                  letterSpacing: -1,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: hasUpdate
-                    ? Colors.orange
-                    : theme.textTheme.bodySmall?.color,
+              const SizedBox(height: 4),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textTheme.titleMedium?.color,
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: hasUpdate
+                      ? Colors.orange
+                      : theme.textTheme.bodySmall?.color,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -660,87 +748,192 @@ class _DcMainScreenState extends State<DcMainScreen> {
     String? badge,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: theme.brightness == Brightness.dark
-              ? theme.scaffoldBackgroundColor
-              : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: color.withOpacity(0.5),
-            width: 0.6,
+    return Semantics(
+      button: true,
+      label: badge == null ? '$title $value' : '$title $value，$badge',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: theme.brightness == Brightness.dark
+                ? theme.scaffoldBackgroundColor
+                : Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: color.withOpacity(0.5),
+              width: 0.6,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: 17,
-                color: color,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: theme.textTheme.bodySmall?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textTheme.titleLarge?.color,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (badge != null)
+          child: Row(
+            children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(6),
+                  shape: BoxShape.circle,
                 ),
-                child: Text(
-                  badge,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+                child: Icon(
+                  icon,
+                  size: 17,
+                  color: color,
                 ),
               ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: theme.textTheme.bodySmall?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: theme.textTheme.titleLarge?.color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (badge != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    badge,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   // MARK: - Pending Updates Section
+  List<DcContainerListModel> _watchedModels() {
+    final result = <DcContainerListModel>[];
+    final seen = <String>{};
+    for (final id in controller.watchedContainers) {
+      final name = controller.watchedNames[id];
+      var container = controller.containers.firstWhereOrNull(
+        (item) => item.id == id,
+      );
+      container ??= name == null
+          ? null
+          : controller.containers.firstWhereOrNull(
+              (item) => item.name == name,
+            );
+      if (container != null && seen.add(container.id)) {
+        result.add(container);
+      }
+    }
+    return result;
+  }
+
+  Widget _buildWatchedContainersSection(ThemeData theme) {
+    final watched = _watchedModels();
+    if (watched.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '关注容器',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: theme.textTheme.titleLarge?.color,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '${watched.length}',
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.amber,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Get.toNamed('/dc/container'),
+              child: const Text('管理', style: TextStyle(fontSize: 13)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: theme.brightness == Brightness.dark
+                ? theme.cardColor
+                : Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: theme.dividerColor.withValues(alpha: 0.1),
+            ),
+          ),
+          child: Column(
+            children: watched.take(5).map((container) {
+              final activeTask = controller.updateTasks.firstWhereOrNull(
+                (task) => task.containerName == container.name && !task.isDone,
+              );
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: _buildCompactContainerCard(
+                  theme: theme,
+                  container: container,
+                  showUpdateBadge: container.haveUpdate,
+                  activeTask: activeTask,
+                  onTap: () => showDetailBottomSheet(context, container),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
   Widget _buildPendingUpdatesSection(ThemeData theme, bool isDark) {
     return Obx(() {
       final updateContainers = controller.containers
-          .where((container) => container.haveUpdate)
+          .where(
+            (container) =>
+                container.haveUpdate &&
+                !controller.isContainerUpdateIgnored(container.id),
+          )
           .toList();
       final hasUpdates = updateContainers.isNotEmpty;
       final displayedContainers = hasUpdates
@@ -970,8 +1163,13 @@ class _DcMainScreenState extends State<DcMainScreen> {
 
   // MARK: - Quick Actions Section
   Widget _buildQuickActionsSection(ThemeData theme, bool isDark) {
-    final updateCount =
-        controller.containers.where((container) => container.haveUpdate).length;
+    final updateCount = controller.containers
+        .where(
+          (container) =>
+              container.haveUpdate &&
+              !controller.isContainerUpdateIgnored(container.id),
+        )
+        .length;
     final unusedImages =
         controller.imageList.where((image) => !image.inUsed).length;
 
@@ -1007,6 +1205,26 @@ class _DcMainScreenState extends State<DcMainScreen> {
               badge: unusedImages == 0 ? null : '$unusedImages',
               color: Colors.purple,
               onTap: () => Get.toNamed('/dc/image'),
+            ),
+            const SizedBox(height: 8),
+            _buildQuickActionRow(
+              theme: theme,
+              icon: Icons.account_tree_outlined,
+              title: 'Compose',
+              description: '查看编排文件与执行历史',
+              badge: null,
+              color: Colors.teal,
+              onTap: () => Get.toNamed('/dc/compose'),
+            ),
+            const SizedBox(height: 8),
+            _buildQuickActionRow(
+              theme: theme,
+              icon: Icons.smart_toy_outlined,
+              title: 'MCP 服务',
+              description: '配置 AI 客户端接入',
+              badge: null,
+              color: Colors.indigo,
+              onTap: () => Get.toNamed('/dc/mcp'),
             ),
             const SizedBox(height: 8),
             _buildQuickActionRow(

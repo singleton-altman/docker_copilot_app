@@ -1,8 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
+import 'package:docker_copilot_app/controller/theme_controller.dart';
+import 'package:docker_copilot_app/core/diagnostics/crash_log_store.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
+import 'package:docker_copilot_app/view/dc_servers_screen.dart';
+import 'package:docker_copilot_app/view/dc_privacy_screen.dart';
 
 class DcConfigScreen extends StatefulWidget {
   const DcConfigScreen({super.key});
@@ -14,6 +19,7 @@ class DcConfigScreen extends StatefulWidget {
 class _DcConfigScreenState extends State<DcConfigScreen> {
   final controller =
       Get.find<DcController>(); // Use Get.find to get existing controller
+  final themeController = Get.find<ThemeController>();
   late final _hostController =
       TextEditingController(text: controller.config.value?.host);
   late final _securityKeyController =
@@ -71,8 +77,7 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                 Get.back();
                 Get.back(result: {'isLoginSuccess': false});
                 // 清除登录信息
-                controller.config.value = null;
-                controller.deleteDcConfig(); // 使用控制器提供的方法删除配置
+                controller.logout();
 
                 // 清空输入框 (Update controller names)
                 _hostController.clear();
@@ -104,8 +109,89 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
     );
   }
 
+  void _showCrashLogs() {
+    final reporter = CrashReporter.instance;
+    if (reporter == null) return;
+    final entries = reporter.entries;
+    final allText = entries
+        .map(
+          (entry) =>
+              '[${entry.time}] ${entry.source}\n${entry.message}\n${entry.stack}',
+        )
+        .join('\n\n');
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('崩溃日志'),
+        content: SizedBox(
+          width: 560,
+          height: 420,
+          child: entries.isEmpty
+              ? const Center(child: Text('暂无本地崩溃日志'))
+              : ListView.separated(
+                  itemCount: entries.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    return ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: Text(
+                        entry.message,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 11,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${entry.time} · ${entry.source}',
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    );
+                  },
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: entries.isEmpty
+                ? null
+                : () => Clipboard.setData(ClipboardData(text: allText)),
+            child: const Text('复制全部'),
+          ),
+          TextButton(
+            onPressed: entries.isEmpty
+                ? null
+                : () async {
+                    await reporter.clear();
+                    if (dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop();
+                    }
+                    if (mounted) setState(() {});
+                  },
+            child: const Text('清空'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
+  }
+
   bool isSecurityInput = true;
   bool _isSensitiveInfoVisible = false; // State for sensitive info visibility
+
+  Widget _themeChoice({required String label, required ThemeMode mode}) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: themeController.themeMode.value == mode,
+      onSelected: (_) => themeController.changeThemeMode(mode),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +223,56 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
               ),
             ),
             const SizedBox(height: 20),
+            Obx(() {
+              final active = controller.activeServer.value;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.dns_outlined,
+                        size: 20, color: theme.colorScheme.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            active?.displayName ?? '未选择服务器',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: theme.textTheme.titleSmall?.color,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            active?.host ?? '添加服务器后即可切换',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                              color: theme.textTheme.bodySmall?.color,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Get.to(() => const DcServersScreen()),
+                      child: const Text('管理'),
+                    ),
+                  ],
+                ),
+              );
+            }),
             Obx(() => controller.config.value != null
                 ? _buildLoggedInState(theme, isDark)
                 : _buildLoginSection(theme, isDark)),
@@ -612,6 +748,215 @@ class _DcConfigScreenState extends State<DcConfigScreen> {
                         ],
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                Obx(
+                  () => Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? theme.cardColor.withValues(alpha: 0.7)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.dividerColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.notifications_active_outlined,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '更新完成通知',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.textTheme.titleSmall?.color,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '容器更新或 Compose 执行结束后发送系统通知',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: theme.textTheme.bodySmall?.color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        CupertinoSwitch(
+                          value: controller.updateNotificationsEnabled.value,
+                          activeTrackColor: theme.colorScheme.primary,
+                          onChanged: controller.switchUpdateNotifications,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                Obx(
+                  () => Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? theme.cardColor.withValues(alpha: 0.7)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.dividerColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.brightness_6_outlined,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              '外观',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: theme.textTheme.titleSmall?.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            _themeChoice(
+                              label: '跟随系统',
+                              mode: ThemeMode.system,
+                            ),
+                            _themeChoice(
+                              label: '浅色',
+                              mode: ThemeMode.light,
+                            ),
+                            _themeChoice(
+                              label: '深色',
+                              mode: ThemeMode.dark,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                InkWell(
+                  onTap: _showCrashLogs,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? theme.cardColor.withValues(alpha: 0.7)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.dividerColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.bug_report_outlined,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '崩溃日志',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.textTheme.titleSmall?.color,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '本地保存最近 50 条 Flutter 异常，不上传',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: theme.textTheme.bodySmall?.color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '${CrashReporter.instance?.count ?? 0} 条',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: theme.textTheme.bodySmall?.color,
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, size: 20),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                InkWell(
+                  onTap: () => Get.to(() => const DcPrivacyScreen()),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? theme.cardColor.withValues(alpha: 0.7)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.dividerColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.privacy_tip_outlined,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            '隐私政策',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: theme.textTheme.titleSmall?.color,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, size: 20),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),

@@ -341,7 +341,10 @@ class _BackupListItem extends StatelessWidget {
               onPressed: (_) {
                 showDelDialog(context, () {
                   controller.restoreBackup(item);
-                }, okText: '恢复', message: '确定要恢复此备份吗？');
+                },
+                    okText: '恢复',
+                    title: '恢复备份',
+                    message: '将用该备份覆盖当前容器配置并重建相关容器，过程中可能短暂中断。');
               },
               icon: Icons.restore,
               label: '恢复',

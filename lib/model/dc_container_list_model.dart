@@ -25,8 +25,16 @@ class DcContainerListModel with _$DcContainerListModel {
     @JsonKey(name: "createTime") required String createTime,
     @JsonKey(name: "runningTime") required String runningTime,
     @JsonKey(name: "haveUpdate") required bool haveUpdate,
+    @JsonKey(name: "usingImageIsID") @Default(false) bool usingImageIsID,
+    @JsonKey(name: "composeProject") @Default('') String composeProject,
+    @JsonKey(name: "composeService") @Default('') String composeService,
   }) = _DcContainerListModel;
 
   factory DcContainerListModel.fromJson(Map<String, dynamic> json) =>
       _$DcContainerListModelFromJson(json);
+}
+
+extension DcContainerListModelX on DcContainerListModel {
+  bool get usingImageIsIdResolved =>
+      usingImageIsID || usingImage.startsWith('sha256:');
 }

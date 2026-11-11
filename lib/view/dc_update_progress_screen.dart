@@ -1,4 +1,5 @@
 import 'package:docker_copilot_app/controller/dc_controller.dart';
+import 'package:docker_copilot_app/model/dc_update_model.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
 import 'package:docker_copilot_app/view/dialog.dart';
 import 'package:flutter/cupertino.dart';
@@ -21,6 +22,28 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
     final dateTime =
         DateTime.fromMicrosecondsSinceEpoch(microsecondsSinceEpoch);
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime);
+  }
+
+  Future<void> _cancelTask(DcUpdateModel task) async {
+    final confirmed = await DialogUtils.showConfirmDialog(
+      context: context,
+      title: '中断更新',
+      content: '将中断 ${task.containerName} 的更新。'
+          '镜像拉取阶段会立即停止；若容器已被改动，会按服务端策略恢复。',
+      confirmText: '中断',
+    );
+    if (confirmed != true) return;
+    try {
+      final message =
+          await controller.cancelContainerUpdate(task.containerName);
+      if (!mounted) return;
+      DialogUtils.showSuccessSnackbar('已请求中断', message);
+      await controller.getContainers();
+      await controller.loadUpdateRecords();
+    } catch (e) {
+      if (!mounted) return;
+      DialogUtils.showErrorSnackbar('中断失败', e.toString());
+    }
   }
 
   @override
@@ -262,6 +285,16 @@ class _DcUpdateProgressScreenState extends State<DcUpdateProgressScreen> {
                             ],
                           ),
                         ),
+
+                        if (!task.isDone)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () => _cancelTask(task),
+                              icon: const Icon(Icons.cancel_outlined, size: 18),
+                              label: const Text('中断更新'),
+                            ),
+                          ),
 
                         const SizedBox(height: 16),
 

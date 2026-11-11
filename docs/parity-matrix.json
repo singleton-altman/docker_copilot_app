@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-11",
+  "reference": "docs/feature-parity-swift-flutter.md",
+  "baselines": {
+    "swift": {
+      "commit": "cbb0ac0",
+      "version": "2.10.0",
+      "build": 116,
+      "platforms": ["ios"]
+    },
+    "flutter": {
+      "commit": "81847c8",
+      "version": "2.10.0",
+      "build": 10002,
+      "platforms": ["android", "ios", "ohos"]
+    },
+    "server": {
+      "commit": "bc371ee",
+      "version": "2.5.0"
+    }
+  },
+  "statusLegend": {
+    "done": "已实现并有代码证据",
+    "partial": "部分实现或需运行时确认",
+    "missing": "未实现",
+    "n/a": "不适用"
+  },
+  "domains": [
+    {
+      "id": "auth",
+      "title": "认证与会话",
+      "items": [
+        { "id": "login", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "token-injection", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "auto-login", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "logout", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "multi-server", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "stable-server-identity", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "address-normalization", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "legacy-endpoint-fallback", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "unified-error-model", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "secure-credential-storage", "swift": "partial", "flutter": "done", "priority": "P0" },
+        { "id": "privacy-policy", "swift": "done", "flutter": "done", "priority": "P2" }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "仪表盘",
+      "items": [
+        { "id": "overview-cards", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "data-freshness", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "quick-actions", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "watched-containers", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "system-info", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "feedback-entry", "swift": "done", "flutter": "done", "priority": "P3" }
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "容器",
+      "items": [
+        { "id": "list", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "search", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "filter-running-stopped", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "filter-update-state", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "sort", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "batch-actions", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "detail", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "start-stop-restart", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "rename", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "update", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "cancel-update", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "update-progress", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "update-history", "swift": "missing", "flutter": "done", "priority": "P1" },
+        { "id": "stats", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "logs", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "watch-ignore", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "compose-labels", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "using-image-is-id", "swift": "done", "flutter": "done", "priority": "P1" }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "镜像",
+      "items": [
+        { "id": "list", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "delete", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "force-delete", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "cleanup-untagged", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "cleanup-unused", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "tag-fetch", "swift": "done", "flutter": "done", "priority": "P3" }
+      ]
+    },
+    {
+      "id": "backups",
+      "title": "备份",
+      "items": [
+        { "id": "create-json", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "create-compose", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "list", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "restore-new-route", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "delete", "swift": "done", "flutter": "done", "priority": "P2" }
+      ]
+    },
+    {
+      "id": "compose",
+      "title": "Compose",
+      "items": [
+        { "id": "list", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "read", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "create-save", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "validate", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "delete-trash-restore", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "versions-rollback", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "deploy-actions", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "job-query", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "history", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "task-coordinator", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "file-import", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "config-sha256", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "service-health", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "yaml-editor", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "snippets-formatter", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "deploy-impact", "swift": "done", "flutter": "done", "priority": "P2" }
+      ]
+    },
+    {
+      "id": "mcp",
+      "title": "MCP",
+      "items": [
+        { "id": "get-config", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "save-config", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "endpoint-copy", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "version-gate", "swift": "done", "flutter": "done", "priority": "P2" }
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "用户、通知与系统集成",
+      "items": [
+        { "id": "user-crud", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "avatar", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "config-export", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "config-import", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "local-notifications", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "widget", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "server-masking", "swift": "done", "flutter": "done", "priority": "P3" },
+        { "id": "dark-mode", "swift": "done", "flutter": "done", "priority": "P2" },
+        { "id": "app-icon-switch", "swift": "missing", "flutter": "done", "priority": "n/a" },
+        { "id": "crash-reporting", "swift": "done", "flutter": "done", "priority": "P3" }
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "工程与质量",
+      "items": [
+        { "id": "unit-tests", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "contract-tests", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "redacted-logging", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "task-persistence", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "ci-version-alignment", "swift": "done", "flutter": "done", "priority": "P0" },
+        { "id": "version-alignment", "swift": "done", "flutter": "done", "priority": "P1" },
+        { "id": "accessibility", "swift": "partial", "flutter": "done", "priority": "P3" }
+      ]
+    }
+  ]
+}

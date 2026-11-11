@@ -5,7 +5,10 @@ import 'package:get/get.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/utils/dialog_utils.dart';
+import 'package:docker_copilot_app/view/dc_container_logs_screen.dart';
+import 'package:docker_copilot_app/view/dc_update_records_screen.dart';
 import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
+import 'package:docker_copilot_app/view/widgets/container_stats_widget.dart';
 import 'package:docker_copilot_app/service/docker_tag_service.dart';
 
 // 静态方法用于显示底部弹出窗口
@@ -65,6 +68,19 @@ class _DcContainerDetailBottomSheetState
     showDelDialog(context, () async {
       await controller.restartContainer(widget.container.id);
     }, title: '确认重启', message: '确定要重启该容器吗？', okText: '重启');
+  }
+
+  Future<void> _toggleWatch() async {
+    await controller.toggleContainerWatch(
+      widget.container.id,
+      name: widget.container.name,
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleIgnore() async {
+    await controller.toggleContainerIgnore(widget.container.id);
+    if (mounted) setState(() {});
   }
 
   /// 构建头部区域（Logo + 容器信息）
@@ -410,6 +426,22 @@ class _DcContainerDetailBottomSheetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (widget.container.usingImageIsIdResolved) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.orange.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Text(
+              '当前容器只记录了镜像 ID，无法直接按 name:tag 更新。'
+              '请填写完整镜像地址与标签后再提交。',
+              style: TextStyle(fontSize: 12, color: Colors.orange),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         // 镜像名称输入
         Row(
           children: [
@@ -602,6 +634,150 @@ class _DcContainerDetailBottomSheetState
       icon: Icon(Icons.more_horiz_outlined,
           size: 18, color: theme.colorScheme.primary),
       itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          value: 'logs',
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.notes_outlined,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '查看日志',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '查看容器标准输出',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:
+                            theme.textTheme.bodyMedium?.color?.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'records',
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.history,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '更新记录',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '查看服务端更新阶段与结果',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:
+                            theme.textTheme.bodyMedium?.color?.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'watch',
+          child: Row(
+            children: [
+              Icon(
+                controller.isContainerWatched(
+                  widget.container.id,
+                  name: widget.container.name,
+                )
+                    ? Icons.star
+                    : Icons.star_border,
+                size: 20,
+                color: Colors.amber,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                controller.isContainerWatched(
+                  widget.container.id,
+                  name: widget.container.name,
+                )
+                    ? '取消关注'
+                    : '关注容器',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'ignore',
+          child: Row(
+            children: [
+              Icon(
+                controller.isContainerUpdateIgnored(widget.container.id)
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+                size: 20,
+                color: theme.textTheme.bodyMedium?.color,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                controller.isContainerUpdateIgnored(widget.container.id)
+                    ? '恢复更新提示'
+                    : '忽略更新',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+              ),
+            ],
+          ),
+        ),
         if (isRunning) ...[
           PopupMenuItem<String>(
             value: 'stop',
@@ -751,6 +927,23 @@ class _DcContainerDetailBottomSheetState
             break;
           case 'restart':
             _onRestart();
+            break;
+          case 'logs':
+            Get.to(
+              () => DcContainerLogsScreen(
+                containerId: widget.container.id,
+                containerName: widget.container.name,
+              ),
+            );
+            break;
+          case 'records':
+            Get.to(() => const DcUpdateRecordsScreen());
+            break;
+          case 'watch':
+            _toggleWatch();
+            break;
+          case 'ignore':
+            _toggleIgnore();
             break;
         }
       },
@@ -1116,7 +1309,7 @@ class _DcContainerDetailBottomSheetState
             ),
             if (isSelected) const SizedBox(width: 6),
             if (isSelected)
-              Icon(
+              const Icon(
                 Icons.check_circle,
                 size: 16,
                 color: Colors.white,
@@ -1152,6 +1345,13 @@ class _DcContainerDetailBottomSheetState
 
   /// 解析镜像名称，分离出基础镜像名和 tag
   void _parseImageName(String fullImageName) {
+    if (widget.container.usingImageIsIdResolved) {
+      imageBaseController.clear();
+      _selectedTag = 'latest';
+      tagController.text = 'latest';
+      imageNameController.clear();
+      return;
+    }
     // 保留完整的镜像名称（包括仓库地址），只分离 tag
     // 例如：xxx.xyz/dc/imageName:tag -> base: xxx.xyz/dc/imageName, tag: tag
     if (fullImageName.contains(':')) {
@@ -1324,6 +1524,7 @@ class _DcContainerDetailBottomSheetState
           '成功',
           '${nameController.text}镜像更新任务创建成功',
         );
+        if (!mounted) return;
         Navigator.pop(context); // 关闭底部弹出窗口
       } catch (e) {
         DialogUtils.showErrorSnackbar('错误', '更新失败: $e');
@@ -1402,6 +1603,13 @@ class _DcContainerDetailBottomSheetState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          ContainerStatsWidget(
+                            containerId: widget.container.id,
+                            enabled: widget.container.status
+                                .toLowerCase()
+                                .contains('running'),
+                          ),
+                          const SizedBox(height: 16),
                           // 重命名部分
                           _buildRenameSection(theme, isDark),
                           const SizedBox(height: 32),

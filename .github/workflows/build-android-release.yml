@@ -22,7 +22,7 @@ jobs:
             - name: Setup Flutter
               uses: subosito/flutter-action@v2
               with:
-                  flutter-version: '3.32.8'
+                  flutter-version: '3.38.2'
                   channel: "stable"
                   cache: true
 
@@ -162,7 +162,7 @@ jobs:
                     -d "{
                       \"tag_name\": \"$TAG_NAME\",
                       \"name\": \"Docker Copilot $VERSION_NAME\",
-                      \"body\": \"## Docker Copilot $VERSION_NAME\n\n### 📦 Build Information\n- **Version**: ${{ steps.version.outputs.version }}\n- **Build Date**: $(date -u +'%Y-%m-%d %H:%M:%S UTC')\n- **Commit**: ${{ github.sha }}\n- **Flutter Version**: 3.32.8\n\n### 📥 Download\nDownload the APK from the assets below.\",
+                      \"body\": \"## Docker Copilot $VERSION_NAME\n\n### 📦 Build Information\n- **Version**: ${{ steps.version.outputs.version }}\n- **Build Date**: $(date -u +'%Y-%m-%d %H:%M:%S UTC')\n- **Commit**: ${{ github.sha }}\n- **Flutter Version**: 3.38.2\n\n### 📥 Download\nDownload the APK from the assets below.\",
                       \"draft\": false,
                       \"prerelease\": false
                     }")
@@ -209,7 +209,7 @@ jobs:
                   echo "- **Version Name**: ${{ steps.version.outputs.version_name }}" >> $GITHUB_STEP_SUMMARY
                   echo "- **APK**: ${{ steps.apk.outputs.apk_name }}" >> $GITHUB_STEP_SUMMARY
                   echo "- **Release ID**: ${{ steps.create_release.outputs.release_id }}" >> $GITHUB_STEP_SUMMARY
-                  echo "- **Flutter Version**: 3.32.8" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Flutter Version**: 3.38.2" >> $GITHUB_STEP_SUMMARY
                   if [ "${{ steps.check_release.outputs.found }}" == "true" ]; then
                     echo "- **Old Release Deleted**: ✅" >> $GITHUB_STEP_SUMMARY
                   fi

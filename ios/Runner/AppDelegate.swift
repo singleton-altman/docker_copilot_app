@@ -2,7 +2,8 @@ import Flutter
 import ActivityKit
 import WidgetKit
 import UIKit
-let UserDefaultsGroup = "group.com.mediasaber.dc"
+import Bugly
+let UserDefaultsGroup = "group.com.dongs.dockercopilot"
 
 @main
 @available(iOS 16.1, *)
@@ -52,6 +53,31 @@ let UserDefaultsGroup = "group.com.mediasaber.dc"
 						result(true)
 					}
 				}
+			case "kUpdateWidgetSnapshot":
+				guard
+					let args = params,
+					let data = try? JSONSerialization.data(withJSONObject: args),
+					let json = String(data: data, encoding: .utf8)
+				else {
+					result(FlutterError(
+						code: "INVALID_ARGUMENT",
+						message: "Invalid widget snapshot",
+						details: nil
+					))
+					return
+				}
+				UserDefaults(suiteName: UserDefaultsGroup)?
+					.set(json, forKey: "widgetSnapshotJSON")
+				WidgetCenter.shared.reloadTimelines(ofKind: "DockerCopilotWidget")
+				result(0)
+			case "kInitCrashReporting":
+				self.enableCrashReporting()
+				result(0)
+			case "kReportCrash":
+				let message = params?["message"] as? String ?? "Dart crash"
+				let stack = params?["stack"] as? String ?? ""
+				self.reportCrash(message: message, stack: stack)
+				result(0)
 			default:
 				result(FlutterMethodNotImplemented)
 			}
@@ -78,8 +104,60 @@ let UserDefaultsGroup = "group.com.mediasaber.dc"
 
 	func refreshWidget() {
 		WidgetCenter.shared.reloadTimelines(ofKind: "com.dc.update")
+		WidgetCenter.shared.reloadTimelines(ofKind: "DockerCopilotWidget")
 		print("Widget refreshed!")
 	}
+
+	#if targetEnvironment(simulator)
+	private func enableCrashReporting() {}
+	private func reportCrash(message: String, stack: String) {}
+	#else
+	private var buglyStarted = false
+
+	private func enableCrashReporting() {
+		guard !buglyStarted,
+			let info = Bundle.main.infoDictionary,
+			let appId = info["BuglyAppID"] as? String,
+			!appId.isEmpty
+		else {
+			return
+		}
+		let config = BuglyConfig()
+		config.version = Bundle.main.object(
+			forInfoDictionaryKey: "CFBundleShortVersionString"
+		) as? String
+		config.channel = Bundle.main.bundleIdentifier
+		config.consolelogEnable = false
+		config.unexpectedTerminatingDetectionEnable = true
+		config.reportLogLevel = .error
+		#if DEBUG
+		config.debugMode = true
+		let developmentDevice = true
+		#else
+		config.debugMode = false
+		let developmentDevice = false
+		#endif
+		Bugly.start(
+			withAppId: appId,
+			developmentDevice: developmentDevice,
+			config: config
+		)
+		if let appKey = info["BuglyAppKey"] as? String, !appKey.isEmpty {
+			Bugly.setUserValue(appKey, forKey: "bugly_app_key")
+		}
+		buglyStarted = true
+	}
+
+	private func reportCrash(message: String, stack: String) {
+		guard buglyStarted else { return }
+		let exception = NSException(
+			name: NSExceptionName("DartException"),
+			reason: "\(message)\n\(stack)",
+			userInfo: nil
+		)
+		Bugly.reportException(exception)
+	}
+	#endif
 
 
 	func startLiveActivity(content: String, progress: Double, isDone: Bool, name: String) {

@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:docker_copilot_app/controller/dc_controller.dart';
 import 'package:docker_copilot_app/model/dc_container_list_model.dart';
+import 'package:docker_copilot_app/utils/dialog_utils.dart';
 import 'package:docker_copilot_app/view/dc_container_detail_screen.dart';
 import 'package:docker_copilot_app/view/widgets/container_logo_widget.dart';
+
+enum _ContainerFilter { all, running, stopped, updates, watched }
+
+enum _ContainerSort { defaultOrder, name, status }
 
 class DcContainerScreen extends StatefulWidget {
   const DcContainerScreen({super.key});
@@ -27,6 +32,110 @@ class _DcContainerScreenState extends State<DcContainerScreen>
   // 搜索控制器
   final TextEditingController _searchController = TextEditingController();
   final RxString _searchQuery = ''.obs;
+  final Rx<_ContainerFilter> _filter = _ContainerFilter.all.obs;
+  final Rx<_ContainerSort> _sort = _ContainerSort.defaultOrder.obs;
+  final RxBool _selectionMode = false.obs;
+  final RxSet<String> _selectedIds = <String>{}.obs;
+  List<String> _visibleIds = const [];
+
+  void _toggleSelectionMode() {
+    _selectionMode.value = !_selectionMode.value;
+    if (!_selectionMode.value) _selectedIds.clear();
+  }
+
+  void _toggleSelected(String id) {
+    if (!_selectedIds.add(id)) {
+      _selectedIds.remove(id);
+    }
+  }
+
+  Future<void> _runBatch(String action) async {
+    final ids = _selectedIds.toList();
+    if (ids.isEmpty) return;
+    final label = action == 'start'
+        ? '启动'
+        : action == 'stop'
+            ? '停止'
+            : '重启';
+    final confirmed = await DialogUtils.showConfirmDialog(
+      context: context,
+      title: '批量$label',
+      content: '将对 ${ids.length} 个容器执行$label操作。',
+      confirmText: label,
+    );
+    if (confirmed != true) return;
+    final success = await controller.batchContainerAction(ids, action);
+    if (!mounted) return;
+    final failed = ids.length - success;
+    if (failed == 0) {
+      DialogUtils.showSuccessSnackbar('完成', '$success 个容器$label成功');
+    } else {
+      DialogUtils.showWarningSnackbar(
+        '部分完成',
+        '$success 个成功，$failed 个失败',
+      );
+    }
+    _selectionMode.value = false;
+    _selectedIds.clear();
+  }
+
+  Widget _buildBatchBar(ThemeData theme) {
+    return Obx(() {
+      if (!_selectionMode.value) return const SizedBox.shrink();
+      final count = _selectedIds.length;
+      return SafeArea(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border(
+              top: BorderSide(
+                color: theme.dividerColor.withValues(alpha: 0.2),
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Text(
+                '已选 $count',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textTheme.titleSmall?.color,
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (_selectedIds.length == _visibleIds.length) {
+                    _selectedIds.clear();
+                  } else {
+                    _selectedIds.clear();
+                    _selectedIds.addAll(_visibleIds);
+                  }
+                },
+                child: Text(
+                  _selectedIds.length == _visibleIds.length ? '取消全选' : '全选',
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: count == 0 ? null : () => _runBatch('start'),
+                child: const Text('启动'),
+              ),
+              TextButton(
+                onPressed: count == 0 ? null : () => _runBatch('stop'),
+                child: const Text('停止'),
+              ),
+              TextButton(
+                onPressed: count == 0 ? null : () => _runBatch('restart'),
+                child: const Text('重启'),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
 
   /// 构建状态 Badge（显示在 logo 右上角）
   Widget _buildStatusBadge(String status) {
@@ -92,6 +201,160 @@ class _DcContainerScreenState extends State<DcContainerScreen>
           container.createImage.toLowerCase().contains(lowerQuery) ||
           container.status.toLowerCase().contains(lowerQuery);
     }).toList();
+  }
+
+  List<DcContainerListModel> _applyFilters(
+    List<DcContainerListModel> containers,
+    String query,
+  ) {
+    var result = _filterContainers(containers, query);
+    switch (_filter.value) {
+      case _ContainerFilter.all:
+        break;
+      case _ContainerFilter.running:
+        result = result
+            .where((item) => item.status.toLowerCase().contains('running'))
+            .toList();
+        break;
+      case _ContainerFilter.stopped:
+        result = result
+            .where((item) => !item.status.toLowerCase().contains('running'))
+            .toList();
+        break;
+      case _ContainerFilter.updates:
+        result = result
+            .where(
+              (item) =>
+                  item.haveUpdate &&
+                  !controller.isContainerUpdateIgnored(item.id),
+            )
+            .toList();
+        break;
+      case _ContainerFilter.watched:
+        result = result
+            .where(
+              (item) => controller.isContainerWatched(
+                item.id,
+                name: item.name,
+              ),
+            )
+            .toList();
+        break;
+    }
+
+    switch (_sort.value) {
+      case _ContainerSort.defaultOrder:
+        break;
+      case _ContainerSort.name:
+        result.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+        break;
+      case _ContainerSort.status:
+        result.sort((a, b) {
+          final aRunning = a.status.toLowerCase().contains('running') ? 0 : 1;
+          final bRunning = b.status.toLowerCase().contains('running') ? 0 : 1;
+          final byStatus = aRunning.compareTo(bRunning);
+          return byStatus != 0
+              ? byStatus
+              : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
+        break;
+    }
+    return result;
+  }
+
+  Widget _buildFilterBar(ThemeData theme) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          _filterChip(theme, '全部', _ContainerFilter.all),
+          const SizedBox(width: 8),
+          _filterChip(theme, '运行中', _ContainerFilter.running),
+          const SizedBox(width: 8),
+          _filterChip(theme, '已停止', _ContainerFilter.stopped),
+          const SizedBox(width: 8),
+          _filterChip(theme, '待更新', _ContainerFilter.updates),
+          const SizedBox(width: 8),
+          _filterChip(theme, '关注', _ContainerFilter.watched),
+          const SizedBox(width: 8),
+          PopupMenuButton<_ContainerSort>(
+            tooltip: '排序',
+            onSelected: (value) => _sort.value = value,
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: _ContainerSort.defaultOrder,
+                child: Text('默认排序'),
+              ),
+              PopupMenuItem(
+                value: _ContainerSort.name,
+                child: Text('按名称'),
+              ),
+              PopupMenuItem(
+                value: _ContainerSort.status,
+                child: Text('按运行状态'),
+              ),
+            ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: theme.dividerColor.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.sort,
+                      size: 16, color: theme.textTheme.bodyMedium?.color),
+                  const SizedBox(width: 4),
+                  Text(
+                    '排序',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.textTheme.bodyMedium?.color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filterChip(
+    ThemeData theme,
+    String label,
+    _ContainerFilter value,
+  ) {
+    final selected = _filter.value == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => _filter.value = value,
+      labelStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+        color: selected
+            ? theme.colorScheme.onPrimary
+            : theme.textTheme.bodyMedium?.color,
+      ),
+      selectedColor: theme.colorScheme.primary,
+      backgroundColor: theme.cardColor,
+      side: BorderSide(
+        color: selected
+            ? theme.colorScheme.primary
+            : theme.dividerColor.withValues(alpha: 0.25),
+      ),
+      showCheckmark: false,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+    );
   }
 
   // 解析镜像名称（不含 tag）
@@ -278,7 +541,19 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                     highlightColor: Colors.transparent,
                     splashColor: Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () => showDetailBottomSheet(context, item),
+                    onTap: () {
+                      if (_selectionMode.value) {
+                        _toggleSelected(item.id);
+                      } else {
+                        showDetailBottomSheet(context, item);
+                      }
+                    },
+                    onLongPress: () {
+                      if (!_selectionMode.value) {
+                        _selectionMode.value = true;
+                      }
+                      _toggleSelected(item.id);
+                    },
                     child: _item(theme, item),
                   ),
                 ),
@@ -336,6 +611,18 @@ class _DcContainerScreenState extends State<DcContainerScreen>
               children: [
                 Row(
                   children: [
+                    if (_selectionMode.value) ...[
+                      Icon(
+                        _selectedIds.contains(item.id)
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        size: 20,
+                        color: _selectedIds.contains(item.id)
+                            ? theme.colorScheme.primary
+                            : theme.textTheme.bodySmall?.color,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     // Logo 带状态 Badge
                     Stack(
                       clipBehavior: Clip.none,
@@ -371,8 +658,37 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              if (item.haveUpdate)
+                              if (item.haveUpdate &&
+                                  !controller.isContainerUpdateIgnored(item.id))
                                 _buildAnimatedUpdateChip(theme),
+                              IconButton(
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 28,
+                                  minHeight: 28,
+                                ),
+                                tooltip: controller.isContainerWatched(
+                                  item.id,
+                                  name: item.name,
+                                )
+                                    ? '取消关注'
+                                    : '关注容器',
+                                onPressed: () =>
+                                    controller.toggleContainerWatch(
+                                  item.id,
+                                  name: item.name,
+                                ),
+                                icon: Icon(
+                                  controller.isContainerWatched(
+                                    item.id,
+                                    name: item.name,
+                                  )
+                                      ? Icons.star
+                                      : Icons.star_border,
+                                  size: 19,
+                                  color: Colors.amber,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -381,7 +697,9 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                             children: [
                               Expanded(
                                 child: Text(
-                                  _getImageName(item.usingImage),
+                                  item.usingImageIsIdResolved
+                                      ? item.usingImage
+                                      : _getImageName(item.usingImage),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -392,8 +710,30 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              _buildTagChip(
-                                  _getImageTag(item.usingImage), theme),
+                              if (item.usingImageIsIdResolved)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Text(
+                                    '镜像 ID',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.orange,
+                                    ),
+                                  ),
+                                )
+                              else
+                                _buildTagChip(
+                                  _getImageTag(item.usingImage),
+                                  theme,
+                                ),
                             ],
                           ),
                         ],
@@ -419,6 +759,32 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                     ),
                   ],
                 ),
+                if (item.composeProject.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.account_tree_outlined,
+                        size: 13,
+                        color: theme.textTheme.bodySmall?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          '${item.composeProject}'
+                          '${item.composeService.isEmpty ? '' : ' / ${item.composeService}'}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                            color: theme.textTheme.bodySmall?.color,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 if (isExpanded) ...[
                   const SizedBox(height: 8),
                   // 分割线
@@ -474,38 +840,51 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
                     color: theme.textTheme.titleLarge?.color)),
-            trailing: Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TextButton(
-                onPressed: () => Get.toNamed('dc/update'),
-                style: TextButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(
-                  '更新进度',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: theme.colorScheme.primary,
+            trailing: Obx(
+              () => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: _toggleSelectionMode,
+                    child: Text(_selectionMode.value ? '完成' : '选择'),
                   ),
-                ),
+                  const SizedBox(width: 4),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: TextButton(
+                      onPressed: () => Get.toNamed('dc/update'),
+                      style: TextButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        '更新进度',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           )
         ],
         body: Obx(
           () {
-            final filteredContainers = _filterContainers(
+            final filteredContainers = _applyFilters(
               controller.containers,
               _searchQuery.value,
             );
+            _visibleIds = filteredContainers.map((item) => item.id).toList();
             final running = filteredContainers
                 .where((c) => c.status.toLowerCase().contains('running'))
                 .toList();
@@ -581,6 +960,9 @@ class _DcContainerScreenState extends State<DcContainerScreen>
                   ),
                 ),
               ),
+              SliverToBoxAdapter(
+                child: _buildFilterBar(theme),
+              ),
             ];
 
             if (controller.containers.isEmpty) {
@@ -624,6 +1006,7 @@ class _DcContainerScreenState extends State<DcContainerScreen>
           },
         ),
       ),
+      bottomNavigationBar: _buildBatchBar(theme),
     );
   }
 
